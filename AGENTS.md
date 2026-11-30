@@ -23,8 +23,7 @@ src/donnees.ts            Réglages, journal, statistiques, ressenti : stockage 
 src/contenus.ts           Postures, séances, idées de pause, techniques de respiration
 src/vues/                 Un module par écran
 src/sw.js                 Modèle du service worker (liste des fichiers et version remplies à la construction)
-src/silhouettes.js        Schéma SVG du poste de travail (seul dessin généré)
-public/illustrations/     Les 30 médaillons des postures (WebP 480 × 480, fond transparent)
+public/illustrations/     Les 30 médaillons des postures (WebP 480 × 480, fond transparent) et la silhouette détourée du poste
 public/icones/, public/manifest.webmanifest
 maquette/index.html       Maquette de référence (données fictives)
 docs/                     PLAN.md, RECHERCHE.md, BENCHMARK.md, adr/, specs/, captures/
@@ -67,7 +66,7 @@ Le déploiement est automatique : chaque push sur `main` passe les tests, constr
 - **Charte propre à Horizon** (projet personnel, ni la charte Skazy ni « gh. ») : Manrope embarquée, fond brume, bleu pétrole en principale, soleil couchant en accent, une couleur par rythme ; la maquette fait référence. Couleurs uniquement en jetons (`src/styles.css`, `:root`), définis en clair et en sombre ; contraste AA vérifié (4,5:1 pour le texte, 3:1 pour les bordures de contrôle). Thème commun aux outils : `skazy-outils:theme`, bouton `#bouton-theme` à trois états, `darkreader-lock`.
 - **Pilules** (boutons, pastilles, segments) : rayon égal à la moitié de la hauteur (22 px pour 44 px, 18 px pour 36 px, 12 px pour une pastille), **jamais 999px**.
 - **Pas d’emoji** : icônes SVG au trait (dessin Lucide, licence ISC), décoratives (`aria-hidden`).
-- **Illustrations** : les 30 médaillons fournis par le porteur du projet (`public/illustrations/<pose>.webp`, 480 × 480, fond transparent), même personnage partout : carré court, brassière bleu ciel, legging gris, pieds nus, disque gris clair. N’en ajouter que dans ce style et de même provenance ; jamais d’image reprise d’une banque d’images ou d’une autre application, ni le nom d’une autre application nulle part (code, docs, commits, journaux). Une posture sans médaillon partage celui du mouvement le plus proche plutôt que de mélanger les styles ; seul le schéma du poste est dessiné en SVG (`src/silhouettes.js`). Chaque exercice affiche sa précaution (« tension légère, jamais de douleur »).
+- **Illustrations** : les 30 médaillons fournis par le porteur du projet (`public/illustrations/<pose>.webp`, 480 × 480, fond transparent), même personnage partout : carré court, brassière bleu ciel, legging gris, pieds nus, disque gris clair. N’en ajouter que dans ce style et de même provenance ; jamais d’image reprise d’une banque d’images ou d’une autre application, ni le nom d’une autre application nulle part (code, docs, commits, journaux). Une posture sans médaillon partage celui du mouvement le plus proche plutôt que de mélanger les styles ; le schéma du poste reprend la silhouette « Posture de base » détourée (`poste-figure.webp`), avec bureau, écran et repères dessinés en SVG à plat (`src/vues/schema-poste.ts`). Chaque exercice affiche sa précaution (« tension légère, jamais de douleur »).
 - **Respiration et pleine conscience** : précaution toujours visible ; techniques avec rétention signalées ; pleine conscience présentée comme une pause de calme, avec la consigne d’arrêter en cas d’inconfort (`docs/RECHERCHE.md` § 12).
 - **Accessibilité** : WCAG 2.2 AA, navigation au clavier, focus visible, `prefers-reduced-motion` respecté, une seule `h1` par écran, sons toujours doublés d’un équivalent visuel et désactivables.
 

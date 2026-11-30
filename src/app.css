@@ -361,3 +361,82 @@ a.carte-exercice:hover {
     grid-column: 1 / -1;
   }
 }
+
+/* ---------- Schéma du poste : silhouette fournie, bureau et écran à plat ---------- */
+.scene-poste {
+  align-self: start;
+}
+.schema-poste {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.schema-poste .sp-fond {
+  fill: #e5e4e6;
+}
+.schema-poste .sp-plateau {
+  fill: #e3b27a;
+}
+.schema-poste .sp-plateau-chant {
+  fill: #c98f52;
+}
+.schema-poste .sp-pied {
+  fill: #9aa0a6;
+}
+.schema-poste .sp-pied-ombre {
+  fill: #7f858b;
+}
+.schema-poste .sp-dalle,
+.schema-poste .sp-tige,
+.schema-poste .sp-socle {
+  fill: #3a4048;
+}
+.schema-poste .sp-dalle-face {
+  fill: #6f8fa8;
+}
+.schema-poste .sp-clavier {
+  fill: #5d636b;
+}
+.schema-poste .sp-regard,
+.schema-poste .sp-angle,
+.schema-poste .sp-cote,
+.schema-poste .sp-sol {
+  fill: none;
+  stroke: #1e5d6c;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+.schema-poste .sp-regard {
+  stroke-dasharray: 5 5;
+}
+.schema-poste .sp-sol {
+  stroke: #9aa0a6;
+  stroke-width: 2;
+}
+.schema-poste .sp-texte {
+  fill: #1b2125;
+  font: 700 13px var(--police);
+}
+.schema-poste .sp-petit {
+  font-size: 11.5px;
+}
+.schema-poste .appel circle {
+  fill: #1e5d6c;
+}
+.schema-poste .appel text {
+  fill: #ffffff;
+  font: 800 13px var(--police);
+}
+.schema-poste .appel {
+  transition: opacity 0.2s;
+}
+.controle .num {
+  background: var(--primaire);
+  color: var(--sur-primaire);
+}
+@media (min-width: 900px) {
+  .scene-poste {
+    position: sticky;
+    top: 132px;
+  }
+}

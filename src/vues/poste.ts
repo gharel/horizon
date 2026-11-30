@@ -3,7 +3,7 @@
 import { chargerPoste, enregistrerPoste } from "../donnees";
 import { reglages, surReglages } from "../etat-app";
 import { $, $$, ecrire } from "../outils";
-import { POSES, silhouette } from "../silhouettes.js";
+import { schemaPoste } from "./schema-poste";
 
 function cases() {
   return $$<HTMLInputElement>("#controle-poste input");
@@ -29,7 +29,7 @@ function adapter() {
 }
 
 export function initialiserPoste() {
-  $("#scene-poste").innerHTML = silhouette(POSES.poste);
+  $("#scene-poste").innerHTML = schemaPoste();
   const cochees = new Set(chargerPoste());
   cases().forEach((c, i) => (c.checked = cochees.has(i)));
   $("#controle-poste").addEventListener("change", () => {
