@@ -1,0 +1,942 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="darkreader-lock" />
+    <meta name="theme-color" content="#f4f2ec" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#101417" media="(prefers-color-scheme: dark)" />
+    <meta name="description" content="Horizon rappelle de regarder au loin, de se lever et de faire de vraies pauses pendant le travail sur écran. Yoga de bureau, respiration, réglage du poste. Tout reste sur votre appareil." />
+    <title>Horizon</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icones/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icones/apple-touch-icon.png" />
+    <script>
+      // Thème avant l'affichage : seulement pour un choix explicite (sinon, celui du système).
+      (function () {
+        try {
+          var t = JSON.parse(localStorage.getItem("skazy-outils:theme"));
+          if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+        } catch (e) {}
+      })();
+    </script>
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <symbol id="i-oeil" viewBox="0 0 24 24"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" /><circle cx="12" cy="12" r="3" /></symbol>
+        <symbol id="i-pas" viewBox="0 0 24 24"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z" /><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z" /><path d="M16 17h4" /><path d="M4 13h4" /></symbol>
+        <symbol id="i-tasse" viewBox="0 0 24 24"><path d="M10 2v2" /><path d="M14 2v2" /><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1" /><path d="M6 2v2" /></symbol>
+        <symbol id="i-reglages" viewBox="0 0 24 24"><path d="M21 4h-7" /><path d="M10 4H3" /><path d="M21 12h-9" /><path d="M8 12H3" /><path d="M21 20h-5" /><path d="M12 20H3" /><path d="M14 2v4" /><path d="M8 10v4" /><path d="M16 18v4" /></symbol>
+        <symbol id="i-bilan" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16" /><path d="M18 17V9" /><path d="M13 17V5" /><path d="M8 17v-3" /></symbol>
+        <symbol id="i-ecran" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2" /><path d="M8 21h8" /><path d="M12 17v4" /></symbol>
+        <symbol id="i-soleil" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></symbol>
+        <symbol id="i-lune" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></symbol>
+        <symbol id="i-systeme" viewBox="0 0 24 24"><path d="M20 16V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9m16 0H4m16 0 1.28 2.55a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45L4 16" /></symbol>
+        <symbol id="i-sourdine" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0" /><path d="M17 17H4a1 1 0 0 1-.74-1.673C4.59 13.956 6 12.499 6 8a6 6 0 0 1 .258-1.742" /><path d="m2 2 20 20" /><path d="M8.668 3.01A6 6 0 0 1 18 8c0 2.687.77 4.653 1.707 6.05" /></symbol>
+        <symbol id="i-video" viewBox="0 0 24 24"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5" /><rect x="2" y="6" width="14" height="12" rx="2" /></symbol>
+        <symbol id="i-clavier" viewBox="0 0 24 24"><path d="M10 8h.01" /><path d="M12 12h.01" /><path d="M14 8h.01" /><path d="M16 12h.01" /><path d="M18 8h.01" /><path d="M6 8h.01" /><path d="M7 16h10" /><path d="M8 12h.01" /><rect width="20" height="16" x="2" y="4" rx="2" /></symbol>
+        <symbol id="i-pleinecran" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3" /><path d="M21 8V5a2 2 0 0 0-2-2h-3" /><path d="M3 16v3a2 2 0 0 0 2 2h3" /><path d="M16 21h3a2 2 0 0 0 2-2v-3" /></symbol>
+        <symbol id="i-cadenas" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></symbol>
+        <symbol id="i-horloge" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></symbol>
+        <symbol id="i-son" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /><path d="M16 9a5 5 0 0 1 0 6" /><path d="M19.364 18.364a9 9 0 0 0 0-12.728" /></symbol>
+        <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></symbol>
+        <symbol id="i-livre" viewBox="0 0 24 24"><path d="M12 7v14" /><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /></symbol>
+        <symbol id="i-bouclier" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /></symbol>
+        <symbol id="i-debout" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1" /><path d="m9 20 3-6 3 6" /><path d="m6 8 6 2 6-2" /><path d="M12 10v4" /></symbol>
+        <symbol id="i-fauteuil" viewBox="0 0 24 24"><path d="M19 9V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v3" /><path d="M3 16a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v1.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V11a2 2 0 0 0-4 0z" /><path d="M5 18v2" /><path d="M19 18v2" /></symbol>
+        <symbol id="i-moins" viewBox="0 0 24 24"><path d="M5 12h14" /></symbol>
+        <symbol id="i-carre" viewBox="0 0 24 24"><rect width="16" height="16" x="4" y="4" rx="1" /></symbol>
+        <symbol id="i-croix" viewBox="0 0 24 24"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></symbol>
+        <symbol id="i-coche" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
+        <symbol id="i-melanger" viewBox="0 0 24 24"><path d="m18 14 4 4-4 4" /><path d="m18 2 4 4-4 4" /><path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22" /><path d="M2 6h1.972a4 4 0 0 1 3.6 2.2" /><path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45" /></symbol>
+        <symbol id="i-calendrier" viewBox="0 0 24 24"><path d="M8 2v4" /><path d="M16 2v4" /><rect width="18" height="18" x="3" y="4" rx="2" /><path d="M3 10h18" /></symbol>
+        <symbol id="i-main" viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2" /><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2" /><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8" /><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" /></symbol>
+        <symbol id="i-vent" viewBox="0 0 24 24"><path d="M12.8 19.6A2 2 0 1 0 14 16H2" /><path d="M17.5 8a2.5 2.5 0 1 1 2 4H2" /><path d="M9.8 4.4A2 2 0 1 1 11 8H2" /></symbol>
+        <symbol id="i-gauche" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></symbol>
+        <symbol id="i-droite" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol>
+        <symbol id="i-pause" viewBox="0 0 24 24"><rect x="14" y="4" width="4" height="16" rx="1" /><rect x="6" y="4" width="4" height="16" rx="1" /></symbol>
+        <symbol id="i-lecture" viewBox="0 0 24 24"><path d="M6 3 20 12 6 21Z" /></symbol>
+        <symbol id="i-logo" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="var(--primaire)" stroke="none" /><path d="M9.5 19a6.5 6.5 0 0 1 13 0Z" fill="var(--soleil)" stroke="none" /><path d="M6.5 19.5h19" stroke="var(--sur-primaire)" stroke-width="2.2" stroke-linecap="round" fill="none" /><path d="M10.5 23.8h11" stroke="var(--sur-primaire)" stroke-width="2.2" stroke-linecap="round" fill="none" opacity=".55" /></symbol>
+      </defs>
+    </svg>
+
+    <a class="lien-evitement" href="#contenu">Aller au contenu</a>
+
+    <header class="entete">
+      <div class="entete-interieur">
+        <a class="marque" href="#aujourdhui">
+          <svg class="logo"><use href="#i-logo" /></svg>
+          <span>Horizon</span>
+        </a>
+        <nav class="onglets" aria-label="Écrans d’Horizon">
+          <ul>
+            <li><a href="#aujourdhui" data-vue="aujourdhui"><svg class="i"><use href="#i-horloge" /></svg>Aujourd’hui</a></li>
+            <li><a href="#exercices" data-vue="exercices"><svg class="i"><use href="#i-debout" /></svg>Exercices</a></li>
+            <li><a href="#respirer" data-vue="respirer"><svg class="i"><use href="#i-vent" /></svg>Respirer</a></li>
+            <li><a href="#bilan" data-vue="bilan"><svg class="i"><use href="#i-bilan" /></svg>Bilan</a></li>
+            <li><a href="#poste" data-vue="poste"><svg class="i"><use href="#i-ecran" /></svg>Poste de travail</a></li>
+            <li><a href="#reglages" data-vue="reglages"><svg class="i"><use href="#i-reglages" /></svg>Réglages</a></li>
+          </ul>
+        </nav>
+        <div class="entete-fin">
+          <button id="bouton-installer" class="bouton bouton-secondaire bouton-compact" type="button" hidden>Installer</button>
+          <button id="bouton-theme" class="bouton bouton-secondaire bouton-icone" type="button" aria-label="Thème : celui du système. Changer de thème" title="Thème : celui du système. Changer de thème">
+            <svg class="i"><use href="#i-systeme" /></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="contenu">
+      <!-- ================= Aujourd'hui ================= -->
+      <section class="vue" data-vue="aujourdhui" aria-labelledby="t-aujourdhui">
+        <div class="tete-vue">
+          <h1 id="t-aujourdhui" tabindex="-1">Aujourd’hui</h1>
+          <p class="discret" id="date-du-jour"></p>
+        </div>
+
+        <div class="carte-app bienvenue" id="bienvenue" hidden>
+          <div>
+            <h2>Bienvenue dans Horizon</h2>
+            <p class="discret">Quelques réglages du navigateur, une fois pour toutes, pour qu’Horizon vous prévienne au bon moment sans vous déranger.</p>
+          </div>
+          <ol class="etapes">
+            <li data-etape="installer">
+              <svg class="i"><use href="#i-ecran" /></svg>
+              <div>
+                <p class="option-nom">Installer Horizon</p>
+                <p class="option-detail" id="detail-installer">Il s’ouvre alors dans sa propre fenêtre, comme une application, et fonctionne sans connexion.</p>
+              </div>
+              <button class="bouton bouton-secondaire bouton-compact" type="button" id="etape-installer">Installer</button>
+              <span class="etape-faite" hidden><svg class="i"><use href="#i-coche" /></svg>Fait</span>
+            </li>
+            <li data-etape="notifications">
+              <svg class="i"><use href="#i-son" /></svg>
+              <div>
+                <p class="option-nom">Autoriser les notifications</p>
+                <p class="option-detail" id="detail-notifications">Pour être prévenu quand la fenêtre d’Horizon est réduite ou derrière une autre. Elles ne prennent jamais le focus.</p>
+              </div>
+              <button class="bouton bouton-secondaire bouton-compact" type="button" id="etape-notifications">Autoriser</button>
+              <span class="etape-faite" hidden><svg class="i"><use href="#i-coche" /></svg>Fait</span>
+            </li>
+            <li data-etape="absence">
+              <svg class="i"><use href="#i-cadenas" /></svg>
+              <div>
+                <p class="option-nom">Compter vos absences comme des pauses</p>
+                <p class="option-detail" id="detail-absence">Clavier et souris immobiles ou session verrouillée : les compteurs repartent à zéro. Horizon ne voit que « présent » ou « absent ».</p>
+              </div>
+              <button class="bouton bouton-secondaire bouton-compact" type="button" id="etape-absence">Autoriser</button>
+              <span class="etape-faite" hidden><svg class="i"><use href="#i-coche" /></svg>Fait</span>
+            </li>
+            <li data-etape="demarrage">
+              <svg class="i"><use href="#i-horloge" /></svg>
+              <div>
+                <p class="option-nom">Le lancer à l’ouverture de session</p>
+                <p class="option-detail">Edge : page edge://apps, menu d’Horizon, « Démarrer automatiquement ». Chrome : page chrome://apps, clic droit sur Horizon. Gardez ensuite sa fenêtre ouverte, réduite si vous voulez : fermée, elle ne peut rien rappeler.</p>
+              </div>
+            </li>
+          </ol>
+          <button class="bouton bouton-primaire bouton-compact" type="button" id="bienvenue-ok">C’est noté</button>
+        </div>
+
+        <div class="grille-aujourdhui">
+          <div class="carte-app panneau-app">
+            <div class="bandeau bandeau-sourdine" id="bandeau-sourdine" hidden>
+              <svg class="i"><use href="#i-sourdine" /></svg>
+              <span id="texte-sourdine"></span>
+              <button class="bouton bouton-secondaire bouton-compact" type="button" id="reprendre">Reprendre</button>
+            </div>
+            <div class="bandeau bandeau-visio" id="bandeau-visio" hidden>
+              <svg class="i"><use href="#i-video" /></svg>
+              <span id="texte-visio">En visio : les rappels attendent la fin.</span>
+              <button class="bouton bouton-secondaire bouton-compact" type="button" id="fin-visio">Fin de la visio</button>
+            </div>
+            <div class="bandeau bandeau-info" id="bandeau-info" hidden>
+              <svg class="i"><use href="#i-info" /></svg>
+              <span id="texte-info"></span>
+            </div>
+
+            <div class="prochain">
+              <div class="anneau" aria-hidden="true">
+                <svg viewBox="0 0 120 120"><circle class="piste" cx="60" cy="60" r="50" pathLength="100" /><circle class="valeur" id="anneau-prochain" cx="60" cy="60" r="50" pathLength="100" style="--p: 0" /></svg>
+                <span class="centre"><svg class="i"><use href="#i-oeil" id="icone-prochain" /></svg></span>
+              </div>
+              <div>
+                <p class="surtitre">Prochain rappel</p>
+                <p class="prochain-titre" id="prochain-titre" aria-live="polite">Regard au loin dans 20 min</p>
+                <p class="pastille"><svg class="i"><use href="#i-horloge" /></svg><span id="sans-pause">Sans pause depuis 0 min</span></p>
+              </div>
+            </div>
+
+            <ul class="rythmes">
+              <li class="rythme rythme-yeux" data-r="yeux">
+                <svg class="i"><use href="#i-oeil" /></svg>
+                <div>
+                  <p class="rythme-nom">Regard au loin</p>
+                  <p class="rythme-detail"></p>
+                </div>
+                <p class="rythme-dans"></p>
+                <div class="jauge"><span style="--p: 0"></span></div>
+              </li>
+              <li class="rythme rythme-bouger" data-r="bouger">
+                <svg class="i"><use href="#i-pas" /></svg>
+                <div>
+                  <p class="rythme-nom">Pause active</p>
+                  <p class="rythme-detail"></p>
+                </div>
+                <p class="rythme-dans"></p>
+                <div class="jauge"><span style="--p: 0"></span></div>
+              </li>
+              <li class="rythme rythme-pause" data-r="pause">
+                <svg class="i"><use href="#i-tasse" /></svg>
+                <div>
+                  <p class="rythme-nom">Vraie pause</p>
+                  <p class="rythme-detail"></p>
+                </div>
+                <p class="rythme-dans"></p>
+                <div class="jauge"><span style="--p: 0"></span></div>
+              </li>
+            </ul>
+
+            <div class="panneau-actions">
+              <button class="bouton bouton-primaire" type="button" id="pause-maintenant">Faire une pause maintenant</button>
+              <button class="bouton bouton-secondaire" type="button" id="en-visio"><svg class="i"><use href="#i-video" /></svg>En visio</button>
+              <details class="menu" id="menu-sourdine">
+                <summary class="bouton bouton-secondaire bouton-icone" aria-label="Mettre en sourdine" title="Mettre en sourdine"><svg class="i"><use href="#i-sourdine" /></svg></summary>
+                <div class="menu-liste" role="group" aria-label="Sourdine">
+                  <button type="button" data-sourdine="30">30 min</button>
+                  <button type="button" data-sourdine="60">1 h</button>
+                  <button type="button" data-sourdine="demain">Jusqu’à demain</button>
+                </div>
+              </details>
+            </div>
+          </div>
+
+          <div class="colonne">
+            <div class="carte-app">
+              <div class="frise">
+                <div class="frise-entete">
+                  <p class="surtitre">Ma journée</p>
+                </div>
+                <div class="frise-piste" id="frise" role="img" aria-label="Frise de la journée"></div>
+                <div class="frise-heures" id="frise-heures" aria-hidden="true"></div>
+                <p class="legende">
+                  <span><i style="background: var(--yeux)"></i>Regard au loin</span>
+                  <span><i style="background: var(--bouger)"></i>Pause active</span>
+                  <span><i style="background: var(--pause)"></i>Vraie pause</span>
+                  <span><i style="background: var(--surface-3)"></i>Absence</span>
+                </p>
+              </div>
+              <dl class="chiffres">
+                <div>
+                  <dt>Regards au loin</dt>
+                  <dd id="chiffre-yeux">0</dd>
+                </div>
+                <div>
+                  <dt>Pauses actives</dt>
+                  <dd id="chiffre-bouger">0</dd>
+                </div>
+                <div>
+                  <dt>Plus long sans pause</dt>
+                  <dd id="chiffre-plus-long">0 min</dd>
+                </div>
+              </dl>
+            </div>
+            <div class="carte-app">
+              <h2 class="titre-carte">À faire aujourd’hui</h2>
+              <ul class="a-faire" id="a-faire"></ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= Exercices ================= -->
+      <section class="vue" data-vue="exercices" aria-labelledby="t-exercices" hidden>
+        <div class="tete-vue">
+          <h1 id="t-exercices" tabindex="-1">Exercices</h1>
+          <p class="discret">En tenue de travail, assis ou à côté du bureau. Jusqu’à une tension légère, jamais jusqu’à la douleur.</p>
+        </div>
+        <div class="carte-app appli">
+          <h2 class="titre-carte">Séances guidées</h2>
+          <ul class="seances" id="liste-seances"></ul>
+          <div class="tete-postures">
+            <h2 class="titre-carte">Postures</h2>
+            <div class="segments" role="group" aria-label="Catégorie de postures">
+              <button type="button" aria-pressed="true" data-categorie="yoga">Yoga de bureau</button>
+              <button type="button" aria-pressed="false" data-categorie="programmes">Renforcement</button>
+            </div>
+          </div>
+          <ul class="grille-exercices" id="grille-exercices"></ul>
+        </div>
+      </section>
+
+      <!-- ================= Séance guidée ================= -->
+      <section class="vue" data-vue="seance" aria-labelledby="t-seance" hidden>
+        <div class="tete-vue">
+          <a class="lien-retour" href="#exercices"><svg class="i"><use href="#i-gauche" /></svg>Exercices</a>
+          <h1 id="t-seance" tabindex="-1">Séance</h1>
+          <p class="discret" id="seance-description"></p>
+        </div>
+        <div class="carte-app">
+          <div class="seance">
+            <div class="seance-figure" id="seance-figure"></div>
+            <div class="seance-texte">
+              <p class="surtitre" id="seance-etape"></p>
+              <h2 id="seance-titre"></h2>
+              <ol class="consignes" id="seance-consignes"></ol>
+              <p class="note"><svg class="i"><use href="#i-info" /></svg>Jusqu’à une tension légère, jamais jusqu’à la douleur. Respirez normalement.</p>
+              <div class="seance-bas">
+                <div class="anneau" aria-hidden="true">
+                  <svg viewBox="0 0 120 120"><circle class="piste" cx="60" cy="60" r="50" pathLength="100" /><circle class="valeur" id="seance-anneau" cx="60" cy="60" r="50" pathLength="100" style="--p: 1" /></svg>
+                  <span class="centre" id="seance-compte"></span>
+                </div>
+                <div class="actions-ligne">
+                  <button class="bouton bouton-secondaire bouton-icone" type="button" id="seance-precedente" aria-label="Posture précédente"><svg class="i"><use href="#i-gauche" /></svg></button>
+                  <button class="bouton bouton-secondaire bouton-icone" type="button" id="seance-pause" aria-label="Commencer"><svg class="i"><use href="#i-lecture" /></svg></button>
+                  <button class="bouton bouton-primaire" type="button" id="seance-suivante"><span id="seance-suivante-texte">Suivante</span><svg class="i"><use href="#i-droite" /></svg></button>
+                </div>
+              </div>
+            </div>
+            <ol class="routine" id="seance-etapes" aria-label="Postures de la séance"></ol>
+          </div>
+        </div>
+        <div class="carte-app seance-finie" id="seance-finie" hidden>
+          <svg class="i"><use href="#i-coche" /></svg>
+          <h2>Séance terminée</h2>
+          <p class="discret" id="seance-finie-texte"></p>
+          <div class="actions-ligne">
+            <a class="bouton bouton-primaire" href="#aujourdhui">Retour à aujourd’hui</a>
+            <button class="bouton bouton-secondaire" type="button" id="seance-recommencer">Recommencer</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= Respirer ================= -->
+      <section class="vue" data-vue="respirer" aria-labelledby="t-respirer" hidden>
+        <div class="tete-vue">
+          <h1 id="t-respirer" tabindex="-1">Respirer</h1>
+          <p class="discret">La bulle grandit à l’inspiration et se vide à l’expiration : rien à compter, il suffit de la suivre.</p>
+        </div>
+        <div class="carte-app">
+          <div class="respirer">
+            <form class="techniques" id="techniques">
+              <fieldset>
+                <legend>Respiration</legend>
+                <label class="technique"><input type="radio" name="technique" value="lente" checked /><strong>Respiration lente</strong><span>Inspirez 5 s, expirez 5 s : environ six respirations par minute.</span></label>
+                <label class="technique"><input type="radio" name="technique" value="soupir" /><strong>Soupir cyclique</strong><span>Deux inspirations par le nez, la seconde plus courte, puis une longue expiration par la bouche.</span></label>
+                <label class="technique"><input type="radio" name="technique" value="longue" /><strong>Expiration longue</strong><span>Inspirez 4 s, expirez 6 s, par le nez.</span></label>
+                <label class="technique"><input type="radio" name="technique" value="abdominale" /><strong>Respiration abdominale</strong><span>Une main sur le ventre : il se gonfle à l’inspiration, la poitrine bouge peu.</span></label>
+                <label class="technique"><input type="radio" name="technique" value="carree" /><strong>Respiration carrée</strong><span>Inspirez, gardez l’air, expirez, restez vide : 4 s chacun (3 s pour commencer).</span></label>
+                <label class="technique"><input type="radio" name="technique" value="quatre" /><strong>4-7-8</strong><span>Inspirez 4 s, gardez l’air 7 s, expirez 8 s. Pour se détendre, sans forcer.</span></label>
+              </fieldset>
+              <fieldset>
+                <legend>Pleine conscience</legend>
+                <label class="technique"><input type="radio" name="technique" value="trois" /><strong>Pause de trois minutes</strong><span>Ce qui est là, puis le souffle, puis tout le corps : une minute chacun.</span></label>
+                <label class="technique"><input type="radio" name="technique" value="scan" /><strong>Scan du corps</strong><span>L’attention descend de la tête aux pieds, sans rien changer.</span></label>
+                <label class="technique"><input type="radio" name="technique" value="regard" /><strong>Regard posé</strong><span>Regarder dehors, au loin, en remarquant les couleurs et les mouvements.</span></label>
+              </fieldset>
+            </form>
+            <div class="souffle">
+              <div class="segments" role="group" aria-label="Durée">
+                <button type="button" aria-pressed="false" data-duree="1">1 min</button>
+                <button type="button" aria-pressed="false" data-duree="3">3 min</button>
+                <button type="button" aria-pressed="true" data-duree="5">5 min</button>
+              </div>
+              <div class="bulle">
+                <span class="bulle-fond" id="bulle-fond"></span>
+                <div><img class="silhouette" src="illustrations/respiration.webp" width="480" height="480" alt="" /></div>
+              </div>
+              <p class="phase" id="phase" aria-live="polite">Prêt</p>
+              <p class="phase-detail" id="phase-detail">Respiration lente · 5 min</p>
+              <button class="bouton bouton-primaire" type="button" id="souffle-lancer"><svg class="i"><use href="#i-lecture" /></svg>Commencer</button>
+              <p class="note"><svg class="i"><use href="#i-info" /></svg><span id="souffle-precaution"></span></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= Bilan ================= -->
+      <section class="vue" data-vue="bilan" aria-labelledby="t-bilan" hidden>
+        <div class="tete-vue">
+          <h1 id="t-bilan" tabindex="-1">Bilan</h1>
+          <p class="discret">La semaine en un coup d’œil, sans note ni reproche. Tout reste sur cet appareil.</p>
+        </div>
+        <div class="carte-app">
+          <div class="bilan">
+            <div class="bilan-tete">
+              <h2 id="bilan-titre">Cette semaine</h2>
+              <div class="actions-ligne">
+                <button class="bouton bouton-secondaire bouton-icone bouton-compact" type="button" id="semaine-precedente" aria-label="Semaine précédente"><svg class="i"><use href="#i-gauche" /></svg></button>
+                <button class="bouton bouton-secondaire bouton-icone bouton-compact" type="button" id="semaine-suivante" aria-label="Semaine suivante"><svg class="i"><use href="#i-droite" /></svg></button>
+              </div>
+            </div>
+            <dl class="kpis">
+              <div>
+                <dt>Pauses actives faites</dt>
+                <dd id="kpi-bouger"></dd>
+              </div>
+              <div>
+                <dt>Plus long sans pause, en moyenne</dt>
+                <dd id="kpi-plus-long"></dd>
+              </div>
+              <div>
+                <dt>Regards au loin par jour</dt>
+                <dd id="kpi-yeux"></dd>
+              </div>
+            </dl>
+            <div class="bilan-grille">
+              <div class="bloc">
+                <h3>Pauses par jour</h3>
+                <div class="histogramme" id="histogramme" role="img"></div>
+                <p class="legende">
+                  <span><i style="background: var(--bouger)"></i>Faites</span>
+                  <span><i style="background: var(--pause); opacity: 0.55"></i>Reportées</span>
+                  <span><i style="background: var(--surface-3)"></i>Passées</span>
+                  <span>Sous chaque jour : plus long sans pause</span>
+                </p>
+                <p class="discret vide" id="bilan-vide" hidden>Rien encore cette semaine : le bilan se remplit au fil des pauses.</p>
+              </div>
+              <div class="bloc">
+                <h3>Ressenti, six dernières semaines</h3>
+                <div class="ressenti" id="ressenti"></div>
+                <h3>Cette semaine</h3>
+                <form class="ressenti-form" id="ressenti-form">
+                  <div class="curseur">
+                    <label for="c-yeux">Gêne aux yeux <output id="o-yeux">0</output></label>
+                    <input id="c-yeux" name="yeux" type="range" min="0" max="10" value="0" />
+                    <div class="bornes" aria-hidden="true"><span>aucune</span><span>très forte</span></div>
+                  </div>
+                  <div class="curseur">
+                    <label for="c-nuque">Nuque et épaules <output id="o-nuque">0</output></label>
+                    <input id="c-nuque" name="nuque" type="range" min="0" max="10" value="0" />
+                    <div class="bornes" aria-hidden="true"><span>aucune</span><span>très forte</span></div>
+                  </div>
+                  <div class="curseur">
+                    <label for="c-dos">Bas du dos <output id="o-dos">0</output></label>
+                    <input id="c-dos" name="dos" type="range" min="0" max="10" value="0" />
+                    <div class="bornes" aria-hidden="true"><span>aucune</span><span>très forte</span></div>
+                  </div>
+                  <button class="bouton bouton-primaire bouton-compact" type="submit">Enregistrer</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= Poste de travail ================= -->
+      <section class="vue" data-vue="poste" aria-labelledby="t-poste" hidden>
+        <div class="tete-vue">
+          <h1 id="t-poste" tabindex="-1">Poste de travail</h1>
+          <p class="discret">Pas de « posture parfaite » à tenir toute la journée : un poste réglé une bonne fois, et du mouvement souvent. À revoir tous les trois mois.</p>
+        </div>
+        <div class="carte-app">
+          <div class="poste">
+            <header>
+              <h2>Votre poste en deux minutes</h2>
+              <p class="discret">Cochez ce qui est déjà bon. Le reste se règle en quelques gestes.</p>
+              <div class="segments" role="group" aria-label="Partie du poste" style="margin-top: 10px">
+                <button type="button" aria-pressed="true" data-focus="tout">Tout</button>
+                <button type="button" aria-pressed="false" data-focus="ecran">Écran</button>
+                <button type="button" aria-pressed="false" data-focus="siege">Siège et bureau</button>
+              </div>
+            </header>
+            <div class="scene-poste" id="scene-poste" data-focus="tout" role="img" aria-label="Silhouette assise au bureau : écran à un bras tendu, haut de l’écran à hauteur des yeux, coudes à angle droit, bas du dos soutenu, cuisses à l’horizontale, pieds à plat."></div>
+            <div style="display: grid; gap: 14px">
+              <div class="progression"><span id="poste-compte"></span><span class="jauge"><span id="poste-jauge" style="--p: 0"></span></span></div>
+              <div id="controle-poste" style="display: grid; gap: 16px">
+                <section class="groupe-controle" data-groupe="ecran" aria-label="Écran">
+                  <h3>Écran</h3>
+                  <ul class="controle">
+                    <li><label><input type="checkbox" /><strong><span class="num">1</span>Écran à un bras tendu</strong><span>Entre 50 et 70 cm, jamais moins de 50 cm.</span></label></li>
+                    <li><label><input type="checkbox" /><strong><span class="num">2</span>Haut de l’écran à hauteur des yeux, ou un peu dessous</strong><span>Le regard descend de 15 à 20° vers le centre de l’écran.</span></label></li>
+                    <li><label><input type="checkbox" /><strong>Pas de reflet ni de fenêtre dans le dos</strong><span>Écran de côté par rapport à la fenêtre.</span></label></li>
+                    <li><label><input type="checkbox" /><strong>Texte lisible sans se pencher</strong><span>Agrandir l’affichage (125 % ou plus) plutôt qu’avancer la tête.</span></label></li>
+                    <li data-sans="ecranSepare"><label><input type="checkbox" /><strong>Ordinateur portable surélevé</strong><span>Sur un support ou des livres, avec un clavier et une souris séparés, pour la journée.</span></label></li>
+                    <li><label><input type="checkbox" /><strong>Vue contrôlée il y a moins de deux ans</strong><span>Surtout après 40 ans : une correction adaptée à la distance de l’écran.</span></label></li>
+                  </ul>
+                </section>
+                <section class="groupe-controle" data-groupe="siege" aria-label="Siège et bureau">
+                  <h3>Siège et bureau</h3>
+                  <ul class="controle">
+                    <li><label><input type="checkbox" /><strong><span class="num">3</span>Coudes entre 90 et 120°, avant-bras posés</strong><span>Clavier à hauteur des coudes, à 10 à 15 cm du bord du bureau ; épaules relâchées.</span></label></li>
+                    <li><label><input type="checkbox" /><strong><span class="num">4</span>Bas du dos soutenu</strong><span id="detail-dos">Dossier au creux des reins, un peu incliné vers l’arrière.</span></label></li>
+                    <li><label><input type="checkbox" /><strong><span class="num">5</span>Cuisses à l’horizontale</strong><span>Genoux à hauteur des hanches ou un peu plus bas ; environ un poing entre le bord du siège et l’arrière du genou.</span></label></li>
+                    <li><label><input type="checkbox" /><strong><span class="num">6</span>Pieds à plat</strong><span id="detail-pieds">Sur le sol, ou sur un repose-pieds si le siège est haut.</span></label></li>
+                    <li data-avec="assisDebout"><label><input type="checkbox" /><strong>Debout un moment chaque heure</strong><span>Plan de travail à hauteur des coudes ; changer de position compte plus que la position elle-même.</span></label></li>
+                  </ul>
+                </section>
+                <p class="note"><svg class="i"><use href="#i-info" /></svg>Recommandations d’experts (INRS, OSHA), qui varient un peu entre elles. Réglé seul, un poste n’a pas montré d’effet sur les douleurs : c’est le mouvement qui fait la différence.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= Réglages ================= -->
+      <section class="vue" data-vue="reglages" aria-labelledby="t-reglages" hidden>
+        <div class="tete-vue">
+          <h1 id="t-reglages" tabindex="-1">Réglages</h1>
+          <p class="discret">Réglés par défaut sur ce que la recherche soutient le mieux. Tout est enregistré sur cet appareil.</p>
+        </div>
+        <div class="carte-app">
+          <div class="reglages">
+            <nav class="reglages-nav" aria-label="Rubriques des réglages">
+              <button type="button" aria-current="true" data-rubrique="rythmes"><svg class="i"><use href="#i-horloge" /></svg>Rythmes</button>
+              <button type="button" data-rubrique="equipement"><svg class="i"><use href="#i-main" /></svg>Équipement</button>
+              <button type="button" data-rubrique="activites"><svg class="i"><use href="#i-pas" /></svg>Activités de pause</button>
+              <button type="button" data-rubrique="discretion"><svg class="i"><use href="#i-bouclier" /></svg>Discrétion</button>
+              <button type="button" data-rubrique="horaires"><svg class="i"><use href="#i-calendrier" /></svg>Horaires</button>
+              <button type="button" data-rubrique="donnees"><svg class="i"><use href="#i-bilan" /></svg>Données</button>
+              <button type="button" data-rubrique="sources"><svg class="i"><use href="#i-livre" /></svg>Pourquoi ces valeurs</button>
+            </nav>
+
+            <div class="reglages-panneau" data-rubrique-panneau="rythmes">
+              <header>
+                <h2>Rythmes</h2>
+                <p class="discret">Un rappel plus long remplace le plus court qui tombe en même temps : jamais deux interruptions d’affilée. Seul le temps passé à l’écran, dans vos horaires, est compté.</p>
+              </header>
+              <div class="segments" role="group" aria-label="Préréglage">
+                <button type="button" aria-pressed="false" data-prereglage="doux">Doux</button>
+                <button type="button" aria-pressed="true" data-prereglage="recommande">Recommandé</button>
+                <button type="button" aria-pressed="false" data-prereglage="soutenu">Soutenu</button>
+                <button type="button" aria-pressed="false" data-prereglage="perso" disabled>Personnalisé</button>
+              </div>
+              <div class="cartes-rythmes">
+                <article class="carte-rythme" data-r="yeux">
+                  <div class="carte-rythme-tete">
+                    <svg class="i"><use href="#i-oeil" /></svg>
+                    <h3>Regard au loin</h3>
+                  </div>
+                  <div class="reglage-ligne">
+                    <span>Toutes les</span>
+                    <span class="pas" data-pas="yeux.tous"><button type="button" data-delta="-1" aria-label="Plus fréquent : regard au loin">−</button><output></output><button type="button" data-delta="1" aria-label="Plus espacé : regard au loin">+</button></span>
+                  </div>
+                  <div class="reglage-ligne">
+                    <span>Pendant</span>
+                    <span class="pas" data-pas="yeux.duree"><button type="button" data-delta="-1" aria-label="Plus court : regard au loin">−</button><output></output><button type="button" data-delta="1" aria-label="Plus long : regard au loin">+</button></span>
+                  </div>
+                  <p class="pourquoi"><strong>Pourquoi ?</strong> C’est la règle 20-20-20. Les symptômes ont baissé en deux semaines dans une petite étude, puis sont revenus à l’arrêt des rappels. Preuve encore limitée.</p>
+                </article>
+                <article class="carte-rythme" data-r="bouger">
+                  <div class="carte-rythme-tete">
+                    <svg class="i"><use href="#i-pas" /></svg>
+                    <h3>Pause active</h3>
+                  </div>
+                  <div class="reglage-ligne">
+                    <span>Toutes les</span>
+                    <span class="pas" data-pas="bouger.tous"><button type="button" data-delta="-1" aria-label="Plus fréquente : pause active">−</button><output></output><button type="button" data-delta="1" aria-label="Plus espacée : pause active">+</button></span>
+                  </div>
+                  <div class="reglage-ligne">
+                    <span>Pendant</span>
+                    <span class="pas" data-pas="bouger.duree"><button type="button" data-delta="-1" aria-label="Plus courte : pause active">−</button><output></output><button type="button" data-delta="1" aria-label="Plus longue : pause active">+</button></span>
+                  </div>
+                  <p class="pourquoi"><strong>Pourquoi ?</strong> Quelques minutes de marche légère améliorent la glycémie après le repas ; rester debout sans bouger aide moins. Aucune fréquence idéale n’est établie.</p>
+                </article>
+                <article class="carte-rythme" data-r="pause">
+                  <div class="carte-rythme-tete">
+                    <svg class="i"><use href="#i-tasse" /></svg>
+                    <h3>Vraie pause</h3>
+                  </div>
+                  <div class="reglage-ligne">
+                    <span>Toutes les</span>
+                    <span class="pas" data-pas="pause.tous"><button type="button" data-delta="-1" aria-label="Plus fréquente : vraie pause">−</button><output></output><button type="button" data-delta="1" aria-label="Plus espacée : vraie pause">+</button></span>
+                  </div>
+                  <div class="reglage-ligne">
+                    <span>Pendant</span>
+                    <span class="pas" data-pas="pause.duree"><button type="button" data-delta="-1" aria-label="Plus courte : vraie pause">−</button><output></output><button type="button" data-delta="1" aria-label="Plus longue : vraie pause">+</button></span>
+                  </div>
+                  <p class="pourquoi"><strong>Pourquoi ?</strong> L’INRS conseille au moins 15 min après environ 2 h d’écran. Les pauses longues récupèrent mieux la fatigue que les seules micro-pauses.</p>
+                </article>
+              </div>
+              <ul class="options">
+                <li class="option">
+                  <svg class="i"><use href="#i-main" /></svg>
+                  <div>
+                    <p class="option-nom">Programme nuque et épaules · 2 min par jour</p>
+                    <p class="option-detail" id="detail-nuque"></p>
+                  </div>
+                  <label class="interrupteur"><input type="checkbox" data-reglage="programmes.nuque" aria-label="Programme nuque et épaules" /><span></span></label>
+                </li>
+                <li class="option">
+                  <svg class="i"><use href="#i-debout" /></svg>
+                  <div>
+                    <p class="option-nom">Dos et tronc · 3 min, deux fois par semaine</p>
+                    <p class="option-detail">Renforcement et mobilité guidés. L’exercice régulier réduit le risque d’un nouvel épisode de mal de dos.</p>
+                  </div>
+                  <label class="interrupteur"><input type="checkbox" data-reglage="programmes.dosTronc" aria-label="Programme dos et tronc" /><span></span></label>
+                </li>
+                <li class="option">
+                  <svg class="i"><use href="#i-oeil" /></svg>
+                  <div>
+                    <p class="option-nom">Yeux secs · exercice de clignement</p>
+                    <p class="option-detail">Fermer, serrer doucement, ouvrir : 15 fois, ajouté au regard au loin trois fois par jour. L’effet s’arrête quand on arrête.</p>
+                  </div>
+                  <label class="interrupteur"><input type="checkbox" data-reglage="programmes.clignement" aria-label="Exercice de clignement pour les yeux secs" /><span></span></label>
+                </li>
+              </ul>
+            </div>
+
+            <div class="reglages-panneau" data-rubrique-panneau="equipement" hidden>
+              <header>
+                <h2>Équipement</h2>
+                <p class="discret">Par défaut, Horizon suppose que vous n’avez rien : tout ce qu’il propose se fait sans matériel. Cochez ce que vous avez, il s’adapte.</p>
+              </header>
+              <h3 class="surtitre">Matériel</h3>
+              <ul class="options">
+                <li class="option">
+                  <svg class="i"><use href="#i-main" /></svg>
+                  <div>
+                    <p class="option-nom">Élastique de renforcement</p>
+                    <p class="option-detail">Le programme nuque et épaules passe aux élévations latérales à l’élastique, le mieux étudié. Sans : omoplates et pompes au bureau.</p>
+                  </div>
+                  <label class="interrupteur"><input type="checkbox" data-reglage="equipement.elastique" aria-label="Élastique de renforcement" /><span></span></label>
+                </li>
+                <li class="option">
+                  <svg class="i"><use href="#i-debout" /></svg>
+                  <div>
+                    <p class="option-nom">Bureau assis-debout</p>
+                    <p class="option-detail">Le poste de travail propose d’alterner : debout un moment chaque heure, sans rester figé.</p>
+                  </div>
+                  <label class="interrupteur"><input type="checkbox" data-reglage="equipement.assisDebout" aria-label="Bureau assis-debout" /><span></span></label>
+                </li>
+                <li class="option">
+                  <svg class="i"><use href="#i-ecran" /></svg>
+                  <div>
+                    <p class="option-nom">Écran séparé ou support pour portable</p>
+                    <p class="option-detail">Sinon, le poste de travail explique comment surélever le portable et ajouter clavier et souris.</p>
+                  </div>
+                  <label class="interrupteur"><input type="checkbox" data-reglage="equipement.ecranSepare" aria-label="Écran séparé ou support pour portable" /><span></span></label>
+                </li>
+                <li class="option">
+                  <svg class="i"><use href="#i-fauteuil" /></svg>
+                  <div>
+                    <p class="option-nom">Siège réglable</p>
+                    <p class="option-detail">Hauteur, dossier, accoudoirs. Sinon : coussin, repose-pieds improvisé.</p>
+                  </div>
+                  <label class="interrupteur"><input type="checkbox" data-reglage="equipement.siegeReglable" aria-label="Siège réglable" /><span></span></label>
+                </li>
+                <li class="option">
+                  <svg class="i"><use href="#i-pas" /></svg>
+                  <div>
+                    <p class="option-nom">Repose-pieds</p>
+                    <p class="option-detail">Le réglage des pieds en tient compte.</p>
+                  </div>
+                  <label class="interrupteur"><input type="checkbox" data-reglage="equipement.reposePieds" aria-label="Repose-pieds" /><span></span></label>
+                </li>
+              </ul>
+              <h3 class="surtitre">Autour de vous</h3>
+              <ul class="options">
+                <li class="option">
+                  <svg class="i"><use href="#i-debout" /></svg>
+                  <div>
+                    <p class="option-nom">Des escaliers à proximité</p>
+                    <p class="option-detail">Ajoute « Escaliers d’un bon pas » aux activités de pause.</p>
+                  </div>
+                  <label class="interrupteur"><input type="checkbox" data-reglage="equipement.escaliers" aria-label="Des escaliers à proximité" /><span></span></label>
+                </li>
+                <li class="option">
+                  <svg class="i"><use href="#i-soleil" /></svg>
+                  <div>
+                    <p class="option-nom">Une fenêtre ou un extérieur accessible</p>
+                    <p class="option-detail">Pour regarder au loin, vers la nature, et la lumière du matin.</p>
+                  </div>
+                  <label class="interrupteur"><input type="checkbox" data-reglage="equipement.exterieur" aria-label="Une fenêtre ou un extérieur accessible" /><span></span></label>
+                </li>
+              </ul>
+            </div>
+
+            <div class="reglages-panneau" data-rubrique-panneau="activites" hidden>
+              <header>
+                <h2>Activités de pause</h2>
+                <p class="discret">Horizon pioche dans celles que vous gardez. Choisir soi-même ce qu’on fait de sa pause la rend plus reposante.</p>
+              </header>
+              <ul class="options">
+                <li class="option">
+                  <svg class="i"><use href="#i-pas" /></svg>
+                  <div>
+                    <p class="option-nom">Marcher un peu</p>
+                    <p class="option-detail">Le couloir, la fenêtre, la machine à café. Le plus utile pour couper la position assise.</p>
+                  </div>
+                  <label class="interrupteur"><input type="checkbox" data-reglage="activites.marcher" aria-label="Marcher un peu" /><span></span></label>
+                </li>
+                <li class="option">
+                  <svg class="i"><use href="#i-debout" /></svg>
+                  <div>
+                    <p class="option-nom">Escaliers d’un bon pas</p>
+                    <p class="option-detail" id="detail-escaliers"></p>
+                  </div>
+                  <label class="interrupteur"><input type="checkbox" data-reglage="activites.escaliers" id="activite-escaliers" aria-label="Escaliers d’un bon pas" /><span></span></label>
+                </li>
+                <li class="option">
+                  <svg class="i"><use href="#i-soleil" /></svg>
+                  <div>
+                    <p class="option-nom">Regarder dehors, vers la nature</p>
+                    <p class="option-detail">Un arbre, le ciel, l’horizon : une vraie vue plutôt qu’une photo.</p>
+                  </div>
+                  <label class="interrupteur"><input type="checkbox" data-reglage="activites.dehors" aria-label="Regarder dehors" /><span></span></label>
+                </li>
+                <li class="option">
+                  <svg class="i"><use href="#i-vent" /></svg>
+                  <div>
+                    <p class="option-nom">Respirer lentement</p>
+                    <p class="option-detail">Une minute guidée, avec une expiration longue. Possible sans quitter son poste.</p>
+                  </div>
+                  <label class="interrupteur"><input type="checkbox" data-reglage="activites.respirer" aria-label="Respirer lentement" /><span></span></label>
+                </li>
+                <li class="option">
+                  <svg class="i"><use href="#i-main" /></svg>
+                  <div>
+                    <p class="option-nom">Parler à quelqu’un</p>
+                    <p class="option-detail">Aller voir un collègue plutôt que lui écrire.</p>
+                  </div>
+                  <label class="interrupteur"><input type="checkbox" data-reglage="activites.parler" aria-label="Parler à quelqu’un" /><span></span></label>
+                </li>
+                <li class="option">
+                  <svg class="i"><use href="#i-tasse" /></svg>
+                  <div>
+                    <p class="option-nom">Remplir son verre d’eau</p>
+                    <p class="option-detail">Marcher et boire en même temps.</p>
+                  </div>
+                  <label class="interrupteur"><input type="checkbox" data-reglage="activites.eau" aria-label="Remplir son verre d’eau" /><span></span></label>
+                </li>
+                <li class="option">
+                  <svg class="i"><use href="#i-pleinecran" /></svg>
+                  <div>
+                    <p class="option-nom">Ouvrir la fenêtre</p>
+                    <p class="option-detail">Aérer la pièce pendant la vraie pause.</p>
+                  </div>
+                  <label class="interrupteur"><input type="checkbox" data-reglage="activites.aerer" aria-label="Ouvrir la fenêtre" /><span></span></label>
+                </li>
+              </ul>
+              <header>
+                <h2>Moments de la journée</h2>
+              </header>
+              <ul class="options">
+                <li class="option">
+                  <svg class="i"><use href="#i-soleil" /></svg>
+                  <div>
+                    <p class="option-nom">Lumière du matin</p>
+                    <p class="option-detail">Avant 11 h, la vraie pause propose d’abord de sortir ou de s’installer près d’une fenêtre.</p>
+                  </div>
+                  <label class="interrupteur"><input type="checkbox" data-reglage="moments.matin" aria-label="Lumière du matin" /><span></span></label>
+                </li>
+                <li class="option">
+                  <svg class="i"><use href="#i-tasse" /></svg>
+                  <div>
+                    <p class="option-nom">Pause déjeuner</p>
+                    <p class="option-detail" id="detail-dejeuner">Pendant la plage choisie dans Horaires, rien n’est compté et aucun rappel ne sonne.</p>
+                  </div>
+                  <label class="interrupteur"><input type="checkbox" data-reglage="moments.dejeuner" aria-label="Pause déjeuner" /><span></span></label>
+                </li>
+                <li class="option">
+                  <svg class="i"><use href="#i-lune" /></svg>
+                  <div>
+                    <p class="option-nom">Fin de journée</p>
+                    <p class="option-detail">À la fin de vos horaires, le résumé de la journée et la proposition de fermer pour de bon.</p>
+                  </div>
+                  <label class="interrupteur"><input type="checkbox" data-reglage="moments.finJournee" aria-label="Fin de journée" /><span></span></label>
+                </li>
+              </ul>
+            </div>
+
+            <div class="reglages-panneau" data-rubrique-panneau="discretion" hidden>
+              <header>
+                <h2>Discrétion</h2>
+                <p class="discret">Un rappel qui tombe au mauvais moment est un rappel qu’on finit par couper.</p>
+              </header>
+              <ul class="options">
+                <li class="option">
+                  <svg class="i"><use href="#i-cadenas" /></svg>
+                  <div>
+                    <p class="option-nom">Compter une absence comme une pause</p>
+                    <p class="option-detail" id="detail-absence-reglage">Session verrouillée ou aucune activité au clavier ni à la souris : les compteurs repartent à zéro.</p>
+                  </div>
+                  <label class="interrupteur"><input type="checkbox" data-reglage="discretion.absence" aria-label="Compter une absence comme une pause" /><span></span></label>
+                </li>
+                <li class="option">
+                  <svg class="i"><use href="#i-son" /></svg>
+                  <div>
+                    <p class="option-nom">Notifications</p>
+                    <p class="option-detail" id="detail-notifications-reglage"></p>
+                  </div>
+                  <button class="bouton bouton-secondaire bouton-compact" type="button" id="reglage-notifications" hidden>Autoriser</button>
+                </li>
+                <li class="option">
+                  <svg class="i"><use href="#i-son" /></svg>
+                  <div>
+                    <p class="option-nom">Sons doux</p>
+                    <p class="option-detail">Un tintement à la fin du regard au loin, de la pause et de chaque posture.</p>
+                  </div>
+                  <label class="interrupteur"><input type="checkbox" data-reglage="sons" aria-label="Sons doux" /><span></span></label>
+                </li>
+                <li class="option">
+                  <svg class="i"><use href="#i-bouclier" /></svg>
+                  <div>
+                    <p class="option-nom">Mode strict</p>
+                    <p class="option-detail">Pas de bouton « Passer », deux reports au plus d’affilée. Pour celles et ceux qui le veulent.</p>
+                  </div>
+                  <label class="interrupteur"><input type="checkbox" data-reglage="discretion.strict" aria-label="Mode strict" /><span></span></label>
+                </li>
+              </ul>
+              <p class="note"><svg class="i"><use href="#i-video" /></svg>Depuis le navigateur, Horizon ne peut pas savoir si votre micro est utilisé. Avant une visio, touchez « En visio » dans Aujourd’hui : les rappels attendent la fin, une heure au plus.</p>
+              <p class="note"><svg class="i"><use href="#i-sourdine" /></svg>Quand « Ne pas déranger » est actif, Windows retient les notifications d’Horizon, comme les autres.</p>
+              <p class="note"><svg class="i"><use href="#i-clavier" /></svg>Horizon ne prend jamais le focus : quand sa fenêtre est derrière, il passe par une notification ; devant, la carte s’affiche dans sa propre fenêtre.</p>
+            </div>
+
+            <div class="reglages-panneau" data-rubrique-panneau="horaires" hidden>
+              <header>
+                <h2>Horaires</h2>
+                <p class="discret">En dehors de ces plages, Horizon se tait et ne compte rien.</p>
+              </header>
+              <div class="jours" role="group" aria-label="Jours de travail">
+                <label><input type="checkbox" data-reglage="horaires.jours.1" aria-label="Lundi" /><span>Lun</span></label>
+                <label><input type="checkbox" data-reglage="horaires.jours.2" aria-label="Mardi" /><span>Mar</span></label>
+                <label><input type="checkbox" data-reglage="horaires.jours.3" aria-label="Mercredi" /><span>Mer</span></label>
+                <label><input type="checkbox" data-reglage="horaires.jours.4" aria-label="Jeudi" /><span>Jeu</span></label>
+                <label><input type="checkbox" data-reglage="horaires.jours.5" aria-label="Vendredi" /><span>Ven</span></label>
+                <label><input type="checkbox" data-reglage="horaires.jours.6" aria-label="Samedi" /><span>Sam</span></label>
+                <label><input type="checkbox" data-reglage="horaires.jours.0" aria-label="Dimanche" /><span>Dim</span></label>
+              </div>
+              <div class="plage">
+                <label for="h-debut">De</label><input class="champ" id="h-debut" type="time" data-reglage="horaires.debut" />
+                <label for="h-fin">à</label><input class="champ" id="h-fin" type="time" data-reglage="horaires.fin" />
+              </div>
+              <h3 class="surtitre">Pause déjeuner</h3>
+              <div class="plage">
+                <label for="d-debut">De</label><input class="champ" id="d-debut" type="time" data-reglage="horaires.dejeunerDebut" />
+                <label for="d-fin">à</label><input class="champ" id="d-fin" type="time" data-reglage="horaires.dejeunerFin" />
+              </div>
+              <p class="note"><svg class="i"><use href="#i-horloge" /></svg>Pour qu’Horizon démarre avec Windows : Edge, page edge://apps, menu d’Horizon, « Démarrer automatiquement » ; Chrome, page chrome://apps, clic droit sur Horizon.</p>
+            </div>
+
+            <div class="reglages-panneau" data-rubrique-panneau="donnees" hidden>
+              <header>
+                <h2>Données</h2>
+                <p class="discret">Tout est enregistré dans ce navigateur, sur cet appareil. Aucune donnée n’est envoyée, aucune mesure d’audience.</p>
+              </header>
+              <div class="actions-ligne">
+                <button class="bouton bouton-secondaire" type="button" id="exporter">Exporter</button>
+                <label class="bouton bouton-secondaire" for="importer">Importer</label>
+                <input type="file" id="importer" accept="application/json,.json" class="visuellement-cache" />
+                <button class="bouton bouton-discret" type="button" id="effacer">Effacer l’historique</button>
+              </div>
+              <p class="discret">L’export (un fichier JSON) contient les réglages, le journal des pauses, le ressenti et le poste. Un fichier invalide est refusé sans rien écraser.</p>
+            </div>
+
+            <div class="reglages-panneau" data-rubrique-panneau="sources" hidden>
+              <header>
+                <h2>Pourquoi ces valeurs</h2>
+                <p class="discret">Chaque réglage par défaut renvoie à ses sources. Horizon n’est pas un dispositif médical : en cas de douleur ou de gêne qui dure, voyez un professionnel de santé.</p>
+              </header>
+              <ul class="sources">
+                <li>
+                  Avec des rappels 20-20-20 pendant deux semaines, les symptômes visuels ont baissé, puis sont revenus une semaine après l’arrêt. Étude sans groupe témoin, 29 personnes.
+                  <span class="ref">Talens-Estarelles et al., 2023, Contact Lens and Anterior Eye</span>
+                </li>
+                <li>
+                  Sur 40 minutes de lecture, des pauses de 20 s n’ont pas empêché la fatigue de monter : la règle reste une recommandation courante, pas une certitude.
+                  <span class="ref">Johnson et Rosenfield, 2023, Optometry and Vision Science</span>
+                </li>
+                <li>
+                  Deux minutes de marche légère toutes les 20 minutes réduisent la glycémie et l’insuline après le repas ; rester debout aide moins que marcher.
+                  <span class="ref">Dunstan et al., 2012, Diabetes Care · Buffey et al., 2022, Sports Medicine</span>
+                </li>
+                <li>
+                  Deux minutes d’élastique par jour, cinq jours sur sept, réduisent la douleur de nuque et d’épaules autant que douze minutes.
+                  <span class="ref">Andersen et al., 2011, Pain</span>
+                </li>
+                <li>
+                  L’exercice, seul ou avec de l’information, réduit le risque d’un nouvel épisode de mal de dos.
+                  <span class="ref">Steffens et al., 2016, JAMA Internal Medicine</span>
+                </li>
+                <li>
+                  Les micro-pauses redonnent de l’énergie et réduisent la fatigue ; leur effet sur la performance est faible.
+                  <span class="ref">Albulescu et al., 2022, PLOS ONE</span>
+                </li>
+                <li>
+                  Pauses régulières, pauses actives, regard au loin, écran à 50 à 70 cm.
+                  <span class="ref">INRS, ED 924, Le travail sur écran, 2020</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="pied">
+      <p>Horizon est un outil de bien-être, pas un dispositif médical. Aucune donnée ne quitte cet appareil. <a href="https://github.com/gharel/horizon">Code source</a>, licence MIT.</p>
+    </footer>
+
+    <!-- ================= Rappels ================= -->
+    <div class="rappel" id="rappel" hidden>
+      <div class="voile" id="voile" hidden></div>
+
+      <div class="carte-flottante carte-yeux" id="carte-yeux" role="dialog" aria-labelledby="t-carte-yeux" hidden>
+        <svg class="illustration-horizon" viewBox="0 0 380 110" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+          <rect width="380" height="110" fill="var(--yeux-doux)" />
+          <circle cx="262" cy="74" r="22" fill="var(--soleil)" opacity=".9" />
+          <path d="M0 74 Q60 58 120 70 T240 66 T380 70 V110 H0Z" fill="var(--yeux)" opacity=".18" />
+          <path d="M0 86 Q80 74 170 84 T380 80 V110 H0Z" fill="var(--yeux)" opacity=".3" />
+          <path d="M0 98 Q100 90 200 98 T380 94 V110 H0Z" fill="var(--yeux)" opacity=".45" />
+        </svg>
+        <div class="carte-yeux-corps">
+          <div>
+            <p class="surtitre" id="yeux-surtitre">Regard au loin · 20 s</p>
+            <p class="carte-titre" id="t-carte-yeux">Posez les yeux sur le point le plus lointain</p>
+            <p id="yeux-texte">Une fenêtre, le fond du couloir : 6 mètres ou plus. Clignez lentement, en fermant bien les paupières.</p>
+          </div>
+          <div class="anneau" aria-hidden="true">
+            <svg viewBox="0 0 120 120"><circle class="piste" cx="60" cy="60" r="50" pathLength="100" /><circle class="valeur" id="anneau-yeux" cx="60" cy="60" r="50" pathLength="100" style="--p: 1" /></svg>
+            <span class="centre" id="compte-yeux">20</span>
+          </div>
+        </div>
+        <div class="carte-actions">
+          <span class="note-son" id="note-son"><svg class="i"><use href="#i-son" /></svg>Un son vous rappellera</span>
+          <button class="bouton bouton-discret bouton-compact" type="button" data-reponse="reporter">Dans 5 min</button>
+          <button class="bouton bouton-discret bouton-compact" type="button" data-reponse="passer">Passer</button>
+        </div>
+      </div>
+
+      <div class="carte-pause" id="carte-pause" role="dialog" aria-modal="true" aria-labelledby="t-pause" hidden>
+        <p class="surtitre" id="pause-surtitre">Pause active · 3 min</p>
+        <h2 id="t-pause">Levez-vous, bougez un peu</h2>
+        <div class="anneau" aria-hidden="true">
+          <svg viewBox="0 0 120 120"><circle class="piste" cx="60" cy="60" r="50" pathLength="100" /><circle class="valeur" id="anneau-pause" cx="60" cy="60" r="50" pathLength="100" style="--p: 1" /></svg>
+          <span class="centre" id="compte-pause">3:00</span>
+        </div>
+        <div class="idee">
+          <svg class="i"><use href="#i-pas" id="idee-icone" /></svg>
+          <p class="idee-texte" id="idee-texte"></p>
+          <button class="bouton bouton-secondaire bouton-compact" type="button" id="autre-idee"><svg class="i"><use href="#i-melanger" /></svg>Autre idée</button>
+        </div>
+        <p class="note"><svg class="i"><use href="#i-info" /></svg><span id="pause-note">Partez sans toucher à rien : votre absence compte comme une pause.</span></p>
+        <div class="actions-ligne">
+          <button class="bouton bouton-discret bouton-compact" type="button" data-reponse="reporter">Dans 5 min</button>
+          <button class="bouton bouton-discret bouton-compact" type="button" data-reponse="passer">Passer cette fois</button>
+          <button class="bouton bouton-secondaire bouton-compact" type="button" data-reponse="fait">C’est fait</button>
+        </div>
+      </div>
+
+      <div class="carte-pause retour" id="carte-retour" role="dialog" aria-modal="true" aria-labelledby="t-retour" hidden>
+        <svg class="i"><use href="#i-coche" /></svg>
+        <h2 id="t-retour">Bon retour</h2>
+        <p class="discret" id="retour-texte"></p>
+        <div class="actions-ligne">
+          <button class="bouton bouton-primaire" type="button" id="retour-ok">Reprendre</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="maj" id="maj" role="status" hidden>
+      <span>Une nouvelle version d’Horizon est prête.</span>
+      <button class="bouton bouton-primaire bouton-compact" type="button" id="maj-recharger">Recharger</button>
+    </div>
+
+    <div class="toast" id="toast" role="status" hidden></div>
+  </body>
+</html>

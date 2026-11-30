@@ -1,0 +1,178 @@
+// Point d'entrée : thème, navigation, écrans, service worker.
+
+import "@fontsource-variable/manrope";
+import "./styles.css";
+import "./app.css";
+import { demarrer, pauseMaintenant } from "./moteur";
+import { $, $$, INSECABLE, typographie } from "./outils";
+import { preparerSon } from "./son";
+import { initialiserAujourdhui, majAujourdhui } from "./vues/aujourdhui";
+import { afficherBilan, initialiserBilan } from "./vues/bilan";
+import { initialiserBienvenue } from "./vues/bienvenue";
+import { initialiserExercices, ouvrirSeance, quitterSeance } from "./vues/exercices";
+import { initialiserPoste } from "./vues/poste";
+import { initialiserRappels } from "./vues/rappel";
+import { initialiserReglages, ouvrirRubrique } from "./vues/reglages";
+import { arreterSouffle, initialiserRespirer } from "./vues/respirer";
+
+const VUES: Record<string, string> = {
+  aujourdhui: "Aujourd’hui",
+  exercices: "Exercices",
+  seance: "Séance",
+  respirer: "Respirer",
+  bilan: "Bilan",
+  poste: "Poste de travail",
+  reglages: "Réglages",
+};
+
+// ---------- Thème commun aux outils : système, clair, sombre ----------
+
+const CLE_THEME = "skazy-outils:theme";
+const racine = document.documentElement;
+const boutonTheme = $("#bouton-theme");
+const NOMS_THEME = {
+  systeme: `Thème${INSECABLE}: celui du système. Changer de thème`,
+  light: `Thème${INSECABLE}: clair. Changer de thème`,
+  dark: `Thème${INSECABLE}: sombre. Changer de thème`,
+};
+const ICONES_THEME = { systeme: "#i-systeme", light: "#i-soleil", dark: "#i-lune" };
+const metas = $$<HTMLMetaElement>('meta[name="theme-color"]');
+const couleursInitiales = metas.map((m) => m.content);
+type Theme = "light" | "dark" | null;
+const lireTheme = (): Theme => {
+  try {
+    const t = JSON.parse(localStorage.getItem(CLE_THEME) ?? "null");
+    return t === "light" || t === "dark" ? t : null;
+  } catch {
+    return null;
+  }
+};
+let theme = lireTheme();
+function appliquerTheme(t: Theme) {
+  theme = t;
+  if (t) racine.dataset.theme = t;
+  else delete racine.dataset.theme;
+  const etat = t ?? "systeme";
+  boutonTheme.setAttribute("aria-label", NOMS_THEME[etat]);
+  boutonTheme.title = NOMS_THEME[etat];
+  $("use", boutonTheme).setAttribute("href", ICONES_THEME[etat]);
+  const fond = getComputedStyle(racine).getPropertyValue("--fond").trim();
+  metas.forEach((m, i) => (m.content = t ? fond : couleursInitiales[i]));
+}
+boutonTheme.addEventListener("click", () => {
+  const suivant: Theme = theme === null ? "light" : theme === "light" ? "dark" : null;
+  try {
+    if (suivant) localStorage.setItem(CLE_THEME, JSON.stringify(suivant));
+    else localStorage.removeItem(CLE_THEME);
+  } catch {
+    // Stockage interdit : le thème vaut pour cette visite.
+  }
+  appliquerTheme(suivant);
+});
+addEventListener("storage", (e) => {
+  if (e.key === CLE_THEME || e.key === null) appliquerTheme(lireTheme());
+});
+
+// ---------- Segments génériques ----------
+
+$$(".segments").forEach((g) =>
+  g.addEventListener("click", (e) => {
+    const b = (e.target as Element).closest("button");
+    if (b && !b.disabled) $$("button", g).forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+  }),
+);
+
+// ---------- Navigation ----------
+
+function afficherVue(deplacerFocus: boolean): void {
+  const [id, ...reste] = decodeURIComponent(location.hash.slice(1)).split("/");
+  if (id === "equipement") {
+    history.replaceState(null, "", "#reglages/equipement");
+    afficherVue(deplacerFocus);
+    return;
+  }
+  if (id === "pause") {
+    history.replaceState(null, "", "#aujourdhui");
+    pauseMaintenant("bouger");
+    afficherVue(false);
+    return;
+  }
+  const vue = id in VUES ? id : "aujourdhui";
+  $$<HTMLElement>(".vue").forEach((s) => (s.hidden = s.dataset.vue !== vue));
+  const lien = vue === "seance" ? "exercices" : vue;
+  $$(".onglets a").forEach((a) => (a.dataset.vue === lien ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
+  if (vue === "seance") ouvrirSeance(reste.join("/") || "dos-nuque");
+  else quitterSeance();
+  if (vue !== "respirer") arreterSouffle();
+  if (vue === "reglages") ouvrirRubrique(reste[0]);
+  if (vue === "bilan") afficherBilan();
+  if (vue === "aujourdhui") majAujourdhui();
+  if (vue !== "seance") document.title = `${VUES[vue]} · Horizon`;
+  if (deplacerFocus) {
+    window.scrollTo(0, 0);
+    $<HTMLElement>(`.vue[data-vue="${vue}"] h1`).focus({ preventScroll: true });
+  }
+}
+addEventListener("hashchange", () => afficherVue(true));
+$(".lien-evitement").addEventListener("click", (e) => {
+  e.preventDefault();
+  $<HTMLElement>(".vue:not([hidden]) h1").focus();
+});
+
+// Lancement depuis un raccourci de l'application installée : on réutilise la fenêtre ouverte.
+window.launchQueue?.setConsumer((p) => {
+  if (!p.targetURL) return;
+  const cible = new URL(p.targetURL).hash;
+  if (cible && cible !== location.hash) location.hash = cible;
+});
+
+// Le navigateur n'autorise le son qu'après un geste : on prépare l'audio au premier clic.
+addEventListener("pointerdown", preparerSon, { once: true });
+addEventListener("keydown", preparerSon, { once: true });
+
+// ---------- Service worker et mises à jour ----------
+
+if ("serviceWorker" in navigator && import.meta.env.PROD) {
+  navigator.serviceWorker.register("./sw.js").then((enregistrement) => {
+    const proposer = (sw: ServiceWorker | null) => {
+      if (!sw) return;
+      $("#maj").hidden = false;
+      $("#maj-recharger").onclick = () => sw.postMessage("activer");
+    };
+    if (enregistrement.waiting && navigator.serviceWorker.controller) proposer(enregistrement.waiting);
+    enregistrement.addEventListener("updatefound", () => {
+      const nouveau = enregistrement.installing;
+      nouveau?.addEventListener("statechange", () => {
+        if (nouveau.state === "installed" && navigator.serviceWorker.controller) proposer(nouveau);
+      });
+    });
+    setInterval(() => void enregistrement.update(), 6 * 3600_000);
+  });
+  let rechargement = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (rechargement || $("#maj").hidden) return;
+    rechargement = true;
+    location.reload();
+  });
+}
+
+// ---------- Démarrage ----------
+
+$$("svg").forEach((s) => {
+  if (!s.hasAttribute("role")) {
+    s.setAttribute("aria-hidden", "true");
+    s.setAttribute("focusable", "false");
+  }
+});
+appliquerTheme(theme);
+initialiserRappels();
+initialiserAujourdhui();
+initialiserExercices();
+initialiserRespirer();
+initialiserBilan();
+initialiserPoste();
+initialiserReglages();
+initialiserBienvenue();
+typographie(document.body);
+afficherVue(false);
+demarrer();
