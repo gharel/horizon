@@ -643,7 +643,8 @@ main {
   place-items: center;
   flex: none;
 }
-.anneau svg {
+/* Seul le cercle tourne (départ en haut) : pas l'icône posée au centre */
+.anneau > svg {
   width: 100%;
   height: 100%;
   transform: rotate(-90deg);
