@@ -14,6 +14,7 @@ import { initialiserExercices, ouvrirSeance, quitterSeance } from "./vues/exerci
 import { initialiserPoste } from "./vues/poste";
 import { initialiserRappels } from "./vues/rappel";
 import { initialiserReglages, ouvrirRubrique } from "./vues/reglages";
+import { arreterMeditation, initialiserMediter } from "./vues/mediter";
 import { arreterSouffle, initialiserRespirer } from "./vues/respirer";
 
 const VUES: Record<string, string> = {
@@ -21,6 +22,7 @@ const VUES: Record<string, string> = {
   exercices: "Exercices",
   seance: "Séance",
   respirer: "Respirer",
+  mediter: "Méditer",
   bilan: "Bilan",
   poste: "Poste de travail",
   reglages: "Réglages",
@@ -105,6 +107,7 @@ function afficherVue(deplacerFocus: boolean): void {
   if (vue === "seance") ouvrirSeance(reste.join("/") || "dos-nuque");
   else quitterSeance();
   if (vue !== "respirer") arreterSouffle();
+  if (vue !== "mediter") arreterMeditation();
   if (vue === "reglages") ouvrirRubrique(reste[0]);
   if (vue === "bilan") afficherBilan();
   if (vue === "aujourdhui") majAujourdhui();
@@ -170,6 +173,7 @@ initialiserRappels();
 initialiserAujourdhui();
 initialiserExercices();
 initialiserRespirer();
+initialiserMediter();
 initialiserBilan();
 initialiserPoste();
 initialiserReglages();

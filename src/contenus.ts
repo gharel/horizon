@@ -99,14 +99,12 @@ export const IDEES: { activite: Activite; icone: string; texte: string; vraiePau
 ];
 export const IDEE_MATIN = { icone: "#i-soleil", texte: "Lumière du matin : sortez quelques minutes ou installez-vous près d’une fenêtre." };
 
-// ---------- Respiration et pleine conscience ----------
+// ---------- Respiration ----------
 
 export interface Technique {
   nom: string;
   /** Phases : texte, durée (s), remplissage de la bulle (0 à 1). */
-  phases?: [string, number, number][];
-  /** Étapes guidées de pleine conscience : titre, consigne. */
-  guide?: [string, string][];
+  phases: [string, number, number][];
   retention?: boolean;
 }
 export const TECHNIQUES: Record<string, Technique> = {
@@ -116,10 +114,20 @@ export const TECHNIQUES: Record<string, Technique> = {
   abdominale: { nom: "Respiration abdominale", phases: [["Le ventre se gonfle", 4, 1], ["Le ventre redescend", 6, 0]] },
   carree: { nom: "Respiration carrée", phases: [["Inspirez", 4, 1], ["Gardez l’air", 4, 1], ["Expirez", 4, 0], ["Restez vide", 4, 0]], retention: true },
   quatre: { nom: "4-7-8", phases: [["Inspirez par le nez", 4, 1], ["Gardez l’air", 7, 1], ["Expirez par la bouche", 8, 0]], retention: true },
-  trois: { nom: "Pause de trois minutes", guide: [["Ce qui est là", "Pensées, émotions, sensations : remarquez-les sans rien changer."], ["Le souffle", "L’attention sur le ventre qui monte et descend."], ["Tout le corps", "Élargissez l’attention à tout le corps, puis à la pièce."]] },
-  scan: { nom: "Scan du corps", guide: [["La tête", "Le front, les yeux, la mâchoire : remarquez sans corriger."], ["Les épaules", "Le poids des bras, le contact du dossier."], ["Le ventre", "Il monte et descend tout seul."], ["Les jambes", "Les cuisses sur le siège, les pieds au sol."]] },
-  regard: { nom: "Regard posé", guide: [["Au loin", "Laissez les yeux se poser sur le point le plus lointain."], ["Les couleurs", "Remarquez les teintes, la lumière."], ["Le mouvement", "Ce qui bouge : un arbre, un nuage, une voiture."]] },
 };
 export const PRECAUTION = "Respirez doucement, sans forcer. Arrêtez en cas de vertige, de picotements ou d’angoisse, et reprenez une respiration normale.";
 export const PRECAUTION_RETENTION = "Pauses poumons pleins ou vides sans forcer ; à éviter en cas de grossesse, de glaucome, d’épilepsie, de problème cardiaque ou respiratoire.";
+
+// ---------- Méditation (pleine conscience) ----------
+
+export interface Pratique {
+  nom: string;
+  /** Étapes guidées : titre, consigne. Elles se partagent la durée choisie. */
+  etapes: [string, string][];
+}
+export const PRATIQUES: Record<string, Pratique> = {
+  trois: { nom: "Pause de trois minutes", etapes: [["Ce qui est là", "Pensées, émotions, sensations : remarquez-les sans rien changer."], ["Le souffle", "L’attention sur le ventre qui monte et descend."], ["Tout le corps", "Élargissez l’attention à tout le corps, puis à la pièce."]] },
+  scan: { nom: "Scan du corps", etapes: [["La tête", "Le front, les yeux, la mâchoire : remarquez sans corriger."], ["Les épaules", "Le poids des bras, le contact du dossier."], ["Le ventre", "Il monte et descend tout seul."], ["Les jambes", "Les cuisses sur le siège, les pieds au sol."]] },
+  regard: { nom: "Regard posé", etapes: [["Au loin", "Laissez les yeux se poser sur le point le plus lointain."], ["Les couleurs", "Remarquez les teintes, la lumière."], ["Le mouvement", "Ce qui bouge : un arbre, un nuage, une voiture."]] },
+};
 export const PRECAUTION_CONSCIENCE = "Une pause de calme, pas un soin. Si un inconfort monte, rouvrez les yeux et regardez la pièce.";

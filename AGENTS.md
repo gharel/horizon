@@ -10,17 +10,17 @@ Les demandes explicites de l’utilisateur priment sur ce document.
 
 ## Le produit
 
-Une application web installable (Edge, Chrome ; Windows d’abord) qui rappelle de **regarder au loin** (20 min, 20 s), de **se lever et bouger** (40 min, 3 min) et de faire une **vraie pause** (2 h, 15 min), sans jamais voler le focus. Elle compte les absences comme des pauses (API de détection d’inactivité du navigateur), propose un programme nuque-épaules de 2 minutes par jour, 30 postures illustrées, des séances guidées, des techniques de respiration, un bilan hebdomadaire honnête et une liste de réglage du poste. Interface et contenus en français. Aucune donnée ne quitte l’appareil.
+Une application web installable (Edge, Chrome ; Windows d’abord) qui rappelle de **regarder au loin** (20 min, 20 s), de **se lever et bouger** (40 min, 3 min) et de faire une **vraie pause** (2 h, 15 min), sans jamais voler le focus. Elle compte les absences comme des pauses (API de détection d’inactivité du navigateur), propose un programme nuque-épaules de 2 minutes par jour, 30 postures illustrées, des séances guidées, des techniques de respiration, de courtes méditations guidées, un bilan hebdomadaire honnête et une liste de réglage du poste. Interface et contenus en français. Aucune donnée ne quitte l’appareil.
 
 ## Organisation
 
 ```
-index.html                Page unique : tous les écrans (Aujourd’hui, Exercices, Séance, Respirer, Bilan, Poste, Réglages) et les cartes de rappel
+index.html                Page unique : tous les écrans (Aujourd’hui, Exercices, Séance, Respirer, Méditer, Bilan, Poste, Réglages) et les cartes de rappel
 src/main.ts               Thème, navigation par ancre, service worker, démarrage
 src/coeur/                Logique pure : planificateur (fonction pure, horloge injectée) et ses tests
 src/moteur.ts             Fait tourner le planificateur ; présence (IdleDetector), notifications, badge
 src/donnees.ts            Réglages, journal, statistiques, ressenti : stockage local, export et import JSON
-src/contenus.ts           Postures, séances, idées de pause, techniques de respiration
+src/contenus.ts           Postures, séances, idées de pause, techniques de respiration, pratiques de méditation
 src/vues/                 Un module par écran
 src/sw.js                 Modèle du service worker (liste des fichiers et version remplies à la construction)
 public/illustrations/     Les 30 médaillons des postures (WebP 480 × 480, fond transparent) et la silhouette détourée du poste

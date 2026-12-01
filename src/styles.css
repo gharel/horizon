@@ -2155,6 +2155,83 @@ main {
   }
 }
 
+/* ---------- Méditer : un halo calme au lieu de la bulle, et les étapes ---------- */
+.halo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(300px, 72vw);
+  aspect-ratio: 1;
+}
+.halo-fond,
+.halo-onde {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  transform: scale(0.8);
+}
+.halo-fond {
+  background: var(--ill-fond);
+  box-shadow: 0 0 0 10px color-mix(in srgb, var(--ill-fond) 25%, transparent);
+}
+.halo-onde {
+  border: 2px solid color-mix(in srgb, var(--primaire) 45%, transparent);
+  opacity: 0;
+}
+.halo[data-en-cours] .halo-onde {
+  animation: halo-onde 6s ease-out infinite;
+}
+@keyframes halo-onde {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+.halo > div {
+  position: relative;
+  width: 64%;
+}
+.etapes-med {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.etapes-med li {
+  padding: 3px 10px;
+  border: 1px solid var(--bordure);
+  border-radius: 12px;
+  font-size: 13px;
+  color: var(--texte-2);
+}
+.etapes-med li[data-etat="en-cours"] {
+  border-color: var(--primaire);
+  background: var(--primaire-doux);
+  color: var(--texte);
+  font-weight: 600;
+}
+.etapes-med li[data-etat="faite"] {
+  border-style: dashed;
+}
+.med-consigne {
+  max-width: 34ch;
+  min-height: 3em;
+  font-size: 17px;
+  line-height: 1.45;
+}
+@media (prefers-reduced-motion: reduce) {
+  .halo[data-en-cours] .halo-onde {
+    animation: none;
+  }
+}
+
 /* ---------- Poste de travail (silhouette) ---------- */
 .groupe-controle {
   display: grid;

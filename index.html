@@ -54,6 +54,7 @@
         <symbol id="i-melanger" viewBox="0 0 24 24"><path d="m18 14 4 4-4 4" /><path d="m18 2 4 4-4 4" /><path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22" /><path d="M2 6h1.972a4 4 0 0 1 3.6 2.2" /><path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45" /></symbol>
         <symbol id="i-calendrier" viewBox="0 0 24 24"><path d="M8 2v4" /><path d="M16 2v4" /><rect width="18" height="18" x="3" y="4" rx="2" /><path d="M3 10h18" /></symbol>
         <symbol id="i-main" viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2" /><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2" /><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8" /><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" /></symbol>
+        <symbol id="i-mediter" viewBox="0 0 24 24"><path d="M12 5a3 3 0 1 1 3 3m-3-3a3 3 0 1 0-3 3m3-3v1M9 8a3 3 0 1 0 3 3M9 8h1m5 0a3 3 0 1 1-3 3m3-3h-1m-2 3v-1" /><circle cx="12" cy="8" r="2" /><path d="M12 10v12" /><path d="M12 22c4.2 0 7-1.667 7-5-4.2 0-7 1.667-7 5Z" /><path d="M12 22c-4.2 0-7-1.667-7-5 4.2 0 7 1.667 7 5Z" /></symbol>
         <symbol id="i-vent" viewBox="0 0 24 24"><path d="M12.8 19.6A2 2 0 1 0 14 16H2" /><path d="M17.5 8a2.5 2.5 0 1 1 2 4H2" /><path d="M9.8 4.4A2 2 0 1 1 11 8H2" /></symbol>
         <symbol id="i-gauche" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></symbol>
         <symbol id="i-droite" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol>
@@ -76,6 +77,7 @@
             <li><a href="#aujourdhui" data-vue="aujourdhui"><svg class="i"><use href="#i-horloge" /></svg>Aujourd’hui</a></li>
             <li><a href="#exercices" data-vue="exercices"><svg class="i"><use href="#i-debout" /></svg>Exercices</a></li>
             <li><a href="#respirer" data-vue="respirer"><svg class="i"><use href="#i-vent" /></svg>Respirer</a></li>
+            <li><a href="#mediter" data-vue="mediter"><svg class="i"><use href="#i-mediter" /></svg>Méditer</a></li>
             <li><a href="#bilan" data-vue="bilan"><svg class="i"><use href="#i-bilan" /></svg>Bilan</a></li>
             <li><a href="#poste" data-vue="poste"><svg class="i"><use href="#i-ecran" /></svg><span class="libelle-long">Poste de travail</span><span class="libelle-court">Poste</span></a></li>
             <li class="seulement-large"><a href="#reglages" data-vue="reglages"><svg class="i"><use href="#i-reglages" /></svg>Réglages</a></li>
@@ -332,19 +334,13 @@
           <div class="respirer">
             <form class="techniques" id="techniques">
               <fieldset>
-                <legend>Respiration</legend>
+                <legend>Technique</legend>
                 <label class="technique"><input type="radio" name="technique" value="lente" checked /><strong>Respiration lente</strong><span>Inspirez 5 s, expirez 5 s : environ six respirations par minute.</span></label>
                 <label class="technique"><input type="radio" name="technique" value="soupir" /><strong>Soupir cyclique</strong><span>Deux inspirations par le nez, la seconde plus courte, puis une longue expiration par la bouche.</span></label>
                 <label class="technique"><input type="radio" name="technique" value="longue" /><strong>Expiration longue</strong><span>Inspirez 4 s, expirez 6 s, par le nez.</span></label>
                 <label class="technique"><input type="radio" name="technique" value="abdominale" /><strong>Respiration abdominale</strong><span>Une main sur le ventre : il se gonfle à l’inspiration, la poitrine bouge peu.</span></label>
                 <label class="technique"><input type="radio" name="technique" value="carree" /><strong>Respiration carrée</strong><span>Inspirez, gardez l’air, expirez, restez vide : 4 s chacun (3 s pour commencer).</span></label>
                 <label class="technique"><input type="radio" name="technique" value="quatre" /><strong>4-7-8</strong><span>Inspirez 4 s, gardez l’air 7 s, expirez 8 s. Pour se détendre, sans forcer.</span></label>
-              </fieldset>
-              <fieldset>
-                <legend>Pleine conscience</legend>
-                <label class="technique"><input type="radio" name="technique" value="trois" /><strong>Pause de trois minutes</strong><span>Ce qui est là, puis le souffle, puis tout le corps : une minute chacun.</span></label>
-                <label class="technique"><input type="radio" name="technique" value="scan" /><strong>Scan du corps</strong><span>L’attention descend de la tête aux pieds, sans rien changer.</span></label>
-                <label class="technique"><input type="radio" name="technique" value="regard" /><strong>Regard posé</strong><span>Regarder dehors, au loin, en remarquant les couleurs et les mouvements.</span></label>
               </fieldset>
             </form>
             <div class="souffle">
@@ -361,6 +357,43 @@
               <p class="phase-detail" id="phase-detail">Respiration lente · 5 min</p>
               <button class="bouton bouton-primaire" type="button" id="souffle-lancer"><svg class="i"><use href="#i-lecture" /></svg>Commencer</button>
               <p class="note"><svg class="i"><use href="#i-info" /></svg><span id="souffle-precaution"></span></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= Méditer ================= -->
+      <section class="vue" data-vue="mediter" aria-labelledby="t-mediter" hidden>
+        <div class="tete-vue">
+          <h1 id="t-mediter" tabindex="-1">Méditer</h1>
+          <p class="discret">Quelques minutes de pleine conscience : une pause de calme, rien à réussir. Les consignes changent d’elles-mêmes, un tintement doux marque chaque étape.</p>
+        </div>
+        <div class="carte-app">
+          <div class="respirer">
+            <form class="techniques" id="pratiques">
+              <fieldset>
+                <legend>Pratique</legend>
+                <label class="technique"><input type="radio" name="pratique" value="trois" checked /><strong>Pause de trois minutes</strong><span>Ce qui est là, puis le souffle, puis tout le corps.</span></label>
+                <label class="technique"><input type="radio" name="pratique" value="scan" /><strong>Scan du corps</strong><span>L’attention descend de la tête aux pieds, sans rien changer.</span></label>
+                <label class="technique"><input type="radio" name="pratique" value="regard" /><strong>Regard posé</strong><span>Les yeux ouverts : regarder dehors, au loin, en remarquant les couleurs et les mouvements.</span></label>
+              </fieldset>
+            </form>
+            <div class="souffle meditation">
+              <div class="segments" role="group" aria-label="Durée">
+                <button type="button" aria-pressed="false" data-med-duree="1">1 min</button>
+                <button type="button" aria-pressed="true" data-med-duree="3">3 min</button>
+                <button type="button" aria-pressed="false" data-med-duree="5">5 min</button>
+              </div>
+              <div class="halo" id="med-halo">
+                <span class="halo-onde"></span>
+                <span class="halo-fond"></span>
+                <div><img class="silhouette" src="illustrations/respiration.webp" width="480" height="480" alt="" /></div>
+              </div>
+              <ol class="etapes-med" id="med-etapes" aria-label="Étapes"></ol>
+              <p class="phase" id="med-etape" aria-live="polite">Prêt</p>
+              <p class="phase-detail med-consigne" id="med-consigne">Pause de trois minutes · 3 min</p>
+              <button class="bouton bouton-primaire" type="button" id="med-lancer"><svg class="i"><use href="#i-lecture" /></svg>Commencer</button>
+              <p class="note"><svg class="i"><use href="#i-info" /></svg><span id="med-precaution"></span></p>
             </div>
           </div>
         </div>
