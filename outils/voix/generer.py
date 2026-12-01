@@ -26,6 +26,7 @@ from faster_whisper import WhisperModel
 
 RACINE = pathlib.Path(__file__).resolve().parents[2]
 TEXTES = RACINE / "src" / "meditations.json"
+SOUFFLE = RACINE / "src" / "souffle.json"
 MANIFESTE = RACINE / "src" / "voix.json"
 SORTIE = RACINE / "public" / "voix"
 REFERENCE = pathlib.Path(__file__).with_name("reference.wav")
@@ -46,6 +47,20 @@ MIXAGE = ",".join(
 SR = 44100
 LUFS = -20.0
 ESSAIS = 4
+# Consignes de Respirer (src/souffle.json) : un seul mot, dit plus doucement et plus lentement, sans bruit de
+# bouche ni souffle : jeu plus retenu, réduction de bruit et porte, débit ralenti de 15 %, volume plus bas ; seul le mot est gardé (horodatage
+# de la transcription), puis vérifié sur le fichier final ; la prise juste la plus lente parmi six.
+PROFILS = {
+    "meditation": {"jeu": JEU, "mixage": MIXAGE, "lufs": LUFS, "rognage": 38, "essais": ESSAIS, "fondu": 0.025},
+    "souffle": {
+        "jeu": {"exaggeration": 0.3, "cfg_weight": 0.3, "temperature": 0.6},
+        "mixage": MIXAGE + ",afftdn=nr=10:nf=-45,agate=threshold=0.015:ratio=4:attack=5:release=120,rubberband=tempo=0.85:transients=smooth:window=long",
+        "lufs": -23.0,
+        "rognage": 28,
+        "essais": 6,
+        "fondu": 0.12,
+    },
+}
 
 
 def empreinte(texte: str) -> str:
@@ -56,9 +71,18 @@ def empreinte(texte: str) -> str:
     return f"{h:08x}"
 
 
+def dicible(texte: str) -> str:
+    """Texte donné à la voix : apostrophes droites, et un point final pour une consigne courte."""
+    t = texte.replace("’", "'")
+    return t if t[-1] in ".!?" else t + "."
+
+
 def mots(t: str) -> list[str]:
+    """Mots comparables à l'oreille : sans accents, et les finales qui se prononcent pareil confondues
+    (« inspirez », « inspirer », « inspiré » ; « vide », « vides »)."""
     t = unicodedata.normalize("NFKD", t.lower().replace("’", "'"))
-    return re.findall(r"[a-z]+", "".join(c for c in t if not unicodedata.combining(c)).replace("'", " "))
+    brut = re.findall(r"[a-z]+", "".join(c for c in t if not unicodedata.combining(c)).replace("'", " "))
+    return [re.sub(r"(ez|er|ees|ee|es|e)$", "e", m) if len(m) > 3 else m for m in brut]
 
 
 def erreur(ref: list[str], hyp: list[str]) -> float:
@@ -70,19 +94,19 @@ def erreur(ref: list[str], hyp: list[str]) -> float:
     return d[-1] / max(1, len(ref))
 
 
-def finir(onde: np.ndarray, sr: int) -> np.ndarray:
-    """Rogne les silences, fondus de 25 ms, mixage, volume à -20 LUFS, crête sous -1,5 dBFS."""
-    onde, _ = librosa.effects.trim(onde, top_db=38, frame_length=1024, hop_length=256)
-    n = int(sr * 0.025)
+def finir(onde: np.ndarray, sr: int, profil: dict) -> np.ndarray:
+    """Rogne les silences, fondus, mixage du profil, volume visé, crête sous -1,5 dBFS."""
+    onde, _ = librosa.effects.trim(onde, top_db=profil["rognage"], frame_length=1024, hop_length=256)
     onde = onde.copy()
+    n, m = int(sr * 0.02), int(sr * profil["fondu"])
     onde[:n] *= np.linspace(0, 1, n)
-    onde[-n:] *= np.linspace(1, 0, n)
+    onde[-m:] *= np.linspace(1, 0, m)
     with tempfile.TemporaryDirectory() as dossier:
         entree, sortie = pathlib.Path(dossier) / "e.wav", pathlib.Path(dossier) / "s.wav"
         sf.write(entree, onde, sr)
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(entree), "-af", MIXAGE, "-ar", str(SR), "-ac", "1", str(sortie)], check=True)
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(entree), "-af", profil["mixage"], "-ar", str(SR), "-ac", "1", str(sortie)], check=True)
         onde, _ = sf.read(sortie, dtype="float32")
-    onde = pyloudnorm.normalize.loudness(onde, pyloudnorm.Meter(SR).integrated_loudness(onde), LUFS)
+    onde = pyloudnorm.normalize.loudness(onde, pyloudnorm.Meter(SR).integrated_loudness(onde), profil["lufs"])
     crete = np.abs(onde).max()
     return onde * min(1.0, 10 ** (-1.5 / 20) / crete)
 
@@ -96,6 +120,8 @@ def ecrire_manifeste(manifeste: dict) -> None:
 def main():
     textes = json.loads(TEXTES.read_text(encoding="utf-8"))
     phrases = {p["id"]: p["texte"] for pratique in textes.values() for etape in pratique["etapes"] for p in etape["phrases"]}
+    souffle = {c["id"]: c["texte"] for c in json.loads(SOUFFLE.read_text(encoding="utf-8"))}
+    phrases |= souffle
     manifeste = json.loads(MANIFESTE.read_text(encoding="utf-8")) if MANIFESTE.exists() else {}
     demandes = [a for a in sys.argv[1:] if not a.startswith("--")]
     a_faire = [
@@ -110,18 +136,33 @@ def main():
         asr = WhisperModel("small", device="cpu", compute_type="int8")
     for i in a_faire:
         texte = phrases[i]
+        profil = PROFILS["souffle" if i in souffle else "meditation"]
         meilleur = None
-        for essai in range(ESSAIS):
+        for essai in range(profil["essais"]):
             torch.manual_seed(int(empreinte(i), 16) % 100_000 + essai)
-            onde = modele.generate(texte.replace("’", "'"), language_id="fr", audio_prompt_path=str(REFERENCE), **JEU).squeeze(0).cpu().numpy()
-            entendu = " ".join(s.text for s in asr.transcribe(librosa.resample(onde, orig_sr=modele.sr, target_sr=16000), language="fr", beam_size=5)[0])
+            brute = modele.generate(dicible(texte), language_id="fr", audio_prompt_path=str(REFERENCE), **profil["jeu"]).squeeze(0).cpu().numpy()
+            if i in souffle:
+                # Seul le mot : on coupe à ses bornes données par la transcription (souffles et bruits autour jetés).
+                seize = librosa.resample(brute, orig_sr=modele.sr, target_sr=16000)
+                trouves = [w for seg in asr.transcribe(seize, language="fr", beam_size=5, word_timestamps=True)[0] for w in (seg.words or [])]
+                if not trouves:
+                    continue
+                w = trouves[0]
+                brute = brute[max(0, int((w.start - 0.08) * modele.sr)) : int((w.end + 0.15) * modele.sr)]
+            onde = finir(brute, modele.sr, profil)
+            # Vérification sur le fichier final, tel qu'il sera entendu.
+            entendu = " ".join(s.text for s in asr.transcribe(librosa.resample(onde, orig_sr=SR, target_sr=16000), language="fr", beam_size=5)[0])
             e = erreur(mots(texte), mots(entendu))
-            if meilleur is None or e < meilleur[0]:
-                meilleur = (e, onde, entendu.strip())
-            if e == 0:
+            # Méditer : la première prise juste. Souffle : parmi les prises justes, la plus lente (mot le plus long).
+            cle = (e, -len(onde) if i in souffle else 0)
+            if meilleur is None or cle < meilleur[0]:
+                meilleur = (cle, onde, entendu.strip())
+            if e == 0 and i not in souffle:
                 break
-        e, onde, entendu = meilleur
-        onde = finir(onde, modele.sr)
+        if meilleur is None:
+            print(f"{i} : AUCUNE PRISE UTILISABLE", flush=True)
+            continue
+        (e, _), onde, entendu = meilleur
         with tempfile.TemporaryDirectory() as dossier:
             wav = pathlib.Path(dossier) / "p.wav"
             sf.write(wav, onde, SR)

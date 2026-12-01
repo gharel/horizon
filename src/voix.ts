@@ -53,6 +53,24 @@ export async function jouerVoix(plan: Repere[], audible: boolean): Promise<boole
   return buffers.some(Boolean);
 }
 
+/** Prépare des phrases à l'avance (pour qu'une consigne parte sans attendre). */
+export function prechargerVoix(ids: string[]) {
+  const ctx = contexteAudio();
+  if (ctx) ids.forEach((id) => void charger(ctx, id));
+}
+
+/** Dit une phrase tout de suite (consignes de Respirer). */
+export async function direPhrase(id: string) {
+  const ctx = contexteAudio();
+  if (!ctx) return;
+  const b = await charger(ctx, id);
+  if (!b) return;
+  const s = ctx.createBufferSource();
+  s.buffer = b;
+  s.connect(ctx.destination);
+  s.start();
+}
+
 /** Coupe ou rétablit le son de la voix sans arrêter la séance. */
 export function voixAudible(audible: boolean) {
   const ctx = contexteAudio();

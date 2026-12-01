@@ -83,6 +83,18 @@
   "duree": 5.26,
   "empreinte": "763e6178"
  },
+ "souffle-bloquez": {
+  "duree": 0.65,
+  "empreinte": "951e9149"
+ },
+ "souffle-expirez": {
+  "duree": 0.83,
+  "empreinte": "ceaa1028"
+ },
+ "souffle-inspirez": {
+  "duree": 0.75,
+  "empreinte": "92b9468d"
+ },
  "trois-01": {
   "duree": 6.26,
   "empreinte": "118c715d"

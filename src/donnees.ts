@@ -19,6 +19,8 @@ export interface Reglages {
   sons: boolean;
   /** Voix guidée dans Méditer. */
   voix: boolean;
+  /** Consignes dites à voix haute dans Respirer. */
+  voixSouffle: boolean;
 }
 
 /**
@@ -51,6 +53,7 @@ export function reglagesParDefaut(): Reglages {
     horaires: { jours: [false, true, true, true, true, true, false], debut: "08:00", fin: "17:00", dejeunerDebut: "12:00", dejeunerFin: "13:00" },
     sons: true,
     voix: true,
+    voixSouffle: false,
   };
 }
 

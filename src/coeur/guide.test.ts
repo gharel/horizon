@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import textes from "../meditations.json";
 import voix from "../voix.json";
+import souffle from "../souffle.json";
+import { TECHNIQUES, consigneSouffle } from "../contenus";
 import { APRES, AVANT, PAUSE_MIN, empreinte, phrasesRetenues, planifierGuide, repereA, type PhraseGuide } from "./guide";
 
 const phrases = (n: number, duree = 3, essentielles = [0, n - 1]): PhraseGuide[] =>
@@ -55,6 +57,17 @@ describe("voix enregistrée", () => {
           expect(manifeste[p.id].empreinte, `${p.id} : texte modifié depuis l'enregistrement`).toBe(empreinte(p.texte));
           expect(manifeste[p.id].duree).toBeGreaterThan(0.5);
         }
+  });
+
+  it("donne une consigne enregistrée à chaque phase de respiration (sauf « Encore un peu », trop brève)", () => {
+    const manifeste = voix as Record<string, { duree: number; empreinte: string }>;
+    for (const c of souffle) expect(manifeste[c.id]?.empreinte, c.id).toBe(empreinte(c.texte));
+    for (const t of Object.values(TECHNIQUES))
+      for (const [texte] of t.phases) {
+        const id = consigneSouffle(texte);
+        if (texte === "Encore un peu") expect(id).toBeNull();
+        else expect(souffle.some((c) => c.id === id), `« ${texte} » sans consigne`).toBe(true);
+      }
   });
 
   it("tient dans 1 min en ne gardant que l'essentiel, pour chaque pratique", () => {

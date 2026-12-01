@@ -117,6 +117,13 @@ export const TECHNIQUES: Record<string, Technique> = {
   carree: { nom: "Respiration carrée", phases: [["Inspirez", 4, 1], ["Gardez l’air", 4, 1], ["Expirez", 4, 0], ["Restez vide", 4, 0]], retention: true },
   quatre: { nom: "4-7-8", phases: [["Inspirez par le nez", 4, 1], ["Gardez l’air", 7, 1], ["Expirez par la bouche", 8, 0]], retention: true },
 };
+/** Consigne dite par la voix pour une phase : inspirer, expirer ou bloquer (rien pour « Encore un peu », trop bref). */
+export function consigneSouffle(texte: string): "souffle-inspirez" | "souffle-expirez" | "souffle-bloquez" | null {
+  if (/^Inspirez|^Le ventre se gonfle/.test(texte)) return "souffle-inspirez";
+  if (/^Expirez|^Le ventre redescend/.test(texte)) return "souffle-expirez";
+  if (/^Gardez|^Restez vide/.test(texte)) return "souffle-bloquez";
+  return null;
+}
 export const PRECAUTION = "Respirez doucement, sans forcer. Arrêtez en cas de vertige, de picotements ou d’angoisse, et reprenez une respiration normale.";
 export const PRECAUTION_RETENTION = "Pauses poumons pleins ou vides sans forcer ; à éviter en cas de grossesse, de glaucome, d’épilepsie, de problème cardiaque ou respiratoire.";
 

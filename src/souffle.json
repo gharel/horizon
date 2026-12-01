@@ -1,0 +1,5 @@
+[
+  { "id": "souffle-inspirez", "texte": "Inspirez" },
+  { "id": "souffle-expirez", "texte": "Expirez" },
+  { "id": "souffle-bloquez", "texte": "Bloquez" }
+]
