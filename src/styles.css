@@ -1224,7 +1224,7 @@ main {
 }
 @media (min-width: 820px) {
   .reglages {
-    grid-template-columns: 220px 1fr;
+    grid-template-columns: 220px minmax(0, 1fr);
     min-height: 560px;
   }
   .reglages-nav {
@@ -1237,11 +1237,8 @@ main {
 .cartes-rythmes {
   display: grid;
   gap: 12px;
-}
-@media (min-width: 1180px) {
-  .cartes-rythmes {
-    grid-template-columns: repeat(3, 1fr);
-  }
+  /* Trois colonnes seulement si la place le permet, d'après la largeur du panneau et non de la fenêtre */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
 }
 .carte-rythme {
   display: grid;
