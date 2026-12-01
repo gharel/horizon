@@ -2314,10 +2314,103 @@ main {
   font-weight: 600;
   color: var(--texte-2);
 }
-.sons-casque {
-  padding: 12px 14px;
+.spatial {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
   border: 1px solid var(--bordure);
   border-radius: var(--rayon-m);
+}
+.spatial-tete {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px;
+  align-items: start;
+}
+.spatial-tete svg.i {
+  margin-top: 2px;
+}
+.spatial .segments {
+  width: fit-content;
+  max-width: 100%;
+}
+.scene-sons {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+}
+.scene {
+  position: relative;
+  width: min(100%, 320px);
+  aspect-ratio: 1;
+  touch-action: none;
+}
+.scene-fond {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.scene-fond circle {
+  fill: none;
+  stroke: var(--bordure);
+  stroke-width: 1;
+}
+.scene-fond circle:first-of-type {
+  fill: var(--surface-2);
+}
+.scene-fond text {
+  fill: var(--texte-2);
+  font-size: 11px;
+}
+.scene-tete circle {
+  fill: var(--surface);
+  stroke: var(--texte-2);
+  stroke-width: 1.5;
+}
+.scene-tete path {
+  fill: none;
+  stroke: var(--texte-2);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.pions {
+  position: absolute;
+  inset: 0;
+}
+.pion {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border: 1px solid var(--primaire);
+  border-radius: 50%;
+  background: var(--primaire-doux);
+  color: var(--primaire);
+  cursor: grab;
+  touch-action: none;
+}
+.pion svg.i {
+  width: 20px;
+  height: 20px;
+}
+.pion[data-glisse] {
+  cursor: grabbing;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--primaire) 25%, transparent);
+}
+.pion[data-mobile="true"] {
+  cursor: default;
+}
+.scene-bas {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  text-align: center;
+}
+.scene-bas .discret {
+  margin: 0;
+  max-width: 40ch;
 }
 .grille-sons {
   display: grid;
@@ -2397,8 +2490,9 @@ main {
   display: grid;
   gap: 2px;
 }
-/* Un point sur l'onglet Sons tant qu'un son joue */
-.onglets a[data-vue="sons"] {
+/* Un point sur l'onglet Sons (ou Détente sur téléphone) tant qu'un son joue */
+.onglets a[data-vue="sons"],
+.onglets a[data-vue="detente"] {
   position: relative;
 }
 .onglets a[data-joue]::after {
@@ -2410,4 +2504,42 @@ main {
   height: 7px;
   border-radius: 50%;
   background: var(--primaire);
+}
+
+/* ---------- Détente : un seul onglet sur téléphone, des sous-onglets dans les trois écrans ---------- */
+.sous-onglets {
+  display: none;
+}
+@media (max-width: 899.98px) {
+  .sous-onglets {
+    display: flex;
+    gap: 4px;
+    width: fit-content;
+    max-width: 100%;
+    margin-bottom: 6px;
+    padding: 4px;
+    border-radius: 12px;
+    background: var(--surface-2);
+  }
+  .sous-onglets a {
+    display: grid;
+    place-items: center;
+    min-height: 36px;
+    padding: 0 14px;
+    border-radius: 8px;
+    color: var(--texte-2);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .sous-onglets a[aria-current="page"] {
+    background: var(--surface);
+    color: var(--texte);
+    box-shadow: var(--ombre);
+  }
+}
+@media (min-width: 900px) {
+  .onglets .seulement-mobile {
+    display: none;
+  }
 }

@@ -5,7 +5,7 @@ import "./socle-shadcn.css";
 import "./styles.css";
 import "./app.css";
 import { demarrer, pauseMaintenant } from "./moteur";
-import { $, $$, INSECABLE, typographie } from "./outils";
+import { $, $$, ecrireStockage, INSECABLE, lire, typographie } from "./outils";
 import { preparerSon } from "./son";
 import { initialiserAujourdhui, majAujourdhui } from "./vues/aujourdhui";
 import { afficherBilan, initialiserBilan } from "./vues/bilan";
@@ -89,6 +89,9 @@ $$(".segments").forEach((g) =>
 
 // ---------- Navigation ----------
 
+const DETENTE = ["respirer", "mediter", "sons"];
+const CLE_DETENTE = "horizon:detente";
+
 function afficherVue(deplacerFocus: boolean): void {
   const [id, ...reste] = decodeURIComponent(location.hash.slice(1)).split("/");
   if (id === "equipement") {
@@ -102,10 +105,18 @@ function afficherVue(deplacerFocus: boolean): void {
     afficherVue(false);
     return;
   }
+  // Détente regroupe Respirer, Méditer et Sons dans la barre du téléphone : on y revient au dernier des trois.
+  if (id === "detente") {
+    history.replaceState(null, "", `#${lire<string>(CLE_DETENTE, "respirer")}`);
+    afficherVue(deplacerFocus);
+    return;
+  }
   const vue = id in VUES ? id : "aujourdhui";
+  if (DETENTE.includes(vue)) ecrireStockage(CLE_DETENTE, vue);
   $$<HTMLElement>(".vue").forEach((s) => (s.hidden = s.dataset.vue !== vue));
   const lien = vue === "seance" ? "exercices" : vue;
-  $$(".onglets a, .lien-reglages").forEach((a) => (a.dataset.vue === lien ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
+  const courant = (a: HTMLElement) => a.dataset.vue === lien || (a.dataset.vue === "detente" && DETENTE.includes(vue));
+  $$(".onglets a, .lien-reglages, .sous-onglets a").forEach((a) => (courant(a) ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
   if (vue === "seance") ouvrirSeance(reste.join("/") || "dos-nuque");
   else quitterSeance();
   if (vue !== "respirer") arreterSouffle();

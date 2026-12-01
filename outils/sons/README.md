@@ -23,7 +23,7 @@ Les boucles de `public/sons/` viennent d’enregistrements de terrain publiés s
 
 Les bruits blanc, rose, brun et gris ne sont pas des fichiers : `fabriquerBruit` (`src/sons.ts`) les calcule à l’ouverture (dix secondes stéréo, canaux indépendants, raccord fondu). Rose : filtre de Paul Kellet ; brun : bruit blanc intégré avec fuite ; gris : brun et blanc mêlés (brun 6 dB sous le blanc à 1 kHz, soit +9 dB à 100 Hz, forme en U proche de l’inverse de la pondération A). Écarts types visés pour -23 LUFS, mesurés sur les mêmes algorithmes : blanc 0,0351, rose 0,0539, brun 0,0612, gris 0,0366.
 
-Le bol tibétain n’est pas une boucle : l’application choisit une des trois frappes au hasard, toutes les 18 à 35 s, avec une hauteur et un volume légèrement variables, programmées quatre minutes à l’avance sur l’horloge audio.
+Le bol tibétain n’est pas une boucle : l’application choisit une des trois frappes au hasard, toutes les 6 à 14 s (elles se chevauchent un peu ; une fois sur cinq, une seconde frappe plus douce suit 2,5 à 4 s après), avec une hauteur et un volume légèrement variables, programmées quatre minutes à l’avance sur l’horloge audio.
 
 Avant d’être retenu, chaque son a été passé au classifieur AudioSet AST (MIT) : aucun oiseau ni voix détectés sauf dans « Oiseaux du matin » (les bols, purs, trompent le détecteur ; vérifiés à l’oreille). Les passages choisis sont ceux sans oiseau.
 

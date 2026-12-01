@@ -93,9 +93,10 @@
           <ul>
             <li><a href="#aujourdhui" data-vue="aujourdhui"><svg class="i"><use href="#i-horloge" /></svg><span class="libelle-long">Aujourd’hui</span><span class="libelle-court">Accueil</span></a></li>
             <li><a href="#exercices" data-vue="exercices"><svg class="i"><use href="#i-debout" /></svg>Exercices</a></li>
-            <li><a href="#respirer" data-vue="respirer"><svg class="i"><use href="#i-vent" /></svg>Respirer</a></li>
-            <li><a href="#mediter" data-vue="mediter"><svg class="i"><use href="#i-mediter" /></svg>Méditer</a></li>
-            <li><a href="#sons" data-vue="sons"><svg class="i"><use href="#i-sons" /></svg>Sons</a></li>
+            <li class="seulement-mobile"><a href="#detente" data-vue="detente"><svg class="i"><use href="#i-mediter" /></svg>Détente</a></li>
+            <li class="seulement-large"><a href="#respirer" data-vue="respirer"><svg class="i"><use href="#i-vent" /></svg>Respirer</a></li>
+            <li class="seulement-large"><a href="#mediter" data-vue="mediter"><svg class="i"><use href="#i-mediter" /></svg>Méditer</a></li>
+            <li class="seulement-large"><a href="#sons" data-vue="sons"><svg class="i"><use href="#i-sons" /></svg>Sons</a></li>
             <li><a href="#bilan" data-vue="bilan"><svg class="i"><use href="#i-bilan" /></svg>Bilan</a></li>
             <li><a href="#poste" data-vue="poste"><svg class="i"><use href="#i-ecran" /></svg><span class="libelle-long">Poste de travail</span><span class="libelle-court">Poste</span></a></li>
             <li class="seulement-large"><a href="#reglages" data-vue="reglages"><svg class="i"><use href="#i-reglages" /></svg>Réglages</a></li>
@@ -345,6 +346,11 @@
       <!-- ================= Respirer ================= -->
       <section class="vue" data-vue="respirer" aria-labelledby="t-respirer" hidden>
         <div class="tete-vue">
+          <nav class="sous-onglets" aria-label="Détente">
+            <a href="#respirer" data-vue="respirer">Respirer</a>
+            <a href="#mediter" data-vue="mediter">Méditer</a>
+            <a href="#sons" data-vue="sons">Sons</a>
+          </nav>
           <h1 id="t-respirer" tabindex="-1">Respirer</h1>
           <p class="discret">La bulle grandit à l’inspiration et se vide à l’expiration : rien à compter, il suffit de la suivre.</p>
         </div>
@@ -383,6 +389,11 @@
       <!-- ================= Méditer ================= -->
       <section class="vue" data-vue="mediter" aria-labelledby="t-mediter" hidden>
         <div class="tete-vue">
+          <nav class="sous-onglets" aria-label="Détente">
+            <a href="#respirer" data-vue="respirer">Respirer</a>
+            <a href="#mediter" data-vue="mediter">Méditer</a>
+            <a href="#sons" data-vue="sons">Sons</a>
+          </nav>
           <h1 id="t-mediter" tabindex="-1">Méditer</h1>
           <p class="discret">Quelques minutes de pleine conscience : une pause de calme, rien à réussir. Une voix douce vous guide, sous-titrée ; sur iPhone, elle joue même en mode silencieux (iOS 16.4 ou plus récent).</p>
         </div>
@@ -424,18 +435,46 @@
       <!-- ================= Sons ================= -->
       <section class="vue" data-vue="sons" aria-labelledby="t-sons" hidden>
         <div class="tete-vue">
+          <nav class="sous-onglets" aria-label="Détente">
+            <a href="#respirer" data-vue="respirer">Respirer</a>
+            <a href="#mediter" data-vue="mediter">Méditer</a>
+            <a href="#sons" data-vue="sons">Sons</a>
+          </nav>
           <h1 id="t-sons" tabindex="-1">Sons</h1>
           <p class="discret">Des sons de nature à mélanger, pour couvrir le bruit autour de vous ou accompagner une pause, par simple plaisir d’écoute : aucun bienfait n’est promis. Ils continuent sur les autres écrans et quand la fenêtre est réduite. Sur iPhone, ils jouent même en mode silencieux avec iOS 16.4 ou plus récent ; sinon, désactivez le mode silencieux.</p>
         </div>
         <div class="carte-app">
           <div class="groupes-sons" id="grille-sons"></div>
-          <div class="option sons-casque">
-            <svg class="i"><use href="#i-casque" /></svg>
-            <div>
-              <p class="option-nom">Spatialisation au casque</p>
-              <p class="option-detail">Chaque son prend sa place autour de vous : la pluie au-dessus, la rivière à gauche, le feu devant. Au casque seulement.</p>
+          <div class="spatial">
+            <div class="spatial-tete">
+              <svg class="i"><use href="#i-casque" /></svg>
+              <div>
+                <p class="option-nom">Spatialisation au casque</p>
+                <p class="option-detail" id="spatial-detail"></p>
+              </div>
             </div>
-            <label class="interrupteur"><input type="checkbox" id="sons-casque" aria-label="Spatialisation au casque" /><span></span></label>
+            <div class="segments" role="group" aria-label="Spatialisation au casque">
+              <button type="button" aria-pressed="true" data-spatial="non">Non</button>
+              <button type="button" aria-pressed="false" data-spatial="places">Placés</button>
+              <button type="button" aria-pressed="false" data-spatial="mouvement">En mouvement</button>
+            </div>
+            <div class="scene-sons" id="scene-sons" hidden>
+              <div class="scene" id="scene">
+                <svg class="scene-fond" viewBox="0 0 280 280" aria-hidden="true">
+                  <circle cx="140" cy="140" r="132" />
+                  <circle cx="140" cy="140" r="88" />
+                  <circle cx="140" cy="140" r="44" />
+                  <text x="140" y="12" text-anchor="middle">devant</text>
+                  <text x="140" y="276" text-anchor="middle">derrière</text>
+                  <g class="scene-tete"><circle cx="140" cy="140" r="13" /><path d="M134 129 140 119 146 129" /></g>
+                </svg>
+                <div class="pions" id="pions"></div>
+              </div>
+              <div class="scene-bas">
+                <p class="discret" id="scene-aide" aria-live="polite"></p>
+                <button class="bouton bouton-contour bouton-compact" type="button" id="scene-hasard"><svg class="i"><use href="#i-melanger" /></svg>Aléatoire</button>
+              </div>
+            </div>
           </div>
           <div class="sons-bas">
             <div class="segments" role="group" aria-label="Arrêt automatique">

@@ -2,13 +2,16 @@
 // - boucles sans couture (public/sons/<id>.m4a, préparées par outils/sons/) ;
 // - frappes de bol tibétain jouées au hasard, programmées à l'avance sur l'horloge audio ;
 // - bruits blanc, rose, brun et gris fabriqués à la volée : aucun fichier.
-// En option, chaque son est placé autour de l'auditeur (spatialisation HRTF, au casque).
+// En option, au casque, chaque son est placé autour de l'auditeur (spatialisation HRTF) : à l'endroit choisi
+// (mode « Placés »), ou le long d'une trajectoire lente et fluide (mode « En mouvement »).
 
 import { ecrireStockage, lire } from "./outils";
+import { depuisXYZ, placementAleatoire as repartir, trajet, versXYZ, type Place } from "./coeur/spatial";
 import { contexteAudio, gardeLecture } from "./son";
 
 export type Groupe = "eau" | "nature" | "interieur" | "bruits";
 export type Bruit = "blanc" | "rose" | "brun" | "gris";
+export type ModeSpatial = "non" | "places" | "mouvement";
 
 export interface SonAmbiance {
   id: string;
@@ -50,10 +53,16 @@ export const SONS: SonAmbiance[] = [
 
 const CLE = "horizon:sons";
 const CLE_CASQUE = "horizon:sons-casque";
+const CLE_POSITIONS = "horizon:sons-positions";
+const CLE_TIRAGE = "horizon:sons-tirage";
 const VOLUME_DEFAUT = 0.6;
-/** Frappes de bol : un enregistrement parmi trois, toutes les 18 à 35 s. */
+/**
+ * Frappes de bol : un enregistrement parmi trois, toutes les 6 à 14 s (chaque frappe résonne 11 à 13 s :
+ * elles se chevauchent un peu), et une fois sur cinq une seconde frappe plus douce 2,5 à 4 s après.
+ */
 const FRAPPES = ["bol-1", "bol-2", "bol-3"];
-const ECART_FRAPPES: [number, number] = [18, 35];
+const ECART_FRAPPES: [number, number] = [6, 14];
+const REPRISE = 0.2;
 
 type Source = AudioBufferSourceNode & { fin?: number };
 interface Actif {
@@ -61,6 +70,8 @@ interface Actif {
   sources: Source[];
   panner: PannerNode | null;
   remplissage?: number;
+  /** Mode En mouvement : instant (horloge audio) jusqu'où la trajectoire est déjà programmée. */
+  finTrajet?: number;
 }
 
 const tampons = new Map<string, Promise<AudioBuffer | null>>();
@@ -68,14 +79,37 @@ const actifs = new Map<string, Actif>();
 const ecouteurs = new Set<() => void>();
 let maitre: GainNode | null = null;
 let arretPrevu: { fin: number; minuterie: number } | null = null;
+let minuterieMouvement: number | null = null;
 
 const volumes = (): Record<string, number> => lire<Record<string, number>>(CLE, {});
 export const volumeDe = (id: string) => volumes()[id] ?? VOLUME_DEFAUT;
 export const estActif = (id: string) => actifs.has(id);
 export const sonsActifs = () => [...actifs.keys()];
 export const finPrevue = () => arretPrevu?.fin ?? null;
-export const auCasque = () => lire<boolean>(CLE_CASQUE, false);
 const son = (id: string) => SONS.find((s) => s.id === id)!;
+
+/** Mode de spatialisation (l'ancien interrupteur « au casque » activé vaut « Placés »). */
+export function modeSpatial(): ModeSpatial {
+  const v = lire<unknown>(CLE_CASQUE, "non");
+  return v === true ? "places" : v === "places" || v === "mouvement" ? v : "non";
+}
+export const estSpatialisable = (id: string) => Boolean(son(id).position);
+const tirage = () => lire<number>(CLE_TIRAGE, 0);
+const hauteur = (id: string) => son(id).position?.[1] ?? 0;
+
+/** Place choisie pour un son, ou sa place par défaut. */
+export function placeDe(id: string): Place {
+  const p = lire<Record<string, Place>>(CLE_POSITIONS, {})[id];
+  if (p) return p;
+  const [x, , z] = son(id).position ?? [0, 0, -2];
+  return depuisXYZ(x, z);
+}
+
+/** Où se trouve le son à cet instant : à sa place (Placés) ou sur sa trajectoire (En mouvement). */
+export function placeActuelle(id: string): Place {
+  const ctx = contexteAudio();
+  return modeSpatial() === "mouvement" && ctx ? trajet(id, tirage(), ctx.currentTime) : placeDe(id);
+}
 
 export function surSons(ecouteur: () => void) {
   ecouteurs.add(ecouteur);
@@ -158,8 +192,9 @@ function brancher(ctx: AudioContext, s: SonAmbiance, a: Actif) {
   a.gain.disconnect();
   a.panner?.disconnect();
   a.panner = null;
-  if (auCasque() && s.position) {
-    const [x, y, z] = s.position;
+  a.finTrajet = undefined;
+  if (modeSpatial() !== "non" && s.position) {
+    const [x, y, z] = versXYZ(placeActuelle(s.id), hauteur(s.id));
     a.panner = new PannerNode(ctx, {
       panningModel: "HRTF",
       distanceModel: "inverse",
@@ -180,16 +215,21 @@ async function programmerFrappes(ctx: AudioContext, a: Actif, depuis: number) {
   if (!bols.length || actifs.get("bol") !== a) return;
   let t = Math.max(depuis, ctx.currentTime + 0.3);
   a.sources = a.sources.filter((s) => (s.fin ?? 0) > ctx.currentTime);
-  while (t < ctx.currentTime + 240) {
+  const frapper = (quand: number, volume: number) => {
     const src: Source = ctx.createBufferSource();
     src.buffer = bols[Math.floor(Math.random() * bols.length)];
     src.playbackRate.value = 0.97 + Math.random() * 0.06;
     const g = ctx.createGain();
-    g.gain.value = 0.75 + Math.random() * 0.25;
+    g.gain.value = volume;
     src.connect(g).connect(a.gain);
-    src.start(t);
-    src.fin = t + src.buffer.duration;
+    src.start(quand);
+    src.fin = quand + src.buffer.duration;
     a.sources.push(src);
+  };
+  while (t < ctx.currentTime + 240) {
+    frapper(t, 0.75 + Math.random() * 0.25);
+    // Parfois, une seconde frappe plus douce juste après, comme le ferait une main.
+    if (Math.random() < REPRISE) frapper(t + 2.5 + Math.random() * 1.5, 0.45 + Math.random() * 0.2);
     t += ECART_FRAPPES[0] + Math.random() * (ECART_FRAPPES[1] - ECART_FRAPPES[0]);
   }
   a.remplissage = window.setTimeout(() => void programmerFrappes(ctx, a, t), 60_000);
@@ -223,6 +263,7 @@ export async function demarrerSon(id: string): Promise<boolean> {
     source.start(ctx.currentTime, Math.random() * tampon.duration);
     a.sources.push(source);
   } else void programmerFrappes(ctx, a, ctx.currentTime + 0.3);
+  programmerMouvement();
   prevenir();
   return true;
 }
@@ -257,12 +298,84 @@ export function reglerVolume(id: string, v: number) {
   if (a && ctx) a.gain.gain.setTargetAtTime(v, ctx.currentTime, 0.05);
 }
 
-/** Active ou coupe la spatialisation au casque, y compris pour les sons en cours. */
-export function regleCasque(oui: boolean) {
-  ecrireStockage(CLE_CASQUE, oui);
+/** Change le mode de spatialisation, y compris pour les sons en cours. */
+export function regleModeSpatial(mode: ModeSpatial) {
+  ecrireStockage(CLE_CASQUE, mode);
   const ctx = contexteAudio();
   if (ctx) actifs.forEach((a, id) => brancher(ctx, son(id), a));
+  programmerMouvement();
   prevenir();
+}
+
+function poser(ctx: AudioContext, a: Actif, id: string, p: Place, lissage = 0.08) {
+  if (!a.panner) return;
+  const [x, y, z] = versXYZ(p, hauteur(id));
+  const t = ctx.currentTime;
+  for (const [param, v] of [
+    [a.panner.positionX, x],
+    [a.panner.positionY, y],
+    [a.panner.positionZ, z],
+  ] as const) {
+    param.cancelScheduledValues(t);
+    param.setTargetAtTime(v, t, lissage);
+  }
+}
+
+/** Mode Placés : place un son (et la retient). */
+export function placerSon(id: string, p: Place) {
+  ecrireStockage(CLE_POSITIONS, { ...lire<Record<string, Place>>(CLE_POSITIONS, {}), [id]: p });
+  const ctx = contexteAudio();
+  const a = actifs.get(id);
+  if (ctx && a && modeSpatial() === "places") poser(ctx, a, id, p);
+}
+
+/** Bouton « Aléatoire » : nouvelles places pour les sons en cours, ou nouvelles trajectoires en mouvement. */
+export function hasarder() {
+  const ctx = contexteAudio();
+  if (modeSpatial() === "mouvement") {
+    ecrireStockage(CLE_TIRAGE, tirage() + 1);
+    programmerMouvement(true);
+  } else {
+    const ids = sonsActifs().filter(estSpatialisable);
+    const nouvelles = repartir(ids);
+    ecrireStockage(CLE_POSITIONS, { ...lire<Record<string, Place>>(CLE_POSITIONS, {}), ...nouvelles });
+    if (ctx) ids.forEach((id) => poser(ctx, actifs.get(id)!, id, nouvelles[id], 0.4));
+  }
+  prevenir();
+}
+
+/**
+ * Mode En mouvement : programme deux minutes de trajectoire par son (un point toutes les 0,25 s, reliés en
+ * ligne droite) sur l'horloge audio, et prolonge toutes les 20 s. Fenêtre réduite, même si le navigateur
+ * ralentit les minuteries, le mouvement reste fluide.
+ */
+function programmerMouvement(depuisMaintenant = false) {
+  if (minuterieMouvement !== null) clearTimeout(minuterieMouvement);
+  minuterieMouvement = null;
+  const ctx = contexteAudio();
+  if (!ctx || modeSpatial() !== "mouvement" || actifs.size === 0) return;
+  const maintenant = ctx.currentTime;
+  actifs.forEach((a, id) => {
+    const p = a.panner;
+    if (!p) return;
+    if (depuisMaintenant || a.finTrajet === undefined || a.finTrajet < maintenant) {
+      for (const param of [p.positionX, p.positionY, p.positionZ]) {
+        param.cancelScheduledValues(maintenant);
+        param.setValueAtTime(param.value, maintenant);
+      }
+      a.finTrajet = maintenant;
+    }
+    if (a.finTrajet > maintenant + 60) return;
+    const y = hauteur(id);
+    for (let t = a.finTrajet + 0.25; t <= maintenant + 120; t += 0.25) {
+      const [x, , z] = versXYZ(trajet(id, tirage(), t), y);
+      p.positionX.linearRampToValueAtTime(x, t);
+      p.positionY.linearRampToValueAtTime(y, t);
+      p.positionZ.linearRampToValueAtTime(z, t);
+      a.finTrajet = t;
+    }
+  });
+  minuterieMouvement = window.setTimeout(() => programmerMouvement(), 20_000);
 }
 
 export function toutArreter(fondu = 0.8) {
