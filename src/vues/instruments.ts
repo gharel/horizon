@@ -21,8 +21,9 @@ const GABARIT = `
   </div>
   <div class="instrument-reglages">
     <div class="segments instrument-rythme" role="group">
+      <button type="button" data-rythme="tres-calme">Très calme</button>
       <button type="button" data-rythme="calme">Calme</button>
-      <button type="button" data-rythme="normal">Normal</button>
+      <button type="button" data-rythme="anime">Animé</button>
       <button type="button" data-rythme="dense">Dense</button>
     </div>
     <label class="vitesse"><span>Volume</span><input type="range" class="instrument-volume" min="0.1" max="1" step="0.05" /></label>
@@ -30,6 +31,7 @@ const GABARIT = `
   <div class="instrument-mode">
     <div class="segments" role="group">
       <button type="button" data-mode="auto">Automatique</button>
+      <button type="button" data-mode="tous"></button>
       <button type="button" data-mode="perso">À mon choix</button>
     </div>
     <button type="button" class="bouton bouton-contour instrument-tirage"><svg class="i" aria-hidden="true"><use href="#i-melanger" /></svg>Nouveau tirage</button>
@@ -51,6 +53,7 @@ function monter(panneau: HTMLElement, ins: Jouable) {
   ecrire($(".instrument-presentation", panneau), d.presentation);
   $(".instrument-rythme", panneau).setAttribute("aria-label", `Rythme : ${d.nom}`);
   $(".instrument-mode .segments", panneau).setAttribute("aria-label", `Choix ${d.feminin ? "des notes" : "des bols"} : ${d.nom}`);
+  ecrire($('[data-mode="tous"]', panneau), d.feminin ? "Toutes" : "Tous");
   const volume = $<HTMLInputElement>(".instrument-volume", panneau);
   volume.setAttribute("aria-label", `Volume : ${d.nom}`);
   volume.value = String(ins.volume());
@@ -125,7 +128,7 @@ function monter(panneau: HTMLElement, ins: Jouable) {
     const mode = ins.mode();
     $$<HTMLButtonElement>("[data-mode]", panneau).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
     $(".instrument-tirage", panneau).hidden = mode !== "auto";
-    ecrire($(".instrument-mode-detail", panneau), mode === "auto" ? d.textes.auto : d.textes.perso);
+    ecrire($(".instrument-mode-detail", panneau), d.textes[mode]);
     $$<HTMLElement>(`[data-choix-instrument="${d.id}"]`).forEach((b) => (lance ? (b.dataset.joue = "") : delete b.dataset.joue));
     signalerLecture("instruments", INSTRUMENTS.some((i) => i.lance()));
     majScene();

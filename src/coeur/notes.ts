@@ -2,7 +2,7 @@
 // sur les notes choisies, sur une pulsation, en allant le plus souvent d'une note à sa voisine, séparées par des
 // silences dont la longueur suit le rythme choisi. Les notes ne sont jamais désaccordées.
 
-import type { Evenement, Rythme } from "./bols";
+import { TEMPOS, type Evenement, type Rythme } from "./bols";
 
 export interface NoteJouable {
   id: string;
@@ -14,7 +14,8 @@ export interface NoteJouable {
 export interface Jeu {
   /** Nombre de notes d'une phrase (bornes comprises). */
   phrase: readonly [number, number];
-  /** Pulsation (s) : deux notes d'une phrase sont séparées d'une, deux ou trois pulsations. */
+  /** Pulsation de base (s), multipliée par le tempo du rythme choisi (`TEMPOS`, de 1,2 à 0,8) : deux notes d'une
+   * phrase sont séparées d'une, deux ou trois pulsations. */
   pulsation: number;
   /** Silence ajouté après une phrase, selon le rythme (s). */
   silences: Record<Rythme, readonly [number, number]>;
@@ -48,6 +49,7 @@ export function planifierNotes(
   const evenements: Evenement[] = [];
   if (!gamme.length) return { evenements, etat: { prochain: jusqua, derniere: etat.derniere } };
   let t = etat.prochain;
+  const pulsation = jeu.pulsation * TEMPOS[rythme];
   let i = gamme.findIndex((n) => n.id === etat.derniere);
   if (i < 0) i = Math.floor(alea() * gamme.length);
 
@@ -56,7 +58,7 @@ export function planifierNotes(
     const longueur = min + Math.floor(alea() * (max - min + 1));
     for (let k = 0; k < longueur; k++) {
       if (k > 0) {
-        t += jeu.pulsation * auHasard(MULTIPLES, alea);
+        t += pulsation * auHasard(MULTIPLES, alea);
         if (gamme.length > 1) {
           const saut = auHasard(SAUTS, alea);
           // Au bord de la gamme, on repart dans l'autre sens.
@@ -68,7 +70,7 @@ export function planifierNotes(
       // La première note de la phrase est un peu plus appuyée.
       evenements.push({ t, id: n.id, fichier: auHasard(n.fichiers, alea), volume: k === 0 ? 0.85 + alea() * 0.15 : 0.55 + alea() * 0.3, hauteur: 1 });
     }
-    t += jeu.pulsation + entre(jeu.silences[rythme], alea);
+    t += pulsation + entre(jeu.silences[rythme], alea);
   }
   return { evenements, etat: { prochain: t, derniere: gamme[i].id } };
 }

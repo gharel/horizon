@@ -13,8 +13,16 @@ function alea(graine = 3) {
   let x = graine;
   return () => ((x = (x * 16807) % 2147483647) / 2147483647);
 }
-const planifier = (choix: string[], rythme: keyof typeof RYTHMES = "normal") =>
+const planifier = (choix: string[], rythme: keyof typeof RYTHMES = "calme") =>
   planifierBols(BOLS, new Set(choix), rythme, { prochain: 0, finFrotte: 0 }, 1200, duree, alea()).evenements;
+
+describe("rythmes", () => {
+  it("vont du plus espacé au plus serré, chacun nettement distinct du suivant", () => {
+    const moyennes = Object.values(RYTHMES).map(([a, b]) => (a + b) / 2);
+    moyennes.slice(1).forEach((m, i) => expect(moyennes[i] / m).toBeGreaterThan(1.4));
+    expect(Object.keys(RYTHMES)).toHaveLength(4);
+  });
+});
 
 describe("planifierBols", () => {
   it("ne joue que les bols choisis", () => {

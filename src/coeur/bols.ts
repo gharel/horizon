@@ -21,9 +21,17 @@ export interface Evenement {
   hauteur: number;
 }
 
-/** Écart entre deux frappes selon le rythme choisi (secondes). */
-export const RYTHMES = { calme: [10, 20], normal: [6, 14], dense: [3, 8] } as const;
+/**
+ * Écart entre deux frappes selon le rythme choisi (secondes). Quatre rythmes bien distincts : chacun environ 1,6 fois
+ * plus espacé que le suivant ; les extrêmes vont 20 % plus loin que les anciens « calme » (10 à 20 s) et « dense »
+ * (3 à 8 s).
+ */
+export const RYTHMES = { "tres-calme": [12, 24], calme: [8, 16], anime: [5, 10], dense: [2.5, 6.5] } as const;
 export type Rythme = keyof typeof RYTHMES;
+export const RYTHME_DEFAUT: Rythme = "calme";
+/** Instruments mélodiques : la pulsation ralentit ou s'accélère avec le rythme (20 % aux extrêmes). */
+export const TEMPOS: Record<Rythme, number> = { "tres-calme": 1.2, calme: 1.07, anime: 0.93, dense: 0.8 };
+export const estRythme = (r: unknown): r is Rythme => typeof r === "string" && r in RYTHMES;
 
 export const POIDS_REGISTRES: Record<Registre, number> = { grave: 0.38, medium: 0.4, aigu: 0.22 };
 export const PART_FROTTES = 0.25;

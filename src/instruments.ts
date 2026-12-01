@@ -4,7 +4,7 @@
 // d'une planification pure : src/coeur/bols.ts pour les bols, src/coeur/notes.ts pour les instruments mélodiques,
 // src/coeur/tirage.ts pour le choix automatique.
 
-import { planifierBols, type BolJouable, type Etat as EtatBols, type Evenement, type Rythme } from "./coeur/bols";
+import { estRythme, planifierBols, RYTHME_DEFAUT, type BolJouable, type Etat as EtatBols, type Evenement, type Rythme } from "./coeur/bols";
 import { planifierNotes, type EtatNotes, type Jeu } from "./coeur/notes";
 import { versXYZ } from "./coeur/spatial";
 import { faireEvoluer, tirerSelection, type Quotas } from "./coeur/tirage";
@@ -37,7 +37,7 @@ interface Definition<T extends ElementInstrument, E extends { prochain: number }
   /** Une ligne sous le choix de l'instrument. */
   presentation: string;
   /** Textes du bouton et de l'état (phrases entières). */
-  textes: { lancer: string; arreter: string; vide: string; unite: [string, string]; apropos: string; auto: string; perso: string };
+  textes: { lancer: string; arreter: string; vide: string; unite: [string, string]; apropos: string; auto: string; tous: string; perso: string };
   /** Petite ligne sous le nom d'un élément (sa hauteur). */
   detail: (e: ElementInstrument) => string;
   icone: string;
@@ -73,8 +73,8 @@ export interface Jouable {
   ecouter(id: string): Promise<void>;
 }
 
-/** Choix des éléments : automatique (tiré par Horizon, qui évolue pendant l'écoute) ou à mon choix. */
-export type ModeChoix = "auto" | "perso";
+/** Choix des éléments : automatique (tiré par Horizon, qui évolue pendant l'écoute), tous, ou à mon choix. */
+export type ModeChoix = "auto" | "tous" | "perso";
 /** Pendant l'écoute en mode automatique, un élément change toutes les 2 min 30 à 4 min. */
 const EVOLUTION: [number, number] = [150, 240];
 
@@ -106,8 +106,13 @@ export class Instrument<T extends ElementInstrument = ElementInstrument, E exten
 
   element = (id: string) => this.def.elements.find((e) => e.id === id);
   mode = () => lire<ModeChoix>(`horizon:${this.def.id}-mode`, "auto");
-  choix = () =>
-    new Set(this.mode() === "auto" ? this.selectionAuto() : lire<string[]>(`horizon:${this.def.id}-choix`, this.def.elements.map((e) => e.id)).filter((id) => this.element(id)));
+  choix = () => {
+    const tous = this.def.elements.map((e) => e.id);
+    const mode = this.mode();
+    if (mode === "auto") return new Set(this.selectionAuto());
+    if (mode === "tous") return new Set(tous);
+    return new Set(lire<string[]>(`horizon:${this.def.id}-choix`, tous).filter((id) => this.element(id)));
+  };
 
   /** Sélection du mode automatique, tirée une première fois puis retenue (elle évolue pendant l'écoute). */
   private selectionAuto(): string[] {
@@ -117,7 +122,10 @@ export class Instrument<T extends ElementInstrument = ElementInstrument, E exten
     ecrireStockage(`horizon:${this.def.id}-auto`, tirage);
     return tirage;
   }
-  rythme = () => lire<Rythme>(`horizon:${this.def.id}-rythme`, "normal");
+  rythme = (): Rythme => {
+    const r = lire<string>(`horizon:${this.def.id}-rythme`, RYTHME_DEFAUT);
+    return estRythme(r) ? r : RYTHME_DEFAUT;
+  };
   volume = () => lire<number>(`horizon:${this.def.id}-volume`, this.def.volume);
   lance = () => this.session !== null;
 
@@ -251,8 +259,8 @@ export class Instrument<T extends ElementInstrument = ElementInstrument, E exten
     this.prevenir();
   }
 
-  /** Ajoute ou retire un élément, y compris pendant l'écoute. En mode automatique, on passe « à mon choix » en
-   * partant de la sélection en cours. */
+  /** Ajoute ou retire un élément, y compris pendant l'écoute. En mode automatique ou « tous », on passe « à mon
+   * choix » en partant de la sélection en cours. */
   choisir(id: string, oui: boolean) {
     const c = this.choix();
     if (oui) c.add(id);
@@ -263,11 +271,11 @@ export class Instrument<T extends ElementInstrument = ElementInstrument, E exten
     this.prevenir();
   }
 
-  /** Automatique : un nouveau tirage. À mon choix : on part de ce qui joue, à modifier ensuite. */
+  /** Automatique : un nouveau tirage. Tous : tous les éléments. À mon choix : on part de ce qui joue, à modifier ensuite. */
   regleMode(m: ModeChoix) {
     if (m === this.mode()) return;
     if (m === "perso") ecrireStockage(`horizon:${this.def.id}-choix`, [...this.choix()]);
-    else ecrireStockage(`horizon:${this.def.id}-auto`, tirerSelection(this.def.elements, this.def.quotas));
+    else if (m === "auto") ecrireStockage(`horizon:${this.def.id}-auto`, tirerSelection(this.def.elements, this.def.quotas));
     ecrireStockage(`horizon:${this.def.id}-mode`, m);
     this.appliquerChoix();
     this.prevenir();
@@ -337,6 +345,7 @@ export const BOLS = new Instrument<Bol, EtatBols>({
     unite: ["bol", "bols"],
     apropos: "Enregistrements publiés sur Freesound (CC0 ou CC BY 4.0), coupés en frappes ou en passages frottés et mis au même volume pour Horizon.",
     auto: "Horizon choisit quelques bols (graves, médium, parfois un aigu, et un bol frotté) et en change un de temps en temps. Touchez un bol pour composer vous-même à partir de ce choix.",
+    tous: "Les treize bols jouent. Touchez un bol pour le retirer et composer vous-même à partir de là.",
     perso: "Vous choisissez les bols un par un ; ils restent tels quels.",
   },
   detail: (b) => `≈ ${b.hz} Hz`,
@@ -391,6 +400,7 @@ export const HANDPAN = new Instrument<ElementInstrument, EtatNotes>({
     unite: ["note", "notes"],
     apropos: "Notes enregistrées une à une, publiées sur Freesound (CC0), accordées au plus juste (la = 440 Hz) et mises au même volume pour Horizon.",
     auto: "Horizon choisit quelques notes, graves et aiguës, et en change une de temps en temps. Touchez une note pour composer vous-même à partir de ce choix.",
+    tous: "Toutes les notes jouent. Touchez une note pour la retirer et composer vous-même à partir de là.",
     perso: "Vous choisissez les notes une par une ; elles restent telles quelles.",
   },
   detail: (n) => `${Math.round(n.hz)} Hz`,
@@ -420,7 +430,7 @@ export const HANDPAN = new Instrument<ElementInstrument, EtatNotes>({
     ],
     { auteur: "GAMEDRIX974", titre: "HandPan 1st model (douze notes)", licence: "CC0", url: "https://freesound.org/people/GAMEDRIX974/packs/33041/" },
   ),
-  ...melodique({ phrase: [3, 6], pulsation: 0.42, silences: { calme: [7, 14], normal: [3, 7], dense: [1, 3] } }),
+  ...melodique({ phrase: [3, 6], pulsation: 0.42, silences: { "tres-calme": [8.5, 17], calme: [5, 10], anime: [2.5, 5.5], dense: [0.8, 2.5] } }),
 });
 
 export const KALIMBA = new Instrument<ElementInstrument, EtatNotes>({
@@ -436,6 +446,7 @@ export const KALIMBA = new Instrument<ElementInstrument, EtatNotes>({
     unite: ["note", "notes"],
     apropos: "Notes enregistrées une à une, publiées sur Freesound (CC0), accordées au plus juste (la = 440 Hz) et mises au même volume pour Horizon.",
     auto: "Horizon choisit quelques notes, graves et aiguës, et en change une de temps en temps. Touchez une note pour composer vous-même à partir de ce choix.",
+    tous: "Toutes les notes jouent. Touchez une note pour la retirer et composer vous-même à partir de là.",
     perso: "Vous choisissez les notes une par une ; elles restent telles quelles.",
   },
   detail: (n) => `${Math.round(n.hz)} Hz`,
@@ -465,7 +476,7 @@ export const KALIMBA = new Instrument<ElementInstrument, EtatNotes>({
     ],
     { auteur: "nemaavla", titre: "Slovak Kalimba (onze notes)", licence: "CC0", url: "https://freesound.org/people/nemaavla/packs/25049/" },
   ),
-  ...melodique({ phrase: [3, 7], pulsation: 0.3, silences: { calme: [6, 12], normal: [2.5, 6], dense: [0.8, 2.5] } }),
+  ...melodique({ phrase: [3, 7], pulsation: 0.3, silences: { "tres-calme": [7, 14.5], calme: [4, 8.5], anime: [2, 4.5], dense: [0.6, 2] } }),
 });
 
 export const INSTRUMENTS: Jouable[] = [BOLS, HANDPAN, KALIMBA];
