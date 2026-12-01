@@ -12,11 +12,28 @@ export function contexteAudio(): AudioContext | null {
 export function preparerSon() {
   try {
     contexte ??= new AudioContext();
-    if (contexte.state === "suspended") void contexte.resume();
+    // « suspended », ou « interrupted » sur iPhone après un appel ou un changement d'app.
+    if (contexte.state !== "running") void contexte.resume().catch(() => {});
   } catch {
     contexte = null;
   }
 }
+
+// ---------- Retour dans l'app ----------
+// Quand on passe à une autre app, iOS suspend ou interrompt l'audio de la page et ne le relance pas seul.
+// Au retour, on le relance ; si iOS exige un geste, le premier toucher suffit. Les sons en boucle, les
+// frappes de bol, le mouvement et la voix reprennent là où ils en étaient (tous suivent l'horloge audio).
+
+function reveiller() {
+  if (contexte && contexte.state !== "running" && contexte.state !== "closed") void contexte.resume().catch(() => {});
+  if (muet && lecteurs.size > 0 && muet.paused) void muet.play().catch(() => {});
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") reveiller();
+});
+addEventListener("pageshow", reveiller);
+addEventListener("focus", reveiller);
+for (const geste of ["pointerdown", "touchend", "keydown"]) addEventListener(geste, reveiller, { capture: true, passive: true });
 
 /** Joue un tintement dans `dans` secondes. Renvoie une fonction pour l'annuler. */
 export function tinter(dans = 0, actif = true): () => void {

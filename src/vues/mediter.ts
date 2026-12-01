@@ -6,7 +6,7 @@ import { planifierGuide, repereA, type Repere } from "../coeur/guide";
 import { PRATIQUES, PRECAUTION_CONSCIENCE, type Pratique } from "../contenus";
 import { modifierReglages, reglages, surReglages } from "../etat-app";
 import { $, $$, ecrire } from "../outils";
-import { gardeLecture, preparerSon, tinter } from "../son";
+import { contexteAudio, gardeLecture, preparerSon, tinter } from "../son";
 import { couperVoix, dureeVoix, jouerVoix, voixAudible } from "../voix";
 
 let dureeMin = 3;
@@ -71,7 +71,12 @@ function lancer() {
     p.etapes.flatMap((e, i) => e.phrases.map((ph) => ({ id: ph.id, etape: i, duree: dureeVoix(ph.id), pause: ph.pause, essentielle: ph.essentielle === true }))),
     total,
   );
+  // L'instant de la séance suit l'horloge audio quand elle existe : si iOS met l'audio en pause (changement
+  // d'app), voix et sous-titres s'arrêtent ensemble et reprennent ensemble. Sinon, l'horloge de la page.
+  const ctx = contexteAudio();
+  const debutAudio = ctx?.currentTime ?? 0;
   const debut = performance.now();
+  const instant = () => (ctx && ctx.state !== "closed" ? ctx.currentTime - debutAudio : (performance.now() - debut) / 1000);
   $("#med-halo").dataset.enCours = "";
   $("#med-lancer").innerHTML = `<svg class="i" aria-hidden="true"><use href="#i-pause" /></svg>Arrêter`;
   gardeLecture("mediter", true);
@@ -80,11 +85,11 @@ function lancer() {
   void jouerVoix(plan, reglages.voix);
   void garderEcran();
 
-  // L'instant de la séance est déduit du temps écoulé : un minuteur ralenti en arrière-plan ne décale rien.
+  // L'instant est relu à chaque pas : un minuteur ralenti en arrière-plan ne décale rien.
   let etapePrecedente = -1;
   let phrasePrecedente = "";
   const suivre = () => {
-    const t = (performance.now() - debut) / 1000;
+    const t = instant();
     if (t >= total) {
       arreterMeditation();
       marquerEtape(p.etapes.length);
