@@ -1180,6 +1180,8 @@ main {
 }
 .reglages {
   display: grid;
+  /* Une colonne qui peut rétrécir (rien ne déborde à 320 px) */
+  grid-template-columns: minmax(0, 1fr);
 }
 .reglages-nav {
   display: flex;
@@ -2316,6 +2318,7 @@ main {
 }
 .spatial {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   padding: 14px;
   border: 1px solid var(--bordure);
@@ -2404,6 +2407,7 @@ main {
 }
 .scene-bas {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   gap: 8px;
   text-align: center;
@@ -2539,6 +2543,24 @@ main {
     box-shadow: var(--ombre);
   }
 }
+/* Petits téléphones (iPhone mini, SE) : les quatre sous-onglets se partagent la largeur au lieu de la déborder */
+@media (max-width: 479.98px) {
+  .sous-onglets {
+    width: 100%;
+    gap: 2px;
+  }
+  .sous-onglets a {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0 6px;
+  }
+}
+@media (max-width: 379.98px) {
+  .sous-onglets a {
+    padding: 0 4px;
+    font-size: 13px;
+  }
+}
 @media (min-width: 900px) {
   .onglets .seulement-mobile {
     display: none;
@@ -2550,11 +2572,15 @@ main {
   display: flex;
   align-items: center;
   gap: 10px;
+  max-width: 100%;
   font-size: 14px;
   font-weight: 600;
 }
 .vitesse input {
+  /* Rétrécit sur petit écran plutôt que de pousser la page */
+  flex: 0 1 160px;
   width: 160px;
+  min-width: 72px;
   min-height: 28px;
   accent-color: var(--primaire);
 }
@@ -2567,6 +2593,8 @@ main {
 /* ---------- Instruments : bols tibétains, handpan, kalimba ---------- */
 .panneau-instrument {
   display: grid;
+  /* Une colonne qui peut rétrécir : aucun enfant n'impose sa largeur au téléphone */
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
 }
 .instrument-presentation {
@@ -2588,19 +2616,30 @@ main {
   align-items: center;
   gap: 6px;
 }
-/* Au téléphone : les trois sur une ligne, sans icône */
+/* Au téléphone : chaque groupe de boutons sur une ligne, toute la largeur, sans icône pour les instruments */
 @media (max-width: 519.98px) {
+  .panneau-instrument .segments,
   .choix-instrument {
-    display: grid;
-    grid-template-columns: repeat(3, auto);
+    display: flex;
+    flex-wrap: nowrap;
     width: 100%;
   }
+  .panneau-instrument .segments button,
   .choix-instrument button {
+    flex: 1 1 auto;
+    min-width: 0;
     justify-content: center;
-    padding-inline: 8px;
+    padding-inline: 6px;
   }
   .choix-instrument svg.i {
     display: none;
+  }
+}
+@media (max-width: 379.98px) {
+  .panneau-instrument .segments button,
+  .choix-instrument button {
+    padding-inline: 4px;
+    font-size: 13px;
   }
 }
 /* Un point sur l'instrument qui joue */
