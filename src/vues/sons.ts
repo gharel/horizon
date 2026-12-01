@@ -1,38 +1,50 @@
-// Sons : des sons de nature à mélanger, chacun avec son volume, et un arrêt automatique.
+// Sons : des sons de nature et des bruits à mélanger, rangés par groupe, chacun avec son volume, un arrêt
+// automatique et, en option, la spatialisation au casque.
 
 import { preparerSon } from "../son";
-import { SONS, demarrerSon, arreterSon, estActif, finPrevue, programmerArret, reglerVolume, sonsActifs, surSons, toutArreter, volumeDe } from "../sons";
+import { GROUPES, SONS, arreterSon, auCasque, demarrerSon, estActif, finPrevue, programmerArret, regleCasque, reglerVolume, sonsActifs, surSons, toutArreter, volumeDe, type Groupe } from "../sons";
 import { $, $$, ecrire } from "../outils";
 import { annoncer } from "./annonces";
 
 let minuterieAffichage: number | null = null;
 
+function tuile(id: string, nom: string, icone: string): HTMLLIElement {
+  const li = document.createElement("li");
+  li.className = "son";
+  li.dataset.id = id;
+  li.innerHTML = `<button type="button" class="son-bouton" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="${icone}" /></svg><span></span></button>
+    <input type="range" class="son-volume" min="0" max="1" step="0.05" />`;
+  ecrire($("span", li), nom);
+  const curseur = $<HTMLInputElement>("input", li);
+  curseur.value = String(volumeDe(id));
+  curseur.setAttribute("aria-label", `Volume : ${nom}`);
+  return li;
+}
+
 function construire() {
   $("#grille-sons").replaceChildren(
-    ...SONS.map((s) => {
-      const li = document.createElement("li");
-      li.className = "son";
-      li.dataset.id = s.id;
-      li.innerHTML = `<button type="button" class="son-bouton" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="${s.icone}" /></svg><span></span></button>
-        <input type="range" class="son-volume" min="0" max="1" step="0.05" />`;
-      ecrire($("span", li), s.nom);
-      const curseur = $<HTMLInputElement>("input", li);
-      curseur.value = String(volumeDe(s.id));
-      curseur.setAttribute("aria-label", `Volume : ${s.nom}`);
-      return li;
+    ...(Object.keys(GROUPES) as Groupe[]).map((g) => {
+      const section = document.createElement("section");
+      section.className = "groupe-sons";
+      section.setAttribute("aria-labelledby", `groupe-sons-${g}`);
+      section.innerHTML = `<h2 class="titre-groupe" id="groupe-sons-${g}"></h2><ul class="grille-sons"></ul>`;
+      ecrire($("h2", section), GROUPES[g]);
+      $("ul", section).replaceChildren(...SONS.filter((s) => s.groupe === g).map((s) => tuile(s.id, s.nom, s.icone)));
+      return section;
     }),
   );
   $("#credits-sons").replaceChildren(
-    ...SONS.map((s) => {
+    ...SONS.filter((s) => s.credit).map((s) => {
+      const c = s.credit!;
       const li = document.createElement("li");
       li.innerHTML = `<span></span> : <a target="_blank" rel="noopener"></a>, <span></span>, <span></span>`;
       const [nom, , auteur, licence] = [...li.children] as HTMLElement[];
       ecrire(nom, s.nom);
       const lien = $<HTMLAnchorElement>("a", li);
-      lien.href = s.url;
-      lien.textContent = `« ${s.titre} »`;
-      auteur.textContent = s.auteur;
-      licence.textContent = s.licence;
+      lien.href = c.url;
+      lien.textContent = `« ${c.titre} »`;
+      auteur.textContent = c.auteur;
+      licence.textContent = c.licence;
       return li;
     }),
   );
@@ -46,6 +58,7 @@ function maj() {
     li.dataset.actif = String(actif);
   });
   $<HTMLButtonElement>("#sons-arreter").disabled = actifs.length === 0;
+  $<HTMLInputElement>("#sons-casque").checked = auCasque();
   $$('.onglets a[data-vue="sons"]').forEach((a) => (actifs.length ? (a.dataset.joue = "") : delete a.dataset.joue));
   const fin = finPrevue();
   if (minuterieAffichage !== null) clearTimeout(minuterieAffichage);
@@ -75,6 +88,7 @@ export function initialiserSons() {
     const c = e.target as HTMLInputElement;
     if (c.classList.contains("son-volume")) reglerVolume(c.closest<HTMLElement>(".son")!.dataset.id!, Number(c.value));
   });
+  $("#sons-casque").addEventListener("change", (e) => regleCasque((e.target as HTMLInputElement).checked));
   $("#sons-arreter").addEventListener("click", () => toutArreter());
   $$<HTMLButtonElement>("[data-sons-arret]").forEach((b) =>
     b.addEventListener("click", () => {

@@ -9,7 +9,11 @@ L’utilisateur veut des sons de nature (feu de cheminée, nuit d’été, pluie
 
 ## Critères d’acceptation
 
-- [ ] Neuf sons sous licence CC0 ou CC BY 4.0, crédités dans l’écran (auteur, titre, licence, lien) et dans `outils/sons/README.md`.
+- [ ] Seize sons sous licence CC0 ou CC BY 4.0, rangés en groupes (Eau, Nature, Intérieur), crédités dans l’écran (auteur, titre, licence, lien) et dans `outils/sons/README.md`.
+- [ ] Bol tibétain en frappes au hasard (toutes les 18 à 35 s), pas en boucle.
+- [ ] Bruits blanc, rose, brun et gris générés par l’application (aucun fichier), au même volume que les autres sons.
+- [ ] Interrupteur « Spatialisation au casque » : chaque son placé autour de l’auditeur (HRTF), mémorisé, applicable aux sons en cours.
+- [ ] Sur iPhone, les sons et la voix guidée jouent même en mode silencieux (iOS 16.4 ou plus récent), ce que dit l’écran.
 - [ ] Chaque son se lance et s’arrête d’une touche, en fondu ; plusieurs se mélangent, chacun avec son volume, mémorisé sur l’appareil.
 - [ ] Boucles sans couture audible ; volumes égalisés (-23 LUFS).
 - [ ] Les sons continuent sur les autres écrans et fenêtre réduite (horloge audio) ; un point sur l’onglet Sons signale qu’un son joue.
@@ -22,8 +26,8 @@ Interface : lancer, mélanger, régler le volume, arrêter, minuterie ; clair et
 
 ## Hors périmètre
 
-Sons pendant une séance de Méditer ou de Respirer (mélange automatique), bruit blanc ou rose, téléchargement de sons supplémentaires à la demande.
+Sons pendant une séance de Méditer ou de Respirer (mélange automatique), battements binauraux (effet discuté, non retenu), téléchargement de sons supplémentaires à la demande.
 
 ## Notes de livraison
 
-Environ 5,3 Mo de sons mis en cache à l’installation. Plusieurs originaux sont des prises calmes (-40 LUFS) remontées à -23 LUFS : un souffle de fond peut s’entendre, à vérifier à l’écoute.
+Environ 9 Mo de sons mis en cache à l’installation. Mode silencieux de l’iPhone : `navigator.audioSession.type = "playback"` tant qu’un son ou une méditation joue (repli : un son HTML muet en boucle sur iOS ancien) ; non vérifié sur un vrai iPhone. Plusieurs originaux sont des prises calmes (-40 LUFS) remontées à -23 LUFS : un souffle de fond peut s’entendre, à vérifier à l’écoute.

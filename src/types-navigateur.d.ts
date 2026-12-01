@@ -25,3 +25,11 @@ interface LaunchQueue {
 interface Window {
   launchQueue?: LaunchQueue;
 }
+
+// Safari et iOS 16.4 ou plus récent : catégorie audio de la page (« playback » joue même en mode silencieux).
+interface AudioSession {
+  type: "auto" | "playback" | "transient" | "transient-solo" | "ambient" | "play-and-record";
+}
+interface Navigator {
+  readonly audioSession?: AudioSession;
+}

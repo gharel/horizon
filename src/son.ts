@@ -49,3 +49,57 @@ export function tinter(dans = 0, actif = true): () => void {
       }
     });
 }
+
+// ---------- iPhone en mode silencieux ----------
+// iOS coupe l'audio web quand l'interrupteur est sur silencieux, sauf pour une lecture de média. Tant que des
+// sons d'ambiance ou une méditation guidée jouent, Horizon se déclare donc « lecture » : navigator.audioSession
+// (iOS 16.4 ou plus récent), sinon un son HTML muet joué en boucle, qui produit le même effet sur iOS plus ancien.
+// Les tintements des rappels, eux, restent soumis au mode silencieux.
+
+const lecteurs = new Set<string>();
+let muet: HTMLAudioElement | null = null;
+const surIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+function sonMuet(): HTMLAudioElement {
+  // Une demi-seconde de silence, 8 kHz, 8 bits, mono, fabriquée en mémoire.
+  const n = 4000;
+  const v = new DataView(new ArrayBuffer(44 + n));
+  const ecrire = (o: number, s: string) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  ecrire(0, "RIFF");
+  v.setUint32(4, 36 + n, true);
+  ecrire(8, "WAVEfmt ");
+  v.setUint32(16, 16, true);
+  v.setUint16(20, 1, true);
+  v.setUint16(22, 1, true);
+  v.setUint32(24, 8000, true);
+  v.setUint32(28, 8000, true);
+  v.setUint16(32, 1, true);
+  v.setUint16(34, 8, true);
+  ecrire(36, "data");
+  v.setUint32(40, n, true);
+  for (let i = 0; i < n; i++) v.setUint8(44 + i, 128);
+  const a = new Audio(URL.createObjectURL(new Blob([v.buffer], { type: "audio/wav" })));
+  a.loop = true;
+  a.setAttribute("playsinline", "");
+  return a;
+}
+
+/** Déclare (ou retire) une lecture en cours : `qui` vaut par exemple « sons » ou « mediter ». */
+export function gardeLecture(qui: string, actif: boolean) {
+  if (actif) lecteurs.add(qui);
+  else lecteurs.delete(qui);
+  const besoin = lecteurs.size > 0;
+  if (navigator.audioSession) {
+    try {
+      navigator.audioSession.type = besoin ? "playback" : "auto";
+    } catch {
+      // Valeur refusée par le navigateur : rien à faire.
+    }
+    return;
+  }
+  if (!surIOS()) return;
+  if (besoin) {
+    muet ??= sonMuet();
+    void muet.play().catch(() => {});
+  } else muet?.pause();
+}

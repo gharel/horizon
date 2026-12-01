@@ -2300,6 +2300,25 @@ main {
 }
 
 /* ---------- Sons d'ambiance ---------- */
+.groupes-sons {
+  display: grid;
+  gap: 18px;
+}
+.groupe-sons {
+  display: grid;
+  gap: 8px;
+}
+.titre-groupe {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--texte-2);
+}
+.sons-casque {
+  padding: 12px 14px;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-m);
+}
 .grille-sons {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));

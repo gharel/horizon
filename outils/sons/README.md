@@ -13,6 +13,19 @@ Les boucles de `public/sons/` viennent d’enregistrements de terrain publiés s
 | `vent.m4a` | Vent | [Wind blowing in a field in Texas, USA](https://freesound.org/s/217506/) | felix.blume | CC0 |
 | `bambou.m4a` | Bambous au vent | [Bamboo creaking in wind](https://freesound.org/s/670270/), passage de 3 min 45 s à 4 min 45 s, mêlé à un vent léger tiré de [Wind blowing in a field in Texas, USA](https://freesound.org/s/217506/) (felix.blume, CC0) | CalebLopez | CC0 |
 | `oiseaux.m4a` | Oiseaux du matin | [WoodThrushinMorningShawneeForestMay272012.wav](https://freesound.org/s/156826/) | kvgarlic | CC0 |
+| `cascade.m4a` | Cascade | [Waterfall, Small, B.wav](https://freesound.org/s/365921/) | InspectorJ | CC BY 4.0 |
+| `feuillage.m4a` | Feuillage | [Leaves rustle in the wind](https://freesound.org/s/575380/), à partir de 35 s | Cinetony | CC0 |
+| `cigales.m4a` | Cigales | [Cicada during summer in South of France (1 hour)](https://freesound.org/s/536915/), à partir de 11 min 55 s | felix.blume | CC0 |
+| `grenouilles.m4a` | Grenouilles | [frogs at summer night](https://freesound.org/s/379828/), à partir de 4 min 30 s | trouby | CC BY 4.0 |
+| `ronron.m4a` | Chat qui ronronne | [Cat Pur Purring Snoring Sleeping Beautiful Real Sounds](https://freesound.org/s/790281/) | DudeAwesome | CC BY 4.0 |
+| `carillon.m4a` | Carillon à vent | [Wind chimes 1](https://freesound.org/s/437337/) | giddster | CC0 |
+| `bol-1.m4a` à `bol-3.m4a` | Bol tibétain | [Tibetan Singing Bowl](https://freesound.org/s/398285/), trois frappes (13 s, 25,8 s et 61,6 s), jusqu’au silence | FlashTrauma | CC0 |
+
+Les bruits blanc, rose, brun et gris ne sont pas des fichiers : `fabriquerBruit` (`src/sons.ts`) les calcule à l’ouverture (dix secondes stéréo, canaux indépendants, raccord fondu). Rose : filtre de Paul Kellet ; brun : bruit blanc intégré avec fuite ; gris : brun et blanc mêlés (brun 6 dB sous le blanc à 1 kHz, soit +9 dB à 100 Hz, forme en U proche de l’inverse de la pondération A). Écarts types visés pour -23 LUFS, mesurés sur les mêmes algorithmes : blanc 0,0351, rose 0,0539, brun 0,0612, gris 0,0366.
+
+Le bol tibétain n’est pas une boucle : l’application choisit une des trois frappes au hasard, toutes les 18 à 35 s, avec une hauteur et un volume légèrement variables, programmées quatre minutes à l’avance sur l’horloge audio.
+
+Avant d’être retenu, chaque son a été passé au classifieur AudioSet AST (MIT) : aucun oiseau ni voix détectés sauf dans « Oiseaux du matin » (les bols, purs, trompent le détecteur ; vérifiés à l’oreille). Les passages choisis sont ceux sans oiseau.
 
 Plusieurs de ces sons figurent aussi dans l’application libre [Blanket](https://github.com/rafaelmardojai/blanket), dont la liste de licences a servi de point de départ.
 

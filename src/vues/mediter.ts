@@ -6,7 +6,7 @@ import { planifierGuide, repereA, type Repere } from "../coeur/guide";
 import { PRATIQUES, PRECAUTION_CONSCIENCE, type Pratique } from "../contenus";
 import { modifierReglages, reglages, surReglages } from "../etat-app";
 import { $, $$, ecrire } from "../outils";
-import { preparerSon, tinter } from "../son";
+import { gardeLecture, preparerSon, tinter } from "../son";
 import { couperVoix, dureeVoix, jouerVoix, voixAudible } from "../voix";
 
 let dureeMin = 3;
@@ -55,6 +55,7 @@ export function arreterMeditation() {
   if (minuterie !== null) clearTimeout(minuterie);
   minuterie = null;
   couperVoix();
+  gardeLecture("mediter", false);
   void verrou?.release().catch(() => {});
   verrou = null;
   delete $("#med-halo").dataset.enCours;
@@ -73,6 +74,7 @@ function lancer() {
   const debut = performance.now();
   $("#med-halo").dataset.enCours = "";
   $("#med-lancer").innerHTML = `<svg class="i" aria-hidden="true"><use href="#i-pause" /></svg>Arrêter`;
+  gardeLecture("mediter", true);
   tinter(0, reglages.sons);
   // La voix est toujours programmée, coupée ou non : le bouton Voix agit en cours de séance.
   void jouerVoix(plan, reglages.voix);
