@@ -42,7 +42,7 @@ export function reglagesParDefaut(): Reglages {
     activites: { marcher: true, escaliers: false, dehors: true, respirer: true, parler: true, eau: true, aerer: false },
     moments: { matin: true, dejeuner: true, finJournee: false },
     discretion: { absence: true, strict: false },
-    horaires: { jours: [false, true, true, true, true, true, false], debut: "07:30", fin: "17:30", dejeunerDebut: "12:00", dejeunerFin: "13:30" },
+    horaires: { jours: [false, true, true, true, true, true, false], debut: "08:00", fin: "17:00", dejeunerDebut: "12:00", dejeunerFin: "13:00" },
     sons: true,
   };
 }
@@ -73,7 +73,15 @@ const CLES = {
 } as const;
 
 export function chargerReglages(): Reglages {
-  return fusionner(reglagesParDefaut(), lire(CLES.reglages, null));
+  const r = fusionner(reglagesParDefaut(), lire(CLES.reglages, null));
+  // Horaires par défaut passés de 7 h 30 à 17 h 30 (déjeuner jusqu'à 13 h 30) à 8 h à 17 h (déjeuner jusqu'à 13 h) :
+  // des horaires restés exactement sur les anciennes valeurs n'ont jamais été choisis, ils suivent le nouveau défaut.
+  const h = r.horaires;
+  if (h.debut === "07:30" && h.fin === "17:30" && h.dejeunerDebut === "12:00" && h.dejeunerFin === "13:30") {
+    const d = reglagesParDefaut().horaires;
+    Object.assign(h, { debut: d.debut, fin: d.fin, dejeunerFin: d.dejeunerFin });
+  }
+  return r;
 }
 export function enregistrerReglages(r: Reglages) {
   ecrireStockage(CLES.reglages, r);

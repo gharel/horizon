@@ -115,7 +115,7 @@ Aucun taux d’observance chiffré des logiciels de pauses n’a été trouvé.
 | Activités de pause | Au choix : marcher, escaliers d’un bon pas, regarder dehors, respirer lentement, parler à quelqu’un, remplir son verre | Autonomie (Hunter et Wu 2016, Trougakos 2014) ; salves vigoureuses (Stamatakis 2022) ; vraie nature (Browning 2020) ; § 11 |
 | Programme dos et tronc | Désactivé par défaut ; 3 min, deux fois par semaine | Steffens et al. 2016 : l’exercice réduit le risque d’un nouvel épisode |
 | Lumière du matin | Première vraie pause : sortir ou s’installer près d’une fenêtre | Boubekri 2014, Figueiro 2017 ; preuve faible, simple suggestion |
-| Pause déjeuner | 12 h à 13 h 30 : rien n’est compté, un seul rappel, activité libre | Trougakos et al. 2014 |
+| Pause déjeuner | 12 h à 13 h : rien n’est compté, un seul rappel, activité libre | Trougakos et al. 2014 |
 | Fin de journée | Désactivée par défaut ; résumé à l’heure choisie | Détachement psychologique (méta-analyse 2021) ; aucune preuve propre au rituel |
 
 **Préréglages** : **Doux** (pause active toutes les heures), **Recommandé** (40 min), **Soutenu** (2 min de marche toutes les 20 min, le protocole des essais de laboratoire, avec vraie pause toutes les 1 h 30).

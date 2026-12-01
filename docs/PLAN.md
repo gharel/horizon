@@ -87,7 +87,7 @@ Toutes les valeurs restent réglables (regard : 10 à 60 min, 20 à 60 s ; pause
 9. **Pause manuelle** : « Faire une pause maintenant » lance une pause active et remet à zéro les rythmes qu’elle satisfait.
 10. **Programmes** : nuque-épaules proposé une fois par jour, 5 jours sur 7, à la première vraie pause après 13 h (réglable) ; dos et tronc, deux jours par semaine, à une autre vraie pause.
 11. **Activités** : tirées parmi celles que la personne a gardées, sans répéter la précédente ; « escaliers d’un bon pas » seulement en pause active ; « respirer lentement » aussi proposé quand on ne peut pas quitter son poste ; la première vraie pause du matin propose d’abord la lumière du jour.
-12. **Déjeuner** : pendant la plage choisie (12 h à 13 h 30 par défaut), aucun compteur ne tourne et aucun rappel ne sonne, sauf un seul au début pour quitter l’écran. Si la personne travaille pendant la plage, les compteurs repartent normalement après.
+12. **Déjeuner** : pendant la plage choisie (12 h à 13 h par défaut), aucun compteur ne tourne et aucun rappel ne sonne, sauf un seul au début pour quitter l’écran. Si la personne travaille pendant la plage, les compteurs repartent normalement après.
 13. **Fin de journée** (facultative) : à l’heure choisie, le résumé du jour et la proposition de fermer ; jamais de reproche sur le temps passé.
 
 ### Chiffres affichés
