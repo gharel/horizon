@@ -12,13 +12,13 @@
   --fond: var(--background);
   --surface: var(--card);
   --surface-2: var(--muted);
-  --surface-3: color-mix(in oklch, var(--foreground) 12%, var(--background));
+  --surface-3: color-mix(in oklab, var(--foreground) 12%, var(--background));
   --bordure: var(--border);
   --bordure-ctrl: var(--input);
   --texte: var(--foreground);
   --texte-2: var(--muted-foreground);
   --primaire: var(--primary);
-  --primaire-survol: color-mix(in oklch, var(--primary) 90%, var(--background));
+  --primaire-survol: color-mix(in oklab, var(--primary) 90%, var(--background));
   --sur-primaire: var(--primary-foreground);
   --primaire-doux: var(--primary-soft);
   --soleil-accent: #b4532a;
@@ -294,7 +294,7 @@ svg.i {
   position: sticky;
   top: 0;
   z-index: 10;
-  background: color-mix(in oklch, var(--fond) 92%, transparent);
+  background: color-mix(in oklab, var(--fond) 92%, transparent);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--bordure);
 }
@@ -360,7 +360,7 @@ svg.i {
     right: 0;
     bottom: 0;
     padding: 0 4px env(safe-area-inset-bottom);
-    background: color-mix(in oklch, var(--fond) 94%, transparent);
+    background: color-mix(in oklab, var(--fond) 94%, transparent);
     backdrop-filter: blur(10px);
     border-top: 1px solid var(--bordure);
   }
@@ -451,7 +451,7 @@ svg.i {
     height: 56px;
     justify-content: flex-end;
     padding: 0 24px;
-    background: color-mix(in oklch, var(--fond) 92%, transparent);
+    background: color-mix(in oklab, var(--fond) 92%, transparent);
     backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--bordure);
   }
@@ -491,7 +491,7 @@ main {
   border: 1px solid transparent;
   border-radius: var(--radius-md);
   background: transparent;
-  color: color-mix(in oklch, var(--foreground) 65%, transparent);
+  color: color-mix(in oklab, var(--foreground) 65%, transparent);
   font-weight: 500;
   font-size: 14px;
   cursor: pointer;
