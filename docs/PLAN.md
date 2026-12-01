@@ -68,9 +68,11 @@ Webcam (distance, posture, clignements), compteur de pas (un PC n’a pas de cap
 
 | Préréglage | Regard au loin | Pause active | Vraie pause |
 | --- | --- | --- | --- |
-| Doux | 20 min · 20 s | 1 h · 3 min | 2 h · 15 min |
+| Doux | 30 min · 30 s | 1 h · 5 min | 2 h 30 · 20 min |
 | **Recommandé** | **20 min · 20 s** | **40 min · 3 min** | **2 h · 15 min** |
-| Soutenu | 20 min · 20 s | 20 min · 2 min | 1 h 30 · 15 min |
+| Soutenu | 10 min · 20 s | 20 min · 2 min | 1 h · 10 min |
+
+Doux espace les rappels et allonge chacun ; Soutenu les rapproche et les raccourcit (pauses fréquentes et courtes, `docs/RECHERCHE.md`). Le regard au loin ne descend pas sous 20 s.
 
 Toutes les valeurs restent réglables (regard : 10 à 60 min, 20 à 60 s ; pause active : 20 à 90 min, 1 à 10 min ; vraie pause : 1 h à 4 h, 5 à 30 min). Un réglage modifié fait passer le préréglage à « Personnalisé ».
 

@@ -19,10 +19,14 @@ export interface Reglages {
   sons: boolean;
 }
 
+/**
+ * Doux : moins d'interruptions, chacune plus longue. Soutenu : des pauses fréquentes et courtes, que le HSE
+ * juge meilleures que des pauses longues et rares (docs/RECHERCHE.md, § 8).
+ */
 export const PREREGLAGES: Record<Exclude<Prereglage, "perso">, Regles["rythmes"]> = {
-  doux: { yeux: { tous: 1200, duree: 20 }, bouger: { tous: 3600, duree: 180 }, pause: { tous: 7200, duree: 900 } },
+  doux: { yeux: { tous: 1800, duree: 30 }, bouger: { tous: 3600, duree: 300 }, pause: { tous: 9000, duree: 1200 } },
   recommande: { yeux: { tous: 1200, duree: 20 }, bouger: { tous: 2400, duree: 180 }, pause: { tous: 7200, duree: 900 } },
-  soutenu: { yeux: { tous: 1200, duree: 20 }, bouger: { tous: 1200, duree: 120 }, pause: { tous: 5400, duree: 900 } },
+  soutenu: { yeux: { tous: 600, duree: 20 }, bouger: { tous: 1200, duree: 120 }, pause: { tous: 3600, duree: 600 } },
 };
 
 /** Bornes des réglages (docs/PLAN.md, § 5) : [min, max, pas], en secondes. */
@@ -81,6 +85,8 @@ export function chargerReglages(): Reglages {
     const d = reglagesParDefaut().horaires;
     Object.assign(h, { debut: d.debut, fin: d.fin, dejeunerFin: d.dejeunerFin });
   }
+  // Un préréglage nommé vaut ses valeurs du moment : s'il change dans une version, les rythmes suivent.
+  if (r.prereglage !== "perso") r.rythmes = structuredClone(PREREGLAGES[r.prereglage]);
   return r;
 }
 export function enregistrerReglages(r: Reglages) {

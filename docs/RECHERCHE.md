@@ -118,7 +118,7 @@ Aucun taux d’observance chiffré des logiciels de pauses n’a été trouvé.
 | Pause déjeuner | 12 h à 13 h : rien n’est compté, un seul rappel, activité libre | Trougakos et al. 2014 |
 | Fin de journée | Désactivée par défaut ; résumé à l’heure choisie | Détachement psychologique (méta-analyse 2021) ; aucune preuve propre au rituel |
 
-**Préréglages** : **Doux** (pause active toutes les heures), **Recommandé** (40 min), **Soutenu** (2 min de marche toutes les 20 min, le protocole des essais de laboratoire, avec vraie pause toutes les 1 h 30).
+**Préréglages** : **Doux** (moins d’interruptions, chacune plus longue : regard au loin 30 s toutes les 30 min, pause active de 5 min toutes les heures, vraie pause de 20 min toutes les 2 h 30), **Recommandé** (20 min · 20 s, 40 min · 3 min, 2 h · 15 min), **Soutenu** (regard au loin toutes les 10 min comme dans Redondo 2025 ; 2 min de marche toutes les 20 min, le protocole des essais de laboratoire ; vraie pause de 10 min toutes les heures). Pour Soutenu, le HSE britannique juge 5 à 10 min toutes les heures meilleures que 20 min toutes les 2 h, sans valeur légale (HSE, *Display screen equipment : work routine*, avis d’experts). Doux échange une pause plus longue contre moins d’interruptions, un compromis contre la fatigue des rappels plutôt qu’un optimum.
 
 **Comportements** : interrompre à une pause de frappe, jamais pendant une visio ni une présentation, ne jamais voler le focus, préavis avant le voile, reports bornés, pas de reproche dans le bilan, idées de mouvement concrètes et variées.
 
@@ -311,6 +311,7 @@ Formulations défendables : « peut aider à réduire la gêne », « l’OMS re
 - Foreman J et al. Lancet Digital Health, 2021. doi:10.1016/S2589-7500(21)00135-7
 - INRS. Le travail sur écran, ED 924, 2020. https://www.inrs.fr/risques/travail-ecran
 - OSHA. Computer Workstations eTool
+- HSE (Health and Safety Executive). Display screen equipment : work routine. https://www.hse.gov.uk/msd/dse/work-routine.htm
 
 **Sédentarité et station debout**
 
