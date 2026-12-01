@@ -1,6 +1,6 @@
 # Sons d’ambiance
 
-Les boucles de `public/sons/` viennent d’enregistrements de terrain publiés sur [Freesound](https://freesound.org), sous licence CC0 (domaine public) ou CC BY 4.0 (crédit obligatoire, affiché dans l’écran Sons et ci-dessous). Licences vérifiées sur chaque page le 1er décembre 2026 ; tout son sous licence non commerciale (CC BY-NC) est exclu.
+Les boucles de `public/sons/` viennent d’enregistrements de terrain publiés sur [Freesound](https://freesound.org), sous licence CC0 (domaine public) ou CC BY 4.0 (crédit obligatoire, affiché dans l’écran Sons ou Instruments et ci-dessous). Licences vérifiées sur chaque page le 1er décembre 2026 ; tout son sous licence non commerciale (CC BY-NC) est exclu.
 
 | Fichier | Son | Original sur Freesound | Auteur | Licence |
 | --- | --- | --- | --- | --- |
@@ -19,14 +19,31 @@ Les boucles de `public/sons/` viennent d’enregistrements de terrain publiés s
 | `grenouilles.m4a` | Grenouilles | [frogs at summer night](https://freesound.org/s/379828/), à partir de 4 min 30 s | trouby | CC BY 4.0 |
 | `ronron.m4a` | Chat qui ronronne | [Cat Pur Purring Snoring Sleeping Beautiful Real Sounds](https://freesound.org/s/790281/) | DudeAwesome | CC BY 4.0 |
 | `carillon.m4a` | Carillon à vent | [Wind chimes 1](https://freesound.org/s/437337/) | giddster | CC0 |
+| `baleines.m4a` | Chants de baleines | [MARS_20161221h00_HS2P1.wav](https://freesound.org/s/498708/), hydrophone de la baie de Monterey, la minute la plus chantée (à partir de 2 min 54 s) | MBARI_MARS | CC BY 4.0 |
+| `cristal.m4a` | Bol de cristal | [Quartz crystal singing bowl.wav](https://freesound.org/s/129219/) | juskiddink | CC BY 4.0 |
+| `tambour.m4a` | Tambour chamanique lent | [Shamanic drum multiple strikes (64cm/26-inch)](https://freesound.org/s/837231/), frappes isolées remises en battement régulier (56 par minute, fort puis doux) | George_Papargyris | CC BY 4.0 |
+| `cafe.m4a` | Café | [MS-STEREO Coffee Shop, 6 People, low chatter, refrigerator, barista making milk shake, customers entering 3.WAV](https://freesound.org/s/403066/) | AwenAudio | CC0 |
+| `handpan-c3.m4a` à `handpan-a4.m4a` | Handpan, douze notes | paquet [HandPan 1st model](https://freesound.org/people/GAMEDRIX974/packs/33041/) (une note par fichier) | GAMEDRIX974 | CC0 |
+| `kalimba-g3.m4a` à `kalimba-g5.m4a` | Kalimba, onze notes | paquet [Slovak Kalimba](https://freesound.org/people/nemaavla/packs/25049/) (une note par fichier) | nemaavla | CC0 |
 | `bol-1.m4a` à `bol-3.m4a` | Bol tibétain | [Tibetan Singing Bowl](https://freesound.org/s/398285/), trois frappes (13 s, 25,8 s et 61,6 s), jusqu’au silence | FlashTrauma | CC0 |
+| `bol-grave-1.m4a` | Bol tibétain | [Singing Bowl (Deep Sound).wav](https://freesound.org/s/521549/) | BuddhasSoundOfSilence | CC0 |
+| `bol-grave-2.m4a` | Bol tibétain | [Tibetan Singing Bowl 102.5 Hz G#2 - Deep Bass Hand-Forged Nepalese Bowl, Studio Recording](https://freesound.org/s/880361/) | JAMBATI | CC BY 4.0 |
+| `bol-medium-1.m4a` | Bol tibétain | [Singing Bowl - Soft Stick Meditative Hit](https://freesound.org/s/616335/) | Rimych | CC0 |
+| `bol-medium-2.m4a` | Bol tibétain | [Aud 10"  ancient Tibet bowl pure vibrations.m4a](https://freesound.org/s/531269/) | Asuriya | CC0 |
+| `bol-medium-3.m4a` | Bol tibétain | [Tibetan singing bowl one strike.](https://freesound.org/s/848027/) | poiqwepoi | CC0 |
+| `bol-medium-4.m4a` | Bol tibétain | [Singing Bowl_1](https://freesound.org/s/484282/) | cerval_23 | CC0 |
+| `bol-aigu-1.m4a` | Bol tibétain | [Singing Bowl - Single Strike with Fade-Out.wav](https://freesound.org/s/697529/) | Fumbananana420 | CC0 |
+| `bol-aigu-2.m4a` | Bol tibétain | [Singing Bowl](https://freesound.org/s/667491/) | naturenotesuk | CC BY 4.0 |
+| `bol-frotte-1.m4a` | Bol tibétain | [Tibetan bowl_rubbing rim.wav](https://freesound.org/s/417115/) | dersinnsspace | CC0 |
+| `bol-frotte-2.m4a` | Bol tibétain | [SingingBowl_Friction.wav](https://freesound.org/s/550233/) | Department64 | CC BY 4.0 |
+| `bol-frotte-3.m4a` | Bol tibétain | [Singing Bowl-deep.wav](https://freesound.org/s/699447/) | zambolino | CC0 |
+| `bol-frotte-4.m4a` | Bol tibétain | [Singing Bowl, long without reverb](https://freesound.org/s/573805/) | hollandm | CC0 |
 
 Les bruits blanc, rose, brun et gris ne sont pas des fichiers : `fabriquerBruit` (`src/sons.ts`) les calcule à l’ouverture (dix secondes stéréo, canaux indépendants, raccord fondu). Rose : filtre de Paul Kellet ; brun : bruit blanc intégré avec fuite ; gris : brun et blanc mêlés (brun 6 dB sous le blanc à 1 kHz, soit +9 dB à 100 Hz, forme en U proche de l’inverse de la pondération A). Écarts types visés pour -23 LUFS, mesurés sur les mêmes algorithmes : blanc 0,0351, rose 0,0539, brun 0,0612, gris 0,0366.
 
-Le bol tibétain n’est pas une boucle : l’application choisit une des trois frappes au hasard, toutes les 6 à 14 s (elles se chevauchent un peu ; une fois sur cinq, une seconde frappe plus douce suit 2,5 à 4 s après), avec une hauteur et un volume légèrement variables, programmées quatre minutes à l’avance sur l’horloge audio.
+Les bols tibétains ont leur place dans l’écran Instruments et ne sont pas des boucles : quinze enregistrements de bols (frappes graves vers 75 à 100 Hz, médium vers 155 à 350 Hz, aiguës au-dessus de 500 Hz, coupées à 30 s au plus ; et quatre passages de bols frottés de 28 s, choisis là où le son est le plus stable). L’application tire une frappe toutes les 6 à 14 s, plus souvent grave ou médium (38 %, 40 %, 22 %), à une hauteur variée de -5 à +4 %, parfois suivie d’une frappe plus douce ; et environ une fois sur quatre un bol frotté, jamais deux à la fois. Tout est programmé quatre minutes à l’avance sur l’horloge audio. Les bols sont en mono, AAC 64 kbit/s (`palette-bols.py`).
 
-Avant d’être retenu, chaque son a été passé au classifieur AudioSet AST (MIT) : aucun oiseau ni voix détectés sauf dans « Oiseaux du matin » (les bols, purs, trompent le détecteur ; vérifiés à l’oreille). Les passages choisis sont ceux sans oiseau.
-
+Le handpan et le kalimba non plus ne sont pas des boucles : une note par fichier, accordée au tempérament égal (la = 440 Hz) par un léger rééchantillonnage (de -21 à +9 cents selon la note), coupée au silence (-65 dB pour le handpan, -55 dB pour le kalimba), fondu final, mono AAC 64 kbit/s (`notes.py`). L’application en fait de courtes phrases, d’une note à sa voisine, sur une pulsation (`src/coeur/notes.ts`).
 Plusieurs de ces sons figurent aussi dans l’application libre [Blanket](https://github.com/rafaelmardojai/blanket), dont la liste de licences a servi de point de départ.
 
 ## Préparation
@@ -44,5 +61,7 @@ Dépendances : Python 3.12, `librosa`, `numpy`, `pyloudnorm`, `soundfile`, et ff
 ```
 python outils/sons/bambous.py <bambous.ogg> <vent.ogg> public/sons/bambou.m4a 225 60
 ```
+
+`nouvelles-boucles.py` fait les boucles du bol de cristal et du café (comme `boucles.py`), des baleines (la minute où le chant domine le plus le bruit de l’hydrophone) et du tambour (frappes isolées réparties en battement de 56 coups par minute, une forte, une douce, légèrement humanisé, traîne ramenée au début pour une boucle sans couture).
 
 Pour ajouter un son : CC0 ou CC BY seulement, une icône Lucide, une entrée dans `SONS` (`src/sons.ts`) avec son crédit, et une ligne dans ce tableau.

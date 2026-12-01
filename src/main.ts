@@ -16,6 +16,7 @@ import { initialiserRappels } from "./vues/rappel";
 import { initialiserReglages, ouvrirRubrique } from "./vues/reglages";
 import { arreterMeditation, initialiserMediter } from "./vues/mediter";
 import { arreterSouffle, initialiserRespirer } from "./vues/respirer";
+import { initialiserInstruments } from "./vues/instruments";
 import { initialiserSons } from "./vues/sons";
 
 const VUES: Record<string, string> = {
@@ -25,6 +26,7 @@ const VUES: Record<string, string> = {
   respirer: "Respirer",
   mediter: "Méditer",
   sons: "Sons",
+  instruments: "Instruments",
   bilan: "Bilan",
   poste: "Poste de travail",
   reglages: "Réglages",
@@ -89,7 +91,7 @@ $$(".segments").forEach((g) =>
 
 // ---------- Navigation ----------
 
-const DETENTE = ["respirer", "mediter", "sons"];
+const DETENTE = ["respirer", "mediter", "sons", "instruments"];
 const CLE_DETENTE = "horizon:detente";
 
 function afficherVue(deplacerFocus: boolean): void {
@@ -188,6 +190,7 @@ initialiserExercices();
 initialiserRespirer();
 initialiserMediter();
 initialiserSons();
+initialiserInstruments();
 initialiserBilan();
 initialiserPoste();
 initialiserReglages();

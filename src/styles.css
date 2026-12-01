@@ -2490,8 +2490,9 @@ main {
   display: grid;
   gap: 2px;
 }
-/* Un point sur l'onglet Sons (ou Détente sur téléphone) tant qu'un son joue */
+/* Un point sur l'onglet Sons ou Instruments (ou Détente sur téléphone) tant qu'un son joue */
 .onglets a[data-vue="sons"],
+.onglets a[data-vue="instruments"],
 .onglets a[data-vue="detente"] {
   position: relative;
 }
@@ -2542,4 +2543,146 @@ main {
   .onglets .seulement-mobile {
     display: none;
   }
+}
+
+/* Vitesse des sons en mouvement */
+.vitesse {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.vitesse input {
+  width: 160px;
+  min-height: 28px;
+  accent-color: var(--primaire);
+}
+.vitesse output {
+  min-width: 8ch;
+  color: var(--texte-2);
+  font-weight: 500;
+}
+
+/* ---------- Instruments : bols tibétains, handpan, kalimba ---------- */
+.panneau-instrument {
+  display: grid;
+  gap: 16px;
+}
+.instrument-presentation {
+  margin: 0;
+}
+.instrument-mode {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.instrument-mode .discret {
+  flex-basis: 100%;
+  margin: 0;
+}
+.choix-instrument button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+/* Au téléphone : les trois sur une ligne, sans icône */
+@media (max-width: 519.98px) {
+  .choix-instrument {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    width: 100%;
+  }
+  .choix-instrument button {
+    justify-content: center;
+    padding-inline: 8px;
+  }
+  .choix-instrument svg.i {
+    display: none;
+  }
+}
+/* Un point sur l'instrument qui joue */
+.choix-instrument button[data-joue]::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--primaire);
+}
+.instrument-tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.instrument-tete .discret {
+  margin: 0;
+}
+.instrument-reglages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+.grille-instrument {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.element-instrument {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 4px 4px 0;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-m);
+  background: var(--surface);
+}
+.element-instrument[data-actif="true"] {
+  border-color: var(--primaire);
+  background: var(--primaire-doux);
+}
+.element-choix {
+  flex: 1;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 10px;
+  align-items: center;
+  min-height: 52px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--texte-2);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.element-choix svg.i {
+  grid-row: span 2;
+  width: 24px;
+  height: 24px;
+}
+.element-nom {
+  font-size: 14px;
+  font-weight: 600;
+}
+.element-detail {
+  font-size: 12px;
+  color: var(--texte-2);
+}
+.element-choix[aria-pressed="true"] {
+  color: var(--texte);
+}
+.element-choix[aria-pressed="true"] svg.i {
+  color: var(--primaire);
 }
