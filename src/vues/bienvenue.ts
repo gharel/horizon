@@ -3,7 +3,7 @@
 import { bienvenueVue, marquerBienvenue } from "../donnees";
 import { demanderDetection, demanderNotifications, ecouter, etatNotifications, infos } from "../moteur";
 import { $, ecrire } from "../outils";
-import { preparerSon } from "../son";
+import { preparerSon, surIOS } from "../son";
 
 let invite: BeforeInstallPromptEvent | null = null;
 
@@ -15,16 +15,35 @@ function etape(nom: string, faite: boolean, possible = true) {
   $("button", li).hidden = faite || !possible;
 }
 
+// Téléphone et tablette : on n'y propose que l'installation (et les notifications, une fois installé), avec un
+// mot honnête sur les rappels, que le système empêche quand Horizon n'est pas à l'écran.
+const android = () => /Android/i.test(navigator.userAgent);
+const mobile = () => surIOS() || android();
+
 export function majBienvenue() {
   const carte = $("#bienvenue");
   carte.hidden = bienvenueVue();
   $("#bouton-installer").hidden = installee() || !invite;
   if (carte.hidden) return;
+  const ios = surIOS();
+  $('[data-etape="absence"]').hidden = mobile();
+  $('[data-etape="demarrage"]').hidden = mobile();
+  $("#bienvenue-note").hidden = !mobile();
+  if (mobile()) ecrire($("#bienvenue-intro"), "Installez Horizon sur l’écran d’accueil : il s’ouvre comme une application et fonctionne sans connexion.");
   etape("installer", installee(), !!invite);
   if (!installee() && !invite)
-    ecrire($("#detail-installer"), "Dans Edge ou Chrome : menu du navigateur, « Installer Horizon ». Dans Brave : menu, « Enregistrer et partager », puis l’installation. Partout, l’icône d’installation de la barre d’adresse fait de même.");
+    ecrire(
+      $("#detail-installer"),
+      ios
+        ? "Dans Safari ou Brave : bouton Partager, puis « Sur l’écran d’accueil »."
+        : android()
+          ? "Menu du navigateur, puis « Installer l’application » ou « Ajouter à l’écran d’accueil »."
+          : "Dans Edge ou Chrome : menu du navigateur, « Installer Horizon ». Dans Brave : menu, « Enregistrer et partager », puis l’installation. Partout, l’icône d’installation de la barre d’adresse fait de même.",
+    );
   const n = etatNotifications();
   etape("notifications", n === "granted", n === "default");
+  // Sur iPhone, sans installation, la ligne des notifications n'a pas lieu d'être.
+  $('[data-etape="notifications"]').hidden = ios && n === "indisponible";
   if (n === "denied") ecrire($("#detail-notifications"), "Bloquées : autorisez-les dans les paramètres du site (icône à gauche de l’adresse).");
   if (n === "indisponible") ecrire($("#detail-notifications"), "Ce navigateur ne les propose pas : Horizon ne prévient que si sa fenêtre est devant.");
   const d = infos().detection;

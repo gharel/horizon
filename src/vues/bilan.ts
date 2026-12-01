@@ -1,10 +1,15 @@
 // Bilan : la semaine en un coup d'œil, sans note ni reproche, et le ressenti hebdomadaire.
 
 import { chargerJournal, chargerJours, chargerRessentis, enregistrerRessenti, type Entree, type Ressenti } from "../donnees";
-import { $, cleJour, debutSemaine, duree, ecrire, JOURS, JOURS_COURTS, MOIS, semaineIso, typographie } from "../outils";
+import { $, $$, cleJour, debutSemaine, duree, ecrire, JOURS, JOURS_COURTS, MOIS, semaineIso, typographie } from "../outils";
 import { annoncer } from "./annonces";
 
 let decalage = 0;
+
+/** Échelle du ressenti : cinq mots, enregistrés de 0 à 10 (0 ; 2,5 ; 5 ; 7,5 ; 10). */
+const MOTS = ["aucune", "légère", "modérée", "forte", "très forte"];
+const rang = (v: number) => Math.min(4, Math.max(0, Math.round(v / 2.5)));
+const CLES_RESSENTI = ["yeux", "nuque", "dos"] as const;
 
 type Rappel = Extract<Entree, { issue: string }>;
 
@@ -25,7 +30,7 @@ function majBilan() {
   const pauses = [...de("bouger"), ...de("pause")];
   const pausesFaites = pauses.filter(fait).length;
   const pausesProposees = proposes("bouger") + proposes("pause");
-  $("#kpi-bouger").innerHTML = pausesProposees ? `${Math.round((100 * Math.min(pausesFaites, pausesProposees)) / pausesProposees)} %<small>${pausesFaites} sur ${pausesProposees}</small>` : `${pausesFaites}<small>aucune proposée</small>`;
+  $("#kpi-bouger").innerHTML = pausesProposees ? `${Math.round((100 * Math.min(pausesFaites, pausesProposees)) / pausesProposees)} %<small>${pausesFaites} sur ${pausesProposees}</small>` : pausesFaites ? `${pausesFaites}<small>aucune proposée</small>` : `—<small>pas encore de données</small>`;
 
   // Jours ouvrés de la semaine : ceux qui ont du temps compté.
   const joursSemaine = Array.from({ length: 7 }, (_, i) => new Date(debut + i * 86400000));
@@ -37,7 +42,7 @@ function majBilan() {
   $("#kpi-plus-long").innerHTML = actifs.length ? `${duree(Math.round(moyenne / 60) * 60)}<small>${avant.length ? `${duree(Math.round(moyenneAvant / 60) * 60)} la semaine d’avant` : "première semaine"}</small>` : `—<small>pas encore de données</small>`;
   const yeux = de("yeux").filter(fait).length;
   const nbJours = Math.max(1, actifs.length);
-  $("#kpi-yeux").innerHTML = `${Math.round(yeux / nbJours)}<small>sur ${Math.round(proposes("yeux") / nbJours)} proposés</small>`;
+  $("#kpi-yeux").innerHTML = proposes("yeux") || yeux ? `${Math.round(yeux / nbJours)}<small>sur ${Math.round(proposes("yeux") / nbJours)} proposés</small>` : `—<small>pas encore de données</small>`;
 
   // Histogramme : du lundi au dernier jour travaillé (au moins vendredi).
   const dernier = Math.max(4, ...joursSemaine.map((d, i) => ((jours[cleJour(d)]?.actif ?? 0) > 0 ? i : 0)));
@@ -73,6 +78,8 @@ function majBilan() {
     parJour.map((j) => `${JOURS[j.d.getDay()]} : ${j.faites + j.reportees} pauses faites dont ${j.reportees} après report, ${j.passees} passées`).join(" ; ") + ".",
   );
   $("#bilan-vide").hidden = journal.length > 0;
+  hist.hidden = journal.length === 0;
+  $(".bilan .legende").hidden = journal.length === 0;
 
   // Ressenti : six dernières semaines.
   const ressentis = chargerRessentis();
@@ -89,20 +96,31 @@ function majBilan() {
           const points = semaines.map((s, i) => (ressentis[s] ? [5 + i * 22, 31 - ressentis[s][cle] * 2.6] : null)).filter((p): p is number[] => !!p);
           const premiere = ressentis[remplies[0]][cle];
           const derniere = ressentis[remplies[remplies.length - 1]][cle];
-          const tendance = remplies.length < 2 ? `${derniere} sur 10` : premiere === derniere ? `Stable, ${derniere} sur 10` : `De ${premiere} à ${derniere} sur 10`;
+          const [a, b] = [MOTS[rang(premiere)], MOTS[rang(derniere)]];
+          const tendance = remplies.length < 2 ? b.replace(/^./, (c) => c.toUpperCase()) : a === b ? `Stable : ${b}` : `De ${a} à ${b}`;
           const dernierPoint = points[points.length - 1];
           return `<div class="ressenti-ligne"><span>${nom}</span><svg class="courbe" viewBox="0 0 120 36" role="img" aria-label="${tendance}"><polyline points="${points.map((p) => p.join(",")).join(" ")}" /><circle cx="${dernierPoint[0]}" cy="${dernierPoint[1]}" r="3.5" /></svg><span class="tendance">${tendance}</span></div>`;
         })
         .join("")
     : `<p class="discret">Notez votre ressenti une fois par semaine : la courbe montrera si les pauses aident vraiment.</p>`;
 
-  const semaine = semaineIso(debut);
-  const actuel = ressentis[semaine] ?? { yeux: 0, nuque: 0, dos: 0 };
-  for (const [cle] of lignes) {
-    $<HTMLInputElement>(`#c-${cle}`).value = String(actuel[cle]);
-    $(`#o-${cle}`).textContent = String(actuel[cle]);
-  }
+  // Rien de coché tant que la semaine n'a pas de réponse : « pas encore répondu » n'est pas « aucune gêne ».
+  const actuel = ressentis[semaineIso(debut)];
+  for (const cle of CLES_RESSENTI)
+    $$<HTMLInputElement>(`#ressenti-form input[name="${cle}"]`).forEach((r) => (r.checked = actuel !== undefined && Number(r.value) === rang(actuel[cle])));
+  majFormulaire();
   typographie($(".bilan"));
+}
+
+function reponse(cle: string): number | null {
+  const r = $$<HTMLInputElement>(`#ressenti-form input[name="${cle}"]`).find((x) => x.checked);
+  return r ? Number(r.value) * 2.5 : null;
+}
+
+function majFormulaire() {
+  const complet = CLES_RESSENTI.every((c) => reponse(c) !== null);
+  $<HTMLButtonElement>("#ressenti-enregistrer").disabled = !complet;
+  $("#ressenti-aide").hidden = complet;
 }
 
 export function initialiserBilan() {
@@ -114,15 +132,14 @@ export function initialiserBilan() {
     decalage = Math.max(0, decalage - 1);
     majBilan();
   });
-  for (const cle of ["yeux", "nuque", "dos"]) {
-    $(`#c-${cle}`).addEventListener("input", (e) => ($(`#o-${cle}`).textContent = (e.target as HTMLInputElement).value));
-  }
+  $("#ressenti-form").addEventListener("change", majFormulaire);
   $("#ressenti-form").addEventListener("submit", (e) => {
     e.preventDefault();
+    const [yeux, nuque, dos] = CLES_RESSENTI.map(reponse);
+    if (yeux === null || nuque === null || dos === null) return;
     const lundi = debutSemaine(Date.now());
     lundi.setDate(lundi.getDate() - 7 * decalage);
-    const valeur = (n: string) => Number($<HTMLInputElement>(`#c-${n}`).value);
-    enregistrerRessenti(semaineIso(lundi), { yeux: valeur("yeux"), nuque: valeur("nuque"), dos: valeur("dos") });
+    enregistrerRessenti(semaineIso(lundi), { yeux, nuque, dos });
     annoncer("Ressenti enregistré pour la semaine.");
     majBilan();
   });

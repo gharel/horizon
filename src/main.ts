@@ -18,6 +18,9 @@ import { arreterMeditation, initialiserMediter } from "./vues/mediter";
 import { arreterSouffle, initialiserRespirer } from "./vues/respirer";
 import { initialiserInstruments } from "./vues/instruments";
 import { initialiserSons } from "./vues/sons";
+import { initialiserAmbiance } from "./ambiance";
+import { initialiserClavier } from "./vues/clavier";
+import { initialiserLecteur } from "./vues/lecteur";
 
 const VUES: Record<string, string> = {
   aujourdhui: "Aujourd’hui",
@@ -107,7 +110,7 @@ function afficherVue(deplacerFocus: boolean): void {
     afficherVue(false);
     return;
   }
-  // Détente regroupe Respirer, Méditer et Sons dans la barre du téléphone : on y revient au dernier des trois.
+  // Détente regroupe Respirer, Méditer, Sons et Instruments dans la barre du téléphone : on y revient au dernier.
   if (id === "detente") {
     history.replaceState(null, "", `#${lire<string>(CLE_DETENTE, "respirer")}`);
     afficherVue(deplacerFocus);
@@ -184,6 +187,7 @@ $$("svg").forEach((s) => {
   }
 });
 appliquerTheme(theme);
+initialiserAmbiance();
 initialiserRappels();
 initialiserAujourdhui();
 initialiserExercices();
@@ -195,6 +199,8 @@ initialiserBilan();
 initialiserPoste();
 initialiserReglages();
 initialiserBienvenue();
+initialiserLecteur();
+initialiserClavier();
 typographie(document.body);
 afficherVue(false);
 demarrer();

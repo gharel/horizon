@@ -1,6 +1,6 @@
 // Exercices (bibliothèque et séances) et séance guidée.
 
-import { BIBLIOTHEQUE, dureeSeance, dureesSeance, image, posture, seances, type Categorie, type Posture, type Seance } from "../contenus";
+import { BIBLIOTHEQUE, dureeSeance, dureesSeance, famille, FAMILLES, image, pauseGuidee, posture, seances, type Categorie, type Posture, type Seance } from "../contenus";
 import { ajouterAuJournal } from "../donnees";
 import { reglages, surReglages } from "../etat-app";
 import { $, $$, chrono, duree, ecrire, echapper, typographie } from "../outils";
@@ -9,6 +9,9 @@ import { preparerSon, tinter } from "../son";
 const img = (p: Posture, classe = "silhouette") => `<img class="${classe}" src="${image(p)}" width="480" height="480" alt="" decoding="async" />`;
 
 let categorie: Categorie = "yoga";
+/** Filtres de la bibliothèque : position (assis, debout) et grande zone du corps. */
+let position: "tout" | "Assis" | "Debout" = "tout";
+let zone: string | null = null;
 
 function afficherSeances() {
   $("#liste-seances").innerHTML = seances(reglages.equipement.elastique)
@@ -24,8 +27,18 @@ function afficherSeances() {
   typographie($("#liste-seances"));
 }
 
+function afficherZones(ids: string[]) {
+  const presentes = FAMILLES.filter((f) => ids.some((id) => famille(posture(id).zone) === f));
+  if (zone && !presentes.includes(zone as (typeof FAMILLES)[number])) zone = null;
+  $("#zones-postures").innerHTML = [`<button type="button" class="puce-zone" data-zone="" aria-pressed="${zone === null}">Toutes les zones</button>`, ...presentes.map((f) => `<button type="button" class="puce-zone" data-zone="${f}" aria-pressed="${zone === f}">${f}</button>`)].join("");
+  $$<HTMLButtonElement>("[data-position]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.position === position)));
+}
+
 function afficherCategorie() {
-  const ids = BIBLIOTHEQUE[categorie].filter((id) => (id === "elastique" ? reglages.equipement.elastique : true));
+  const tous = BIBLIOTHEQUE[categorie].filter((id) => (id === "elastique" ? reglages.equipement.elastique : true));
+  afficherZones(tous);
+  const ids = tous.filter((id) => (position === "tout" || posture(id).position === position) && (!zone || famille(posture(id).zone) === zone));
+  $("#postures-vide").hidden = ids.length > 0;
   const astuce =
     categorie === "programmes" && !reglages.equipement.elastique
       ? `<li class="astuce-equipement"><span>Avec un élastique, le programme nuque et épaules le mieux étudié : 2 min par jour.</span><a class="bouton bouton-secondaire bouton-compact" href="#reglages/equipement">Indiquer mon équipement</a></li>`
@@ -51,6 +64,7 @@ let minuterie: number | null = null;
 let finPrevue = 0;
 
 function trouverSeance(chemin: string): Seance {
+  if (chemin === "pause-guidee") return pauseGuidee(Date.now());
   if (chemin.startsWith("pose/")) {
     const p = posture(chemin.slice(5));
     return { id: chemin, nom: p.nom, description: `${p.zone} · ${p.dosage}`, postures: [p.id] };
@@ -161,9 +175,22 @@ export function initialiserExercices() {
   $$<HTMLButtonElement>("[data-categorie]").forEach((b) =>
     b.addEventListener("click", () => {
       categorie = b.dataset.categorie as Categorie;
+      $$<HTMLButtonElement>("[data-categorie]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
       afficherCategorie();
     }),
   );
+  $$<HTMLButtonElement>("[data-position]").forEach((b) =>
+    b.addEventListener("click", () => {
+      position = b.dataset.position as typeof position;
+      afficherCategorie();
+    }),
+  );
+  $("#zones-postures").addEventListener("click", (e) => {
+    const b = (e.target as Element).closest<HTMLButtonElement>("[data-zone]");
+    if (!b) return;
+    zone = b.dataset.zone || null;
+    afficherCategorie();
+  });
   $("#seance-etapes").addEventListener("click", (e) => {
     const cible = e.target as Element;
     const pas = cible.closest<HTMLElement>("[data-pas]");

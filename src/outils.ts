@@ -49,9 +49,10 @@ export function chrono(secondes: number): string {
 }
 
 /** 7 h 30, 14 h 05. */
+/** « 8 h », « 14 h 05 » : les minutes rondes ne s'écrivent pas. */
 export function heure(t: number | Date): string {
   const d = new Date(t);
-  return `${d.getHours()} h ${String(d.getMinutes()).padStart(2, "0")}`;
+  return d.getMinutes() ? `${d.getHours()} h ${String(d.getMinutes()).padStart(2, "0")}` : `${d.getHours()} h`;
 }
 
 /** « 07:30 » vers minutes depuis minuit. */

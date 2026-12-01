@@ -1,6 +1,7 @@
 // Contenus guidés : postures, séances, idées de pause, techniques de respiration.
 // Sources et précautions : docs/RECHERCHE.md, § 4, 10 et 12.
 
+import { etirementsDuJour } from "./coeur/ambiance";
 import MEDITATIONS from "./meditations.json";
 
 export type Position = "Assis" | "Debout";
@@ -52,9 +53,26 @@ export const POSTURES: Posture[] = [
   { id: "jambeArriere", nom: "Jambe en arrière", zone: "Fessiers", position: "Debout", dosage: "10 fois par jambe", duree: 60, consignes: ["Debout, mains sur le dossier d’un siège stable.", "Montez la jambe droite tendue vers l’arrière, sans creuser le dos.", "Redescendez lentement ; dix fois, puis l’autre jambe."] },
   { id: "leverChaise", nom: "Lever de chaise", zone: "Cuisses", position: "Debout", dosage: "10 fois", duree: 60, consignes: ["Debout devant le siège, pieds à la largeur des hanches.", "Asseyez-vous lentement, bras tendus devant, jusqu’à effleurer le siège.", "Relevez-vous en poussant dans les talons ; dix fois."] },
   { id: "pompesBureau", nom: "Pompes au bureau", zone: "Poitrine et épaules", position: "Debout", dosage: "8 à 12 fois", duree: 45, consignes: ["Mains sur le bord d’un bureau stable, un peu plus écartées que les épaules.", "Reculez les pieds : le corps forme une ligne droite.", "Pliez les coudes pour approcher la poitrine, poussez ; huit à douze fois."] },
+  // Pour la pause guidée : pas de médaillon propre, celui de la posture de base (assis, au calme).
+  { id: "regardLoin", nom: "Regard au loin", zone: "Yeux", position: "Assis", dosage: "20 s", duree: 20, image: "assis", consignes: ["Tournez-vous vers une fenêtre ou le fond de la pièce.", "Posez le regard sur un point à 6 m ou plus, sans le fixer.", "Laissez les yeux se détendre et clignez doucement ; 20 s."] },
 ];
 
 export const posture = (id: string): Posture => POSTURES.find((p) => p.id === id) ?? POSTURES[0];
+
+/** Grandes zones du corps, pour filtrer les postures. */
+export const FAMILLES = ["Nuque", "Épaules", "Bras", "Dos", "Poitrine", "Flancs", "Jambes", "Équilibre"] as const;
+export function famille(zone: string): (typeof FAMILLES)[number] | "Autre" {
+  const z = zone.toLowerCase();
+  if (z.includes("nuque")) return "Nuque";
+  if (z.includes("paule")) return "Épaules";
+  if (z.includes("bras") || z.includes("poignet")) return "Bras";
+  if (z.includes("dos")) return "Dos";
+  if (z.includes("poitrine")) return "Poitrine";
+  if (z.includes("flanc")) return "Flancs";
+  if (/cuisse|mollet|hanche|fessier|jambe/.test(z)) return "Jambes";
+  if (z.includes("équilibre")) return "Équilibre";
+  return "Autre";
+}
 export const image = (p: Posture) => `illustrations/${p.image ?? p.id}.webp`;
 
 export const BIBLIOTHEQUE: Record<Categorie, string[]> = {
@@ -81,6 +99,21 @@ export function seances(elastique: boolean): Seance[] {
     { id: "dos-tronc", nom: "Dos et tronc", description: "Renforcement et mobilité, deux fois par semaine.", postures: ["leverChaise", "jambeArriere", "genouLeve", "extensionDos"], durees: [50, 50, 50, 30], programme: "dosTronc" },
     { id: "debout", nom: "Debout au bureau", description: "Pour une pause active : poitrine, flancs, hanches, mollets.", postures: ["poitrine", "inclinaisonDebout", "ischios", "fente", "mollet"] },
   ];
+}
+
+/** Étirements courts, assis, sans matériel, parmi lesquels la pause guidée en prend deux par jour. */
+export const ETIREMENTS_PAUSE = ["epaules", "nuque", "menton", "brasCroise", "inclinaisonLaterale", "torsion", "poignets", "triceps"];
+
+/** Pause guidée du jour : une minute de respiration, deux étirements, puis un regard au loin (environ 3 min). */
+export function pauseGuidee(t: number): Seance {
+  const d = new Date(t);
+  const jour = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000);
+  return {
+    id: "pause-guidee",
+    nom: "Pause guidée",
+    description: "Une minute de respiration, deux étirements, puis un regard au loin.",
+    postures: ["respiration", ...etirementsDuJour(jour, ETIREMENTS_PAUSE), "regardLoin"],
+  };
 }
 
 export const dureesSeance = (s: Seance) => s.durees ?? s.postures.map((id) => posture(id).duree);

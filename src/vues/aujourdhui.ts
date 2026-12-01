@@ -1,7 +1,7 @@
 // Aujourd'hui : prochain rappel, rythmes, frise de la journée, chiffres et programmes du jour.
 
 import { RYTHMES, type Rythme } from "../coeur/planificateur";
-import { dureeSeance, image, posture, seances } from "../contenus";
+import { dureeSeance, image, pauseGuidee, posture, seances } from "../contenus";
 import { chargerJournal, chargerJours, prochaineReprise, type Entree } from "../donnees";
 import { ICONES, NOMS, reglages } from "../etat-app";
 import { ecouter, infos, mettreEnSourdine, pauseMaintenant, reprendre } from "../moteur";
@@ -83,6 +83,11 @@ function aFaire(journal: Entree[], t: number) {
     const n = seancesFaites("dosTronc", semaine);
     items.push(ligne("dos-tronc", `Dos et tronc · ${duree(dureeSeance(s))}`, `${Math.min(n, 2)} sur 2 cette semaine`, n >= 2));
   }
+  // Toujours proposée, autant de fois qu'on veut : respirer, s'étirer, regarder au loin.
+  const pg = pauseGuidee(t);
+  items.unshift(
+    `<li><img class="silhouette" src="${image(posture("respiration"))}" width="480" height="480" alt="" /><span><strong>${echapper(`${pg.nom} · ${duree(dureeSeance(pg))}`)}</strong><small>${echapper("Respirer, deux étirements, regarder au loin.")}</small></span><a class="bouton bouton-primaire bouton-compact" href="#seance/pause-guidee">Commencer</a></li>`,
+  );
   const dosNuque = liste.find((x) => x.id === "dos-nuque")!;
   items.push(ligne("dos-nuque", `Séance du jour · ${duree(dureeSeance(dosNuque))}`, dosNuque.description, aujourdHui.some((e) => e.k === "seance" && e.id === "dos-nuque")));
   $("#a-faire").innerHTML = items.join("");
@@ -136,23 +141,28 @@ export function majAujourdhui() {
   );
   ecrire($("#sans-pause"), i.etat.sansPause < 60 ? "Sans pause depuis moins d’une minute" : `Sans pause depuis ${duree(Math.floor(i.etat.sansPause / 60) * 60)}`);
 
+  const reprise = i.moment === "hors" && !i.sourdine ? prochaineReprise(i.t, reglages) : null;
+  const motif = i.sourdine?.motif === "sourdine" ? "en sourdine" : i.sourdine?.motif === "visio" ? "en visio" : i.moment === "dejeuner" ? "déjeuner" : reprise ? `reprend ${cleJour(reprise) === cleJour(i.t) ? "" : `${JOURS[reprise.getDay()]} `}à ${heure(reprise)}` : "hors horaires";
   for (const r of RYTHMES) {
     const li = $(`.rythme[data-r="${r}"]`);
     const reglage = reglages.rythmes[r];
     ecrire($(".rythme-detail", li), `toutes les ${duree(reglage.tous)} · ${duree(reglage.duree)}`);
-    ecrire($(".rythme-dans", li), enPause ? "en pause" : duree(Math.max(60, i.rythmes[r].reste)));
+    ecrire($(".rythme-dans", li), enPause ? motif : duree(Math.max(60, i.rythmes[r].reste)));
     $(".jauge span", li).style.setProperty("--p", String(i.rythmes[r].part));
   }
 
   const journal = chargerJournal();
   const jour = entreesDuJour(journal, i.t);
   dessinerFrise(jour, i.t, i.rythmes);
+  $("#frise-vide").hidden = jour.length > 0 || i.moment === "travail";
   const yeux = compterRythme(jour, "yeux");
   const bouger = compterRythme(jour, "bouger");
-  $("#chiffre-yeux").innerHTML = `${yeux.faits} <small>sur ${yeux.proposes}</small>`;
-  $("#chiffre-bouger").innerHTML = `${bouger.faits} <small>sur ${bouger.proposes}</small>`;
+  // Rien de proposé encore : un tiret plutôt que « 0 sur 0 ».
+  const chiffre = (c: { faits: number; proposes: number }, nom: string) => (c.proposes || c.faits ? `${c.faits} <small>sur ${c.proposes}</small>` : `— <small>${nom}</small>`);
+  $("#chiffre-yeux").innerHTML = chiffre(yeux, "aucun proposé");
+  $("#chiffre-bouger").innerHTML = chiffre(bouger, "aucune proposée");
   const plusLong = Math.max(chargerJours()[cleJour(i.t)]?.plusLong ?? 0, i.etat.sansPause);
-  ecrire($("#chiffre-plus-long"), plusLong < 3600 ? `${Math.floor(plusLong / 60)} min` : duree(Math.floor(plusLong / 60) * 60));
+  ecrire($("#chiffre-plus-long"), plusLong < 60 && !jour.length ? "—" : plusLong < 3600 ? `${Math.floor(plusLong / 60)} min` : duree(Math.floor(plusLong / 60) * 60));
   typographie($(".chiffres"));
   aFaire(journal, i.t);
 }

@@ -63,6 +63,7 @@
         <symbol id="i-cristal" viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 13L2 9Z" /><path d="M11 3 8 9l4 13 4-13-3-6" /><path d="M2 9h20" /></symbol>
         <symbol id="i-poisson" viewBox="0 0 24 24"><path d="M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6Z" /><path d="M18 12v.5" /><path d="M16 17.93a9.77 9.77 0 0 1 0-11.86" /><path d="M7 10.67C7 8 5.58 5.97 2.73 5.5c-1 1.5-1 5 .23 6.5-1.24 1.5-1.24 5-.23 6.5C5.58 18.03 7 16 7 13.33" /><path d="M10.46 7.26C10.2 5.88 9.17 4.24 8 3h5.8a2 2 0 0 1 1.98 1.67l.23 1.4" /><path d="m16.01 17.93-.23 1.4A2 2 0 0 1 13.8 21H9.5a5.96 5.96 0 0 0 1.49-3.98" /></symbol>
         <symbol id="i-tambour" viewBox="0 0 24 24"><path d="m2 2 8 8" /><path d="m22 2-8 8" /><ellipse cx="12" cy="9" rx="10" ry="5" /><path d="M7 13.4v7.9" /><path d="M12 14v8" /><path d="M17 13.4v7.9" /><path d="M2 9v8a10 5 0 0 0 20 0V9" /></symbol>
+        <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14" /><path d="M12 5v14" /></symbol>
         <symbol id="i-bol" viewBox="0 0 24 24"><path d="M12 21a9 9 0 0 0 9-9H3a9 9 0 0 0 9 9Z" /><path d="M7 21h10" /><path d="M16.25 3c.27.1.8.53.75 1.36-.06.83-.93 1.2-1 2.02-.05.78.34 1.24.73 1.62" /><path d="M11.25 3c.27.1.8.53.74 1.36-.05.83-.93 1.2-.98 2.02-.06.78.33 1.24.72 1.62" /><path d="M6.25 3c.27.1.8.53.75 1.36-.06.83-.93 1.2-1 2.02-.05.78.34 1.24.74 1.62" /></symbol>
         <symbol id="i-chat" viewBox="0 0 24 24"><path d="M12 5c.67 0 1.35.09 2 .26 1.78-2 5.03-2.84 6.42-2.26 1.4.58-.42 7-.42 7 .57 1.07 1 2.24 1 3.44C21 17.9 16.97 21 12 21s-9-3-9-7.56c0-1.25.5-2.4 1-3.44 0 0-1.89-6.42-.5-7 1.39-.58 4.72.23 6.5 2.23A9.04 9.04 0 0 1 12 5Z" /><path d="M8 14v.5" /><path d="M16 14v.5" /><path d="M11.25 16.25h1.5L12 17l-.75-.75Z" /></symbol>
         <symbol id="i-arbre" viewBox="0 0 24 24"><path d="M8 19a4 4 0 0 1-2.24-7.32A3.5 3.5 0 0 1 9 6.03V6a3 3 0 1 1 6 0v.04a3.5 3.5 0 0 1 3.24 5.65A4 4 0 0 1 16 19Z" /><path d="M12 19v3" /></symbol>
@@ -100,15 +101,26 @@
             <li><a href="#aujourdhui" data-vue="aujourdhui"><svg class="i"><use href="#i-horloge" /></svg><span class="libelle-long">Aujourd’hui</span><span class="libelle-court">Accueil</span></a></li>
             <li><a href="#exercices" data-vue="exercices"><svg class="i"><use href="#i-debout" /></svg>Exercices</a></li>
             <li class="seulement-mobile"><a href="#detente" data-vue="detente"><svg class="i"><use href="#i-mediter" /></svg>Détente</a></li>
+            <li class="seulement-large groupe-nav" aria-hidden="true">Détente</li>
             <li class="seulement-large"><a href="#respirer" data-vue="respirer"><svg class="i"><use href="#i-vent" /></svg>Respirer</a></li>
             <li class="seulement-large"><a href="#mediter" data-vue="mediter"><svg class="i"><use href="#i-mediter" /></svg>Méditer</a></li>
             <li class="seulement-large"><a href="#sons" data-vue="sons"><svg class="i"><use href="#i-sons" /></svg>Sons</a></li>
             <li class="seulement-large"><a href="#instruments" data-vue="instruments"><svg class="i"><use href="#i-musique" /></svg>Instruments</a></li>
+            <li class="seulement-large separateur-nav" aria-hidden="true"></li>
             <li><a href="#bilan" data-vue="bilan"><svg class="i"><use href="#i-bilan" /></svg>Bilan</a></li>
             <li><a href="#poste" data-vue="poste"><svg class="i"><use href="#i-ecran" /></svg><span class="libelle-long">Poste de travail</span><span class="libelle-court">Poste</span></a></li>
             <li class="seulement-large"><a href="#reglages" data-vue="reglages"><svg class="i"><use href="#i-reglages" /></svg>Réglages</a></li>
           </ul>
         </nav>
+        <div class="mini-lecteur" id="mini-lecteur" role="region" aria-label="Ce qui joue" hidden>
+          <a class="mini-texte" id="mini-texte" href="#sons">
+            <svg class="i" aria-hidden="true"><use href="#i-sons" /></svg>
+            <span><span class="mini-titre" id="mini-titre"></span><span class="mini-detail" id="mini-detail"></span></span>
+          </a>
+          <button class="bouton bouton-discret bouton-icone" type="button" id="mini-pause"><svg class="i" aria-hidden="true"><use href="#i-pause" /></svg></button>
+          <button class="bouton bouton-discret bouton-icone" type="button" id="mini-minuterie"><svg class="i" aria-hidden="true"><use href="#i-horloge" /></svg></button>
+          <button class="bouton bouton-discret bouton-icone" type="button" id="mini-arreter" aria-label="Tout arrêter" title="Tout arrêter"><svg class="i" aria-hidden="true"><use href="#i-croix" /></svg></button>
+        </div>
         <div class="entete-fin">
           <button id="bouton-installer" class="bouton bouton-secondaire bouton-compact" type="button" hidden>Installer</button>
           <a class="bouton bouton-discret bouton-icone lien-reglages" href="#reglages" data-vue="reglages" aria-label="Réglages" title="Réglages"><svg class="i"><use href="#i-reglages" /></svg></a>
@@ -137,7 +149,7 @@
         <div class="carte-app bienvenue" id="bienvenue" hidden>
           <div>
             <h2>Bienvenue dans Horizon</h2>
-            <p class="discret">Quelques réglages du navigateur, une fois pour toutes, pour qu’Horizon vous prévienne au bon moment sans vous déranger.</p>
+            <p class="discret" id="bienvenue-intro">Quelques réglages du navigateur, une fois pour toutes, pour qu’Horizon vous prévienne au bon moment sans vous déranger.</p>
           </div>
           <ol class="etapes">
             <li data-etape="installer">
@@ -175,6 +187,7 @@
               </div>
             </li>
           </ol>
+          <p class="note bienvenue-note" id="bienvenue-note" hidden><svg class="i"><use href="#i-info" /></svg><span>Sur téléphone et tablette, Horizon ne peut rien rappeler quand il n’est pas à l’écran : le système l’endort. Il sert surtout à se détendre (Respirer, Méditer, Sons, Instruments) et aux exercices ; pour les rappels, installez-le sur l’ordinateur.</span></p>
           <button class="bouton bouton-primaire bouton-compact" type="button" id="bienvenue-ok">C’est noté</button>
         </div>
 
@@ -259,6 +272,7 @@
                 </div>
                 <div class="frise-piste" id="frise" role="img" aria-label="Frise de la journée"></div>
                 <div class="frise-heures" id="frise-heures" aria-hidden="true"></div>
+                <p class="discret frise-vide" id="frise-vide" hidden>La frise se remplit pendant vos horaires : rappels faits ou passés, et absences.</p>
                 <p class="legende">
                   <span><i style="background: var(--yeux)"></i>Regard au loin</span>
                   <span><i style="background: var(--bouger)"></i>Pause active</span>
@@ -305,6 +319,15 @@
               <button type="button" aria-pressed="false" data-categorie="programmes">Renforcement</button>
             </div>
           </div>
+          <div class="filtres-postures">
+            <div class="segments" role="group" aria-label="Position">
+              <button type="button" aria-pressed="true" data-position="tout">Toutes</button>
+              <button type="button" aria-pressed="false" data-position="Assis">Assis</button>
+              <button type="button" aria-pressed="false" data-position="Debout">Debout</button>
+            </div>
+            <div class="puces-zones" id="zones-postures" role="group" aria-label="Zone du corps"></div>
+          </div>
+          <p class="discret" id="postures-vide" hidden>Aucune posture pour ce choix : essayez une autre zone ou une autre position.</p>
           <ul class="grille-exercices" id="grille-exercices"></ul>
         </div>
       </section>
@@ -382,8 +405,9 @@
                   <button type="button" aria-pressed="false" data-duree="3">3 min</button>
                   <button type="button" aria-pressed="true" data-duree="5">5 min</button>
                 </div>
-                <button class="bouton bouton-contour bouton-compact" type="button" id="souffle-voix" aria-pressed="false"><svg class="i"><use href="#i-son-coupe" /></svg>Voix</button>
+                <button class="bouton bouton-secondaire bouton-compact" type="button" id="souffle-voix" aria-pressed="false"><svg class="i"><use href="#i-son-coupe" /></svg>Voix</button>
               </div>
+              <label class="fond-sonore"><svg class="i" aria-hidden="true"><use href="#i-sons" /></svg><span>Fond sonore</span><select id="souffle-fond"></select></label>
               <div class="bulle">
                 <span class="bulle-fond" id="bulle-fond"></span>
                 <div><img class="silhouette" src="illustrations/respiration.webp" width="480" height="480" alt="" /></div>
@@ -407,7 +431,8 @@
             <a href="#instruments" data-vue="instruments">Instruments</a>
           </nav>
           <h1 id="t-mediter" tabindex="-1">Méditer</h1>
-          <p class="discret">Quelques minutes de pleine conscience : une pause de calme, rien à réussir. Une voix douce vous guide, sous-titrée ; sur iPhone, elle joue même en mode silencieux (iOS 16.4 ou plus récent).</p>
+          <p class="discret">Quelques minutes de pleine conscience, guidées par une voix douce : une pause de calme, rien à réussir.</p>
+          <details class="en-savoir"><summary>En savoir plus</summary><p>La voix est sous-titrée et un bouton la coupe. Un fond sonore peut l’accompagner : il baisse quand la voix parle. Sur iPhone, elle joue même en mode silencieux (iOS 16.4 ou plus récent).</p></details>
         </div>
         <div class="carte-app">
           <div class="respirer">
@@ -426,8 +451,9 @@
                   <button type="button" aria-pressed="true" data-med-duree="3">3 min</button>
                   <button type="button" aria-pressed="false" data-med-duree="5">5 min</button>
                 </div>
-                <button class="bouton bouton-contour bouton-compact" type="button" id="med-voix" aria-pressed="true"><svg class="i"><use href="#i-son" /></svg>Voix</button>
+                <button class="bouton bouton-secondaire bouton-compact" type="button" id="med-voix" aria-pressed="true"><svg class="i"><use href="#i-son" /></svg>Voix</button>
               </div>
+              <label class="fond-sonore"><svg class="i" aria-hidden="true"><use href="#i-sons" /></svg><span>Fond sonore</span><select id="med-fond"></select></label>
               <div class="halo" id="med-halo">
                 <span class="halo-onde"></span>
                 <span class="halo-fond"></span>
@@ -454,20 +480,28 @@
             <a href="#instruments" data-vue="instruments">Instruments</a>
           </nav>
           <h1 id="t-sons" tabindex="-1">Sons</h1>
-          <p class="discret">Des sons de nature à mélanger, pour couvrir le bruit autour de vous ou accompagner une pause, par simple plaisir d’écoute : aucun bienfait n’est promis. Ils continuent sur les autres écrans et quand la fenêtre est réduite. Bols tibétains, handpan et kalimba ont leur écran, Instruments. Sur iPhone, ils jouent même en mode silencieux avec iOS 16.4 ou plus récent ; sinon, désactivez le mode silencieux.</p>
+          <p class="discret">Des sons de nature à mélanger, pour couvrir le bruit ou accompagner une pause : touchez-en un, puis un autre.</p>
+          <details class="en-savoir"><summary>En savoir plus</summary><p>Par simple plaisir d’écoute : aucun bienfait n’est promis. Chaque son a son volume ; un mélange s’enregistre pour plus tard. Ils continuent sur les autres écrans et quand la fenêtre est réduite : le lecteur, en bas, les met en pause ou les arrête. Bols tibétains, handpan et kalimba ont leur écran, Instruments. Sur iPhone, ils jouent même en mode silencieux avec iOS 16.4 ou plus récent ; sinon, désactivez le mode silencieux.</p></details>
         </div>
         <div class="carte-app">
+          <section class="melanges" aria-labelledby="t-melanges">
+            <div class="melanges-tete">
+              <h2 class="titre-groupe" id="t-melanges">Mélanges</h2>
+              <button class="bouton bouton-secondaire bouton-compact" type="button" id="melange-enregistrer"><svg class="i" aria-hidden="true"><use href="#i-plus" /></svg>Enregistrer ce mélange</button>
+            </div>
+            <form class="melange-form" id="melange-form" hidden>
+              <label for="melange-nom">Nom du mélange</label>
+              <input id="melange-nom" type="text" maxlength="40" autocomplete="off" required />
+              <button class="bouton bouton-primaire bouton-compact" type="submit">Enregistrer</button>
+              <button class="bouton bouton-discret bouton-compact" type="button" id="melange-annuler">Annuler</button>
+            </form>
+            <ul class="liste-melanges" id="liste-melanges"></ul>
+          </section>
           <div class="groupes-sons" id="grille-sons"></div>
           <div id="sons-spatial"></div>
           <div class="sons-bas">
-            <div class="segments" role="group" aria-label="Arrêt automatique">
-              <button type="button" aria-pressed="true" data-sons-arret="0">Sans fin</button>
-              <button type="button" aria-pressed="false" data-sons-arret="15">15 min</button>
-              <button type="button" aria-pressed="false" data-sons-arret="30">30 min</button>
-              <button type="button" aria-pressed="false" data-sons-arret="60">1 h</button>
-            </div>
-            <p class="discret" id="sons-minuterie" aria-live="polite"></p>
-            <button class="bouton bouton-contour" type="button" id="sons-arreter"><svg class="i"><use href="#i-pause" /></svg>Tout arrêter</button>
+            <div id="sons-arret"></div>
+            <button class="bouton bouton-secondaire" type="button" id="sons-arreter"><svg class="i"><use href="#i-pause" /></svg>Arrêter les sons</button>
           </div>
           <details class="credits-sons">
             <summary>Crédits des sons</summary>
@@ -487,7 +521,8 @@
             <a href="#instruments" data-vue="instruments">Instruments</a>
           </nav>
           <h1 id="t-instruments" tabindex="-1">Instruments</h1>
-          <p class="discret">Bols tibétains, handpan ou kalimba : lancez-les tels quels, Horizon choisit pour vous, ou choisissez vous-même les bols et les notes ; ils jouent au hasard autour de vous, et les trois peuvent jouer ensemble. Pour le plaisir d’écoute, sans bienfait promis. Ils continuent sur les autres écrans et quand la fenêtre est réduite.</p>
+          <p class="discret">Bols tibétains, handpan ou kalimba, qui jouent au hasard autour de vous : lancez-les tels quels.</p>
+          <details class="en-savoir"><summary>En savoir plus</summary><p>Horizon choisit les bols ou les notes pour vous, ou vous les choisissez un par un ; les trois instruments peuvent jouer ensemble. Pour le plaisir d’écoute, sans bienfait promis. Ils continuent sur les autres écrans et quand la fenêtre est réduite : le lecteur, en bas, les met en pause ou les arrête.</p></details>
         </div>
         <div class="carte-app">
           <div class="segments choix-instrument" role="group" aria-label="Instrument affiché">
@@ -498,6 +533,7 @@
           <div class="panneau-instrument" data-instrument="bols"></div>
           <div class="panneau-instrument" data-instrument="handpan" hidden></div>
           <div class="panneau-instrument" data-instrument="kalimba" hidden></div>
+          <div id="instruments-arret"></div>
         </div>
       </section>
 
@@ -547,22 +583,38 @@
                 <div class="ressenti" id="ressenti"></div>
                 <h3>Cette semaine</h3>
                 <form class="ressenti-form" id="ressenti-form">
-                  <div class="curseur">
-                    <label for="c-yeux">Gêne aux yeux <output id="o-yeux">0</output></label>
-                    <input id="c-yeux" name="yeux" type="range" min="0" max="10" value="0" />
-                    <div class="bornes" aria-hidden="true"><span>aucune</span><span>très forte</span></div>
-                  </div>
-                  <div class="curseur">
-                    <label for="c-nuque">Nuque et épaules <output id="o-nuque">0</output></label>
-                    <input id="c-nuque" name="nuque" type="range" min="0" max="10" value="0" />
-                    <div class="bornes" aria-hidden="true"><span>aucune</span><span>très forte</span></div>
-                  </div>
-                  <div class="curseur">
-                    <label for="c-dos">Bas du dos <output id="o-dos">0</output></label>
-                    <input id="c-dos" name="dos" type="range" min="0" max="10" value="0" />
-                    <div class="bornes" aria-hidden="true"><span>aucune</span><span>très forte</span></div>
-                  </div>
-                  <button class="bouton bouton-primaire bouton-compact" type="submit">Enregistrer</button>
+                  <fieldset class="echelle" data-cle="yeux">
+                    <legend>Gêne aux yeux</legend>
+                    <div class="echelle-choix">
+                      <label><input type="radio" name="yeux" value="0" /><span>Aucune</span></label>
+                      <label><input type="radio" name="yeux" value="1" /><span>Légère</span></label>
+                      <label><input type="radio" name="yeux" value="2" /><span>Modérée</span></label>
+                      <label><input type="radio" name="yeux" value="3" /><span>Forte</span></label>
+                      <label><input type="radio" name="yeux" value="4" /><span>Très forte</span></label>
+                    </div>
+                  </fieldset>
+                  <fieldset class="echelle" data-cle="nuque">
+                    <legend>Nuque et épaules</legend>
+                    <div class="echelle-choix">
+                      <label><input type="radio" name="nuque" value="0" /><span>Aucune</span></label>
+                      <label><input type="radio" name="nuque" value="1" /><span>Légère</span></label>
+                      <label><input type="radio" name="nuque" value="2" /><span>Modérée</span></label>
+                      <label><input type="radio" name="nuque" value="3" /><span>Forte</span></label>
+                      <label><input type="radio" name="nuque" value="4" /><span>Très forte</span></label>
+                    </div>
+                  </fieldset>
+                  <fieldset class="echelle" data-cle="dos">
+                    <legend>Bas du dos</legend>
+                    <div class="echelle-choix">
+                      <label><input type="radio" name="dos" value="0" /><span>Aucune</span></label>
+                      <label><input type="radio" name="dos" value="1" /><span>Légère</span></label>
+                      <label><input type="radio" name="dos" value="2" /><span>Modérée</span></label>
+                      <label><input type="radio" name="dos" value="3" /><span>Forte</span></label>
+                      <label><input type="radio" name="dos" value="4" /><span>Très forte</span></label>
+                    </div>
+                  </fieldset>
+                  <p class="discret ressenti-aide" id="ressenti-aide">Répondez aux trois pour enregistrer la semaine.</p>
+                  <button class="bouton bouton-primaire bouton-compact" type="submit" id="ressenti-enregistrer" disabled>Enregistrer</button>
                 </form>
               </div>
             </div>
@@ -1028,8 +1080,20 @@
     </main>
 
     <footer class="pied">
-      <p>Horizon est un outil de bien-être, pas un dispositif médical. Aucune donnée ne quitte cet appareil. <a href="https://github.com/gharel/horizon">Code source</a>, licence MIT.</p>
+      <p>Horizon est un outil de bien-être, pas un dispositif médical. Aucune donnée ne quitte cet appareil. <a href="https://github.com/gharel/horizon">Code source</a>, licence MIT.<span class="lien-clavier"> <button type="button" class="lien-bouton" id="ouvrir-clavier">Raccourcis clavier</button> (touche ?).</span></p>
     </footer>
+
+    <dialog class="aide-clavier" id="aide-clavier" aria-labelledby="t-aide-clavier">
+      <h2 id="t-aide-clavier">Raccourcis clavier</h2>
+      <dl>
+        <div><dt><kbd>1</kbd> à <kbd>9</kbd></dt><dd>Ouvrir un écran, dans l’ordre de la barre latérale</dd></div>
+        <div><dt><kbd>Espace</kbd></dt><dd>Lancer ou arrêter : respiration, méditation, séance, instrument affiché ; dans Sons, pause ou reprise</dd></div>
+        <div><dt><kbd>M</kbd></dt><dd>Mettre en pause ou reprendre ce qui joue en fond</dd></div>
+        <div><dt><kbd>?</kbd></dt><dd>Afficher cette aide</dd></div>
+        <div><dt><kbd>Échap</kbd></dt><dd>Fermer cette aide</dd></div>
+      </dl>
+      <form method="dialog"><button class="bouton bouton-primaire bouton-compact">Fermer</button></form>
+    </dialog>
 
     <!-- ================= Rappels ================= -->
     <div class="rappel" id="rappel" hidden>

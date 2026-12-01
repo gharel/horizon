@@ -32,8 +32,11 @@ Interface : lancer, mélanger, régler le volume, arrêter, minuterie ; clair et
 
 ## Hors périmètre
 
-Sons pendant une séance de Méditer ou de Respirer (mélange automatique), battements binauraux (effet discuté, non retenu), téléchargement de sons supplémentaires à la demande.
+Battements binauraux (effet discuté, non retenu), téléchargement de sons supplémentaires à la demande.
 
 ## Notes de livraison
+
+Le fond sonore pendant Respirer et Méditer, le mini-lecteur, les mélanges et l’endormissement sont décrits dans la spec 003.
+
 
 Environ 15 Mo de sons mis en cache à l’installation. Retour dans l’app : iOS suspend l’audio de la page quand on passe à une autre app ; Horizon le relance dès que la page redevient visible, ou au premier toucher, et Méditer suit l’horloge audio pour que voix et sous-titres reprennent ensemble (simulé dans Edge, non vérifié sur iPhone). Mode silencieux de l’iPhone : `navigator.audioSession.type = "playback"` tant qu’un son ou une méditation joue (repli : un son HTML muet en boucle sur iOS ancien) ; non vérifié sur un vrai iPhone. Plusieurs originaux sont des prises calmes (-40 LUFS) remontées à -23 LUFS : un souffle de fond peut s’entendre, à vérifier à l’écoute.
