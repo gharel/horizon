@@ -1,6 +1,6 @@
 // Point d'entrée : thème, navigation, écrans, service worker.
 
-import "@fontsource-variable/geist";
+import "@fontsource-variable/inter";
 import "./socle-shadcn.css";
 import "./styles.css";
 import "./app.css";
