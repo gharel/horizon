@@ -59,7 +59,7 @@ const GABARIT = `
         <input type="range" class="vitesse-curseur" min="0" max="4" step="1" />
         <output class="vitesse-nom"></output>
       </label>
-      <button class="bouton bouton-contour bouton-compact scene-hasard" type="button"><svg class="i" aria-hidden="true"><use href="#i-melanger" /></svg>Aléatoire</button>
+      <button class="bouton bouton-secondaire bouton-compact scene-hasard" type="button"><svg class="i" aria-hidden="true"><use href="#i-melanger" /></svg>Aléatoire</button>
     </div>
   </div>`;
 

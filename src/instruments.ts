@@ -10,7 +10,7 @@ import { versXYZ } from "./coeur/spatial";
 import { faireEvoluer, tirerSelection, type Quotas } from "./coeur/tirage";
 import { chargerSon } from "./fichiers-audio";
 import { ecrireStockage, lire } from "./outils";
-import { contexteAudio, gardeLecture } from "./son";
+import { busAmbiance, contexteAudio, gardeLecture } from "./son";
 import { Spatialisation } from "./spatialisation";
 import type { Credit } from "./sons";
 
@@ -69,6 +69,8 @@ export interface Jouable {
   regleMode(m: ModeChoix): void;
   nouveauTirage(): void;
   regleRythme(r: Rythme): void;
+  /** Endormissement : joue au rythme le plus calme sans changer le réglage retenu. */
+  ralentir(oui: boolean): void;
   regleVolume(v: number): void;
   ecouter(id: string): Promise<void>;
 }
@@ -93,6 +95,7 @@ export class Instrument<T extends ElementInstrument = ElementInstrument, E exten
   readonly spatial: Spatialisation;
   private session: Session<E> | null = null;
   private readonly ecouteurs = new Set<() => void>();
+  private rythmeForce: Rythme | null = null;
 
   constructor(readonly def: Definition<T, E>) {
     this.spatial = new Spatialisation(
@@ -123,6 +126,7 @@ export class Instrument<T extends ElementInstrument = ElementInstrument, E exten
     return tirage;
   }
   rythme = (): Rythme => {
+    if (this.rythmeForce) return this.rythmeForce;
     const r = lire<string>(`horizon:${this.def.id}-rythme`, RYTHME_DEFAUT);
     return estRythme(r) ? r : RYTHME_DEFAUT;
   };
@@ -227,7 +231,8 @@ export class Instrument<T extends ElementInstrument = ElementInstrument, E exten
     const maitre = ctx.createGain();
     maitre.gain.setValueAtTime(0, ctx.currentTime);
     maitre.gain.linearRampToValueAtTime(this.volume(), ctx.currentTime + 1);
-    maitre.connect(ctx.destination);
+    // Vers le bus d'ambiance (arrêt automatique, endormissement, voix devant) : voir son.ts.
+    maitre.connect(busAmbiance() ?? ctx.destination);
     const s: Session<E> = { maitre, branches: new Map(), sources: [], tampons, etat: this.def.etat(ctx.currentTime + 0.3), remplissage: null, evolution: null };
     this.session = s;
     this.choix().forEach((id) => this.brancher(ctx, s, id));
@@ -289,7 +294,17 @@ export class Instrument<T extends ElementInstrument = ElementInstrument, E exten
   }
 
   regleRythme(r: Rythme) {
+    this.rythmeForce = null;
     ecrireStockage(`horizon:${this.def.id}-rythme`, r);
+    const ctx = contexteAudio();
+    if (ctx && this.session) this.replanifier(ctx, this.session);
+    this.prevenir();
+  }
+
+  ralentir(oui: boolean) {
+    const voulu: Rythme | null = oui ? "tres-calme" : null;
+    if (voulu === this.rythmeForce) return;
+    this.rythmeForce = voulu;
     const ctx = contexteAudio();
     if (ctx && this.session) this.replanifier(ctx, this.session);
     this.prevenir();

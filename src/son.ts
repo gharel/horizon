@@ -8,6 +8,80 @@ export function contexteAudio(): AudioContext | null {
   return contexte && contexte.state !== "closed" ? contexte : null;
 }
 
+// ---------- Bus d'ambiance ----------
+// Sons et instruments passent par deux gains en série avant la sortie : « niveau » (arrêt automatique en fondu,
+// endormissement) et « attenuation » (la voix guidée passe devant). Les tintements des rappels et la voix vont
+// directement à la sortie : ils ne sont jamais atténués.
+
+let bus: { niveau: GainNode; attenuation: GainNode } | null = null;
+
+/** Entrée du bus d'ambiance (sons et instruments s'y branchent). */
+export function busAmbiance(): GainNode | null {
+  const ctx = contexteAudio();
+  if (!ctx) return null;
+  if (!bus || bus.niveau.context !== ctx) {
+    const niveau = ctx.createGain();
+    const attenuation = ctx.createGain();
+    niveau.connect(attenuation).connect(ctx.destination);
+    bus = { niveau, attenuation };
+  }
+  return bus.niveau;
+}
+
+/** Gain « niveau » du bus, pour les fondus d'arrêt et l'endormissement. */
+export const niveauAmbiance = (): GainNode | null => (busAmbiance() ? bus!.niveau : null);
+
+/** Niveau de l'ambiance pendant que la voix parle (environ -9 dB). */
+export const ATTENUATION = 0.35;
+
+/**
+ * Baisse l'ambiance pendant les intervalles donnés (secondes, horloge audio), en douceur ; deux intervalles
+ * proches (moins de 1,5 s d'écart) n'en font qu'un, pour ne pas faire « pomper » le fond sonore.
+ */
+export function attenuerAmbiance(intervalles: [number, number][]) {
+  const ctx = contexteAudio();
+  if (!ctx || !busAmbiance() || !intervalles.length) return;
+  const g = bus!.attenuation.gain;
+  const maintenant = ctx.currentTime;
+  const tries = [...intervalles].sort((a, b) => a[0] - b[0]);
+  const fusion: [number, number][] = [];
+  for (const [a, b] of tries) {
+    const dernier = fusion[fusion.length - 1];
+    if (dernier && a - dernier[1] < 1.5) dernier[1] = Math.max(dernier[1], b);
+    else fusion.push([a, b]);
+  }
+  let v = g.value;
+  let t = maintenant;
+  g.cancelScheduledValues(maintenant);
+  g.setValueAtTime(v, maintenant);
+  for (const [a, b] of fusion) {
+    // Déjà baissé et la prochaine phrase est loin : on remonte d'abord.
+    if (v < 1 && a - 0.3 - t > 1) {
+      g.linearRampToValueAtTime(1, t + 0.8);
+      t += 0.8;
+      v = 1;
+    }
+    const descente = Math.max(t, a - 0.3);
+    g.setValueAtTime(v, descente);
+    g.linearRampToValueAtTime(ATTENUATION, descente + 0.3);
+    const fin = Math.max(descente + 0.3, b);
+    g.setValueAtTime(ATTENUATION, fin);
+    g.linearRampToValueAtTime(1, fin + 0.8);
+    t = fin + 0.8;
+    v = 1;
+  }
+}
+
+/** Rend tout de suite l'ambiance à son niveau normal (fin d'une méditation). */
+export function retablirAmbiance() {
+  const ctx = contexteAudio();
+  if (!ctx || !bus) return;
+  const g = bus.attenuation.gain;
+  g.cancelScheduledValues(ctx.currentTime);
+  g.setValueAtTime(g.value, ctx.currentTime);
+  g.linearRampToValueAtTime(1, ctx.currentTime + 0.5);
+}
+
 /** À appeler lors d'un geste de l'utilisateur : le navigateur n'autorise le son qu'après une interaction. */
 export function preparerSon() {
   try {
@@ -75,7 +149,7 @@ export function tinter(dans = 0, actif = true): () => void {
 
 const lecteurs = new Set<string>();
 let muet: HTMLAudioElement | null = null;
-const surIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+export const surIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
 function sonMuet(): HTMLAudioElement {
   // Une demi-seconde de silence, 8 kHz, 8 bits, mono, fabriquée en mémoire.
@@ -112,11 +186,27 @@ export function gardeLecture(qui: string, actif: boolean) {
     } catch {
       // Valeur refusée par le navigateur : rien à faire.
     }
-    return;
   }
-  if (!surIOS()) return;
-  if (besoin) {
+  majMuet();
+}
+
+// ---------- Commandes de l'écran verrouillé et touches multimédia ----------
+// Les navigateurs n'affichent ces commandes (Media Session) que pour un élément <audio> qui joue : le son muet
+// joue donc aussi, partout, tant qu'une ambiance (sons, instruments) est en cours ou en pause.
+
+let ambianceMediatique: "lecture" | "pause" | null = null;
+
+/** Déclare l'état de l'ambiance pour les commandes système (null : rien à commander). */
+export function declarerAmbiance(etat: "lecture" | "pause" | null) {
+  ambianceMediatique = etat;
+  majMuet();
+}
+
+function majMuet() {
+  const iosSansSession = surIOS() && !navigator.audioSession && lecteurs.size > 0;
+  const voulu = iosSansSession || ambianceMediatique === "lecture";
+  if (voulu) {
     muet ??= sonMuet();
-    void muet.play().catch(() => {});
+    if (muet.paused) void muet.play().catch(() => {});
   } else muet?.pause();
 }

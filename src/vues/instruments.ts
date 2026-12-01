@@ -8,6 +8,7 @@ import { INSTRUMENTS, type Jouable, type ModeChoix } from "../instruments";
 import { $, $$, ecrire, ecrireStockage, lire } from "../outils";
 import { preparerSon } from "../son";
 import { annoncer } from "./annonces";
+import { monterArret } from "./arret";
 import { signalerLecture } from "./lecture";
 import { monterScene } from "./scene";
 
@@ -34,7 +35,7 @@ const GABARIT = `
       <button type="button" data-mode="tous"></button>
       <button type="button" data-mode="perso">À mon choix</button>
     </div>
-    <button type="button" class="bouton bouton-contour instrument-tirage"><svg class="i" aria-hidden="true"><use href="#i-melanger" /></svg>Nouveau tirage</button>
+    <button type="button" class="bouton bouton-secondaire instrument-tirage"><svg class="i" aria-hidden="true"><use href="#i-melanger" /></svg>Nouveau tirage</button>
     <p class="discret instrument-mode-detail"></p>
   </div>
   <div class="groupes-sons instrument-liste"></div>
@@ -75,7 +76,7 @@ function monter(panneau: HTMLElement, ins: Jouable) {
             li.className = "element-instrument";
             li.dataset.id = e.id;
             li.innerHTML = `<button type="button" class="element-choix" aria-pressed="true"><svg class="i" aria-hidden="true"><use href="${d.icone}" /></svg><span class="element-nom"></span><span class="element-detail"></span></button>
-            <button type="button" class="bouton bouton-fantome bouton-icone element-ecouter" title="Écouter seul"><svg class="i" aria-hidden="true"><use href="#i-lecture" /></svg></button>`;
+            <button type="button" class="bouton bouton-secondaire bouton-icone bouton-compact element-ecouter" title="Écouter seul"><svg class="i" aria-hidden="true"><use href="#i-lecture" /></svg></button>`;
             ecrire($(".element-nom", li), e.nom);
             ecrire($(".element-detail", li), d.detail(e));
             $(".element-ecouter", li).setAttribute("aria-label", `Écouter seul : ${e.nom}`);
@@ -163,6 +164,7 @@ function afficher(id: string) {
 }
 
 export function initialiserInstruments() {
+  monterArret($("#instruments-arret"));
   for (const ins of INSTRUMENTS) monter($(`.panneau-instrument[data-instrument="${ins.def.id}"]`), ins);
   $$<HTMLButtonElement>("[data-choix-instrument]").forEach((b) => b.addEventListener("click", () => afficher(b.dataset.choixInstrument!)));
   const affiche = lire<string>(CLE_AFFICHE, "bols");

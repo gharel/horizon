@@ -5,7 +5,7 @@
 
 import { chargerSon } from "./fichiers-audio";
 import { ecrireStockage, lire } from "./outils";
-import { contexteAudio, gardeLecture } from "./son";
+import { busAmbiance, contexteAudio, gardeLecture } from "./son";
 import { Spatialisation } from "./spatialisation";
 
 export type Groupe = "eau" | "nature" | "interieur" | "bruits";
@@ -70,13 +70,11 @@ interface Actif {
 const actifs = new Map<string, Actif>();
 const ecouteurs = new Set<() => void>();
 let maitre: GainNode | null = null;
-let arretPrevu: { fin: number; minuterie: number } | null = null;
 
 const volumes = (): Record<string, number> => lire<Record<string, number>>(CLE, {});
 export const volumeDe = (id: string) => volumes()[id] ?? VOLUME_DEFAUT;
 export const estActif = (id: string) => actifs.has(id);
 export const sonsActifs = () => [...actifs.keys()];
-export const finPrevue = () => arretPrevu?.fin ?? null;
 const son = (id: string) => SONS.find((s) => s.id === id)!;
 
 export function surSons(ecouteur: () => void) {
@@ -91,9 +89,10 @@ function prevenir() {
 function sortie(): GainNode | null {
   const ctx = contexteAudio();
   if (!ctx) return null;
-  if (!maitre) {
+  if (!maitre || maitre.context !== ctx) {
     maitre = ctx.createGain();
-    maitre.connect(ctx.destination);
+    // Vers le bus d'ambiance (arrêt automatique, endormissement, voix devant) : voir son.ts.
+    maitre.connect(busAmbiance() ?? ctx.destination);
   }
   return maitre;
 }
@@ -154,11 +153,7 @@ export async function demarrerSon(id: string): Promise<boolean> {
   const tampon = s.type === "boucle" ? await chargerSon(ctx, id) : fabriquerBruit(ctx, id as Bruit);
   if (!tampon) return false;
   if (actifs.has(id)) return true;
-  const m = sortie()!;
-  if (!arretPrevu) {
-    m.gain.cancelScheduledValues(ctx.currentTime);
-    m.gain.setValueAtTime(1, ctx.currentTime);
-  }
+  sortie();
   const gain = ctx.createGain();
   gain.gain.setValueAtTime(0, ctx.currentTime);
   gain.gain.linearRampToValueAtTime(volumeDe(id), ctx.currentTime + 1.5);
@@ -191,7 +186,6 @@ export function arreterSon(id: string, fondu = 0.8) {
   } catch {
     // Déjà arrêtée.
   }
-  if (actifs.size === 0) annulerMinuterie();
   prevenir();
 }
 
@@ -204,32 +198,4 @@ export function reglerVolume(id: string, v: number) {
 
 export function toutArreter(fondu = 0.8) {
   sonsActifs().forEach((id) => arreterSon(id, fondu));
-}
-
-/** Arrêt automatique dans `minutes`, avec un fondu de 10 s programmé sur l'horloge audio. */
-export function programmerArret(minutes: number | null) {
-  annulerMinuterie();
-  const ctx = contexteAudio();
-  if (!minutes || !ctx || !maitre) {
-    prevenir();
-    return;
-  }
-  const dans = minutes * 60;
-  maitre.gain.cancelScheduledValues(ctx.currentTime);
-  maitre.gain.setValueAtTime(1, ctx.currentTime);
-  maitre.gain.setValueAtTime(1, ctx.currentTime + dans - 10);
-  maitre.gain.linearRampToValueAtTime(0, ctx.currentTime + dans);
-  arretPrevu = { fin: Date.now() + dans * 1000, minuterie: window.setTimeout(() => toutArreter(0.1), dans * 1000) };
-  prevenir();
-}
-
-function annulerMinuterie() {
-  if (!arretPrevu) return;
-  clearTimeout(arretPrevu.minuterie);
-  arretPrevu = null;
-  const ctx = contexteAudio();
-  if (maitre && ctx) {
-    maitre.gain.cancelScheduledValues(ctx.currentTime);
-    maitre.gain.setValueAtTime(1, ctx.currentTime);
-  }
 }

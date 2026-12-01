@@ -8,10 +8,12 @@ import { modifierReglages, reglages, surReglages } from "../etat-app";
 import { $, $$, ecrire } from "../outils";
 import { contexteAudio, gardeLecture, preparerSon, tinter } from "../son";
 import { couperVoix, dureeVoix, jouerVoix, voixAudible } from "../voix";
+import { monterFond } from "./fond";
 
 let dureeMin = 3;
 let minuterie: number | null = null;
 let verrou: WakeLockSentinel | null = null;
+let fond: ReturnType<typeof monterFond> | null = null;
 
 const choisie = (): Pratique => PRATIQUES[$<HTMLInputElement>("#pratiques input:checked").value];
 
@@ -56,6 +58,7 @@ export function arreterMeditation() {
   minuterie = null;
   couperVoix();
   gardeLecture("mediter", false);
+  fond?.arreter();
   void verrou?.release().catch(() => {});
   verrou = null;
   delete $("#med-halo").dataset.enCours;
@@ -80,6 +83,7 @@ function lancer() {
   $("#med-halo").dataset.enCours = "";
   $("#med-lancer").innerHTML = `<svg class="i" aria-hidden="true"><use href="#i-pause" /></svg>Arrêter`;
   gardeLecture("mediter", true);
+  void fond?.demarrer();
   tinter(0, reglages.sons);
   // La voix est toujours programmée, coupée ou non : le bouton Voix agit en cours de séance.
   void jouerVoix(plan, reglages.voix);
@@ -118,6 +122,7 @@ function lancer() {
 }
 
 export function initialiserMediter() {
+  fond = monterFond($<HTMLSelectElement>("#med-fond"), "horizon:fond-mediter");
   decrire();
   majBoutonVoix();
   surReglages(majBoutonVoix);

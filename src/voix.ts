@@ -3,12 +3,14 @@
 // continue en texte seul.
 
 import type { Repere } from "./coeur/guide";
-import { contexteAudio } from "./son";
+import { attenuerAmbiance, contexteAudio, retablirAmbiance } from "./son";
 import MANIFESTE from "./voix.json";
 
 const tampons = new Map<string, Promise<AudioBuffer | null>>();
 let sources: AudioBufferSourceNode[] = [];
 let volume: GainNode | null = null;
+/** Moments où la voix parle (horloge audio) : l'ambiance baisse pendant ce temps. */
+let paroles: [number, number][] = [];
 
 /** Durée de l'enregistrement d'une phrase, en secondes (3 s si elle manque). */
 export function dureeVoix(id: string): number {
@@ -48,8 +50,10 @@ export async function jouerVoix(plan: Repere[], audible: boolean): Promise<boole
     if (quand >= ctx.currentTime) {
       s.start(quand);
       sources.push(s);
+      paroles.push([quand, quand + b.duration]);
     }
   });
+  if (audible) attenuerAmbiance(paroles);
   return buffers.some(Boolean);
 }
 
@@ -69,12 +73,16 @@ export async function direPhrase(id: string) {
   s.buffer = b;
   s.connect(ctx.destination);
   s.start();
+  attenuerAmbiance([[ctx.currentTime, ctx.currentTime + b.duration]]);
 }
 
 /** Coupe ou rétablit le son de la voix sans arrêter la séance. */
 export function voixAudible(audible: boolean) {
   const ctx = contexteAudio();
   if (volume && ctx) volume.gain.setTargetAtTime(audible ? 1 : 0, ctx.currentTime, 0.05);
+  // Voix coupée : l'ambiance reste à son niveau ; voix rétablie : elle rebaisse pour les phrases à venir.
+  if (!audible) retablirAmbiance();
+  else if (ctx) attenuerAmbiance(paroles.filter(([, fin]) => fin > ctx.currentTime));
 }
 
 export function couperVoix() {
@@ -88,4 +96,6 @@ export function couperVoix() {
   sources = [];
   volume?.disconnect();
   volume = null;
+  if (paroles.length) retablirAmbiance();
+  paroles = [];
 }

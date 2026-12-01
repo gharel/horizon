@@ -6,10 +6,12 @@ import SOUFFLE from "../souffle.json";
 import { direPhrase, dureeVoix, prechargerVoix } from "../voix";
 import { $, $$, ecrire, typographie } from "../outils";
 import { gardeLecture, preparerSon, tinter } from "../son";
+import { monterFond } from "./fond";
 
 const reduit = matchMedia("(prefers-reduced-motion: reduce)");
 let dureeMin = 5;
 let minuterie: number | null = null;
+let fond: ReturnType<typeof monterFond> | null = null;
 
 const choisie = () => $<HTMLInputElement>("#techniques input:checked").value;
 
@@ -35,6 +37,7 @@ export function arreterSouffle() {
   if (minuterie !== null) clearTimeout(minuterie);
   minuterie = null;
   gardeLecture("respirer", false);
+  fond?.arreter();
   const bulle = $("#bulle-fond");
   bulle.style.transitionDuration = "1.2s";
   bulle.style.transform = "scale(0.62)";
@@ -50,6 +53,7 @@ function lancer() {
   let cycle = 1;
   $("#souffle-lancer").innerHTML = `<svg class="i" aria-hidden="true"><use href="#i-pause" /></svg>Arrêter`;
   gardeLecture("respirer", true);
+  void fond?.demarrer();
   prechargerVoix(SOUFFLE.map((c) => c.id));
   const etape = () => {
     if (Date.now() >= fin) {
@@ -73,6 +77,7 @@ function lancer() {
 }
 
 export function initialiserRespirer() {
+  fond = monterFond($<HTMLSelectElement>("#souffle-fond"), "horizon:fond-respirer");
   decrire();
   majBoutonVoix();
   surReglages(majBoutonVoix);
