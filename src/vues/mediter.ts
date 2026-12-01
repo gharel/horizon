@@ -1,15 +1,19 @@
-// Méditer : courtes pauses de pleine conscience, guidées étape par étape. Un tintement doux marque chaque
-// nouvelle étape, pour qui garde les yeux fermés, puis la fin.
+// Méditer : courtes pauses de pleine conscience, guidées par une voix enregistrée et sous-titrées. Les phrases sont
+// placées dans la durée choisie par le planificateur du guide (src/coeur/guide.ts) ; seuls les silences changent.
+// Sans la voix, un tintement doux marque chaque nouvelle étape, pour qui garde les yeux fermés.
 
-import { PRATIQUES, PRECAUTION_CONSCIENCE } from "../contenus";
-import { reglages } from "../etat-app";
+import { planifierGuide, repereA, type Repere } from "../coeur/guide";
+import { PRATIQUES, PRECAUTION_CONSCIENCE, type Pratique } from "../contenus";
+import { modifierReglages, reglages, surReglages } from "../etat-app";
 import { $, $$, ecrire } from "../outils";
 import { preparerSon, tinter } from "../son";
+import { couperVoix, dureeVoix, jouerVoix, voixAudible } from "../voix";
 
 let dureeMin = 3;
 let minuterie: number | null = null;
+let verrou: WakeLockSentinel | null = null;
 
-const choisie = () => PRATIQUES[$<HTMLInputElement>("#pratiques input:checked").value];
+const choisie = (): Pratique => PRATIQUES[$<HTMLInputElement>("#pratiques input:checked").value];
 
 function marquerEtape(courante: number) {
   $$<HTMLElement>("#med-etapes li").forEach((li, i) => {
@@ -21,9 +25,8 @@ function marquerEtape(courante: number) {
 
 function decrire() {
   const p = choisie();
-  const liste = $("#med-etapes");
-  liste.replaceChildren(
-    ...p.etapes.map(([titre]) => {
+  $("#med-etapes").replaceChildren(
+    ...p.etapes.map(({ titre }) => {
       const li = document.createElement("li");
       ecrire(li, titre);
       return li;
@@ -34,9 +37,26 @@ function decrire() {
   ecrire($("#med-consigne"), `${p.nom} · ${dureeMin} min`);
 }
 
+function majBoutonVoix() {
+  $("#med-voix").setAttribute("aria-pressed", String(reglages.voix));
+  $("#med-voix use").setAttribute("href", reglages.voix ? "#i-son" : "#i-son-coupe");
+}
+
+// L'écran reste allumé pendant la séance : sur téléphone, sa mise en veille couperait la voix.
+async function garderEcran() {
+  try {
+    verrou = (await navigator.wakeLock?.request("screen")) ?? null;
+  } catch {
+    verrou = null;
+  }
+}
+
 export function arreterMeditation() {
   if (minuterie !== null) clearTimeout(minuterie);
   minuterie = null;
+  couperVoix();
+  void verrou?.release().catch(() => {});
+  verrou = null;
   delete $("#med-halo").dataset.enCours;
   $("#med-lancer").innerHTML = `<svg class="i" aria-hidden="true"><use href="#i-lecture" /></svg>Commencer`;
   decrire();
@@ -44,42 +64,67 @@ export function arreterMeditation() {
 
 function lancer() {
   const p = choisie();
-  const debut = Date.now();
-  const total = dureeMin * 60_000;
-  const parEtape = total / p.etapes.length;
+  const total = dureeMin * 60;
+  const textes = new Map(p.etapes.flatMap((e) => e.phrases.map((ph) => [ph.id, ph.texte] as const)));
+  const plan: Repere[] = planifierGuide(
+    p.etapes.flatMap((e, i) => e.phrases.map((ph) => ({ id: ph.id, etape: i, duree: dureeVoix(ph.id), pause: ph.pause, essentielle: ph.essentielle === true }))),
+    total,
+  );
+  const debut = performance.now();
   $("#med-halo").dataset.enCours = "";
   $("#med-lancer").innerHTML = `<svg class="i" aria-hidden="true"><use href="#i-pause" /></svg>Arrêter`;
-  // L'étape est déduite du temps écoulé : un minuteur ralenti en arrière-plan ne décale pas la suite.
-  const suivre = (precedente: number) => {
-    const ecoule = Date.now() - debut;
-    if (ecoule >= total) {
+  tinter(0, reglages.sons);
+  // La voix est toujours programmée, coupée ou non : le bouton Voix agit en cours de séance.
+  void jouerVoix(plan, reglages.voix);
+  void garderEcran();
+
+  // L'instant de la séance est déduit du temps écoulé : un minuteur ralenti en arrière-plan ne décale rien.
+  let etapePrecedente = -1;
+  let phrasePrecedente = "";
+  const suivre = () => {
+    const t = (performance.now() - debut) / 1000;
+    if (t >= total) {
       arreterMeditation();
       marquerEtape(p.etapes.length);
       tinter(0, reglages.sons);
       $("#med-etape").textContent = "Terminé";
-      ecrire($("#med-consigne"), "Revenez doucement à la pièce, à votre rythme.");
+      ecrire($("#med-consigne"), "Revenez doucement à votre journée, à votre rythme.");
       return;
     }
-    const i = Math.min(p.etapes.length - 1, Math.floor(ecoule / parEtape));
-    if (i !== precedente) {
-      const [titre, consigne] = p.etapes[i];
-      marquerEtape(i);
-      ecrire($("#med-etape"), titre);
-      ecrire($("#med-consigne"), consigne);
-      if (precedente >= 0) tinter(0, reglages.sons);
+    const r = repereA(plan, t);
+    const etape = r?.etape ?? 0;
+    if (etape !== etapePrecedente) {
+      marquerEtape(etape);
+      ecrire($("#med-etape"), p.etapes[etape].titre);
+      if (etapePrecedente >= 0 && !reglages.voix) tinter(0, reglages.sons);
+      etapePrecedente = etape;
     }
-    minuterie = window.setTimeout(() => suivre(i), Math.min(1000, (i + 1) * parEtape - ecoule));
+    if (r && r.id !== phrasePrecedente) {
+      ecrire($("#med-consigne"), textes.get(r.id) ?? "");
+      phrasePrecedente = r.id;
+    } else if (!r && phrasePrecedente === "") {
+      $("#med-consigne").textContent = "";
+    }
+    minuterie = window.setTimeout(suivre, 200);
   };
-  suivre(-1);
+  suivre();
 }
 
 export function initialiserMediter() {
   decrire();
+  majBoutonVoix();
+  surReglages(majBoutonVoix);
   ecrire($("#med-precaution"), PRECAUTION_CONSCIENCE);
   $("#med-lancer").addEventListener("click", () => {
     preparerSon();
     if (minuterie !== null) arreterMeditation();
     else lancer();
+  });
+  $("#med-voix").addEventListener("click", () => {
+    preparerSon();
+    modifierReglages((r) => (r.voix = !r.voix));
+    voixAudible(reglages.voix);
+    majBoutonVoix();
   });
   $("#pratiques").addEventListener("change", arreterMeditation);
   $$<HTMLButtonElement>("[data-med-duree]").forEach((b) =>
@@ -88,4 +133,7 @@ export function initialiserMediter() {
       arreterMeditation();
     }),
   );
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && minuterie !== null && (!verrou || verrou.released)) void garderEcran();
+  });
 }

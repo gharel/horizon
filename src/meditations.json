@@ -1,0 +1,101 @@
+{
+  "trois": {
+    "nom": "Pause de trois minutes",
+    "etapes": [
+      {
+        "titre": "Ce qui est là",
+        "phrases": [
+          { "id": "trois-01", "texte": "Installez-vous confortablement, le dos soutenu, les pieds posés au sol.", "essentielle": true, "pause": 1 },
+          { "id": "trois-02", "texte": "Si vous le souhaitez, fermez les yeux, ou laissez le regard se poser vers le bas.", "essentielle": true, "pause": 1.5 },
+          { "id": "trois-03", "texte": "Remarquez ce qui est là, en ce moment : des pensées, des sensations, peut-être une émotion.", "essentielle": true, "pause": 2.5 },
+          { "id": "trois-04", "texte": "Inutile de les changer. Constatez simplement leur présence.", "pause": 2 },
+          { "id": "trois-05", "texte": "Il n’y a rien à réussir.", "pause": 2.5 }
+        ]
+      },
+      {
+        "titre": "Le souffle",
+        "phrases": [
+          { "id": "trois-06", "texte": "Portez maintenant l’attention sur le souffle.", "essentielle": true, "pause": 1 },
+          { "id": "trois-07", "texte": "Le ventre qui se soulève à l’inspiration, et qui redescend à l’expiration.", "essentielle": true, "pause": 2.5 },
+          { "id": "trois-08", "texte": "Si l’esprit s’en va, c’est normal. Revenez doucement au souffle.", "pause": 2.5 },
+          { "id": "trois-09", "texte": "Une inspiration, une expiration, à votre rythme.", "pause": 2.5 }
+        ]
+      },
+      {
+        "titre": "Tout le corps",
+        "phrases": [
+          { "id": "trois-10", "texte": "Élargissez maintenant l’attention à tout le corps.", "essentielle": true, "pause": 2 },
+          { "id": "trois-11", "texte": "Les épaules, les mains, le poids du corps sur le siège.", "pause": 2.5 },
+          { "id": "trois-12", "texte": "Puis aux bruits de la pièce, à l’espace autour de vous.", "essentielle": true, "pause": 2.5 },
+          { "id": "trois-13", "texte": "Quand vous le souhaitez, rouvrez les yeux, et reprenez doucement votre journée.", "essentielle": true, "pause": 0 }
+        ]
+      }
+    ]
+  },
+  "scan": {
+    "nom": "Scan du corps",
+    "etapes": [
+      {
+        "titre": "La tête",
+        "phrases": [
+          { "id": "scan-01", "texte": "Installez-vous confortablement, et fermez les yeux si vous le souhaitez.", "essentielle": true, "pause": 1.5 },
+          { "id": "scan-02", "texte": "Commencez par le visage : le front, les yeux, la mâchoire.", "essentielle": true, "pause": 2 },
+          { "id": "scan-03", "texte": "Remarquez ce qui est là, sans chercher à corriger.", "pause": 2 },
+          { "id": "scan-04", "texte": "Si la mâchoire est serrée, laissez-la se desserrer, si elle le veut bien.", "pause": 2.5 }
+        ]
+      },
+      {
+        "titre": "Les épaules",
+        "phrases": [
+          { "id": "scan-05", "texte": "Descendez vers la nuque et les épaules.", "essentielle": true, "pause": 2 },
+          { "id": "scan-06", "texte": "Sentez le poids des bras, le contact du dossier dans le dos.", "pause": 2.5 }
+        ]
+      },
+      {
+        "titre": "Le ventre",
+        "phrases": [
+          { "id": "scan-07", "texte": "Portez maintenant l’attention sur le ventre.", "essentielle": true, "pause": 1 },
+          { "id": "scan-08", "texte": "Il se soulève et redescend tout seul, au rythme du souffle.", "pause": 2.5 }
+        ]
+      },
+      {
+        "titre": "Les jambes",
+        "phrases": [
+          { "id": "scan-09", "texte": "Descendez enfin vers les cuisses, posées sur le siège.", "essentielle": true, "pause": 2 },
+          { "id": "scan-10", "texte": "Puis vers les pieds, en contact avec le sol.", "essentielle": true, "pause": 2 },
+          { "id": "scan-11", "texte": "Restez un moment avec l’ensemble du corps, tel qu’il est.", "pause": 2.5 },
+          { "id": "scan-12", "texte": "Quand vous le souhaitez, rouvrez les yeux, et bougez doucement.", "essentielle": true, "pause": 0 }
+        ]
+      }
+    ]
+  },
+  "regard": {
+    "nom": "Regard posé",
+    "etapes": [
+      {
+        "titre": "Au loin",
+        "phrases": [
+          { "id": "regard-01", "texte": "Tournez-vous vers une fenêtre, ou vers le point le plus lointain de la pièce.", "essentielle": true, "pause": 1.5 },
+          { "id": "regard-02", "texte": "Laissez les yeux se poser au loin, sans fixer.", "essentielle": true, "pause": 2 },
+          { "id": "regard-03", "texte": "Le regard est large, détendu.", "pause": 2.5 }
+        ]
+      },
+      {
+        "titre": "Les couleurs",
+        "phrases": [
+          { "id": "regard-04", "texte": "Remarquez les couleurs : les teintes, la lumière, les ombres.", "essentielle": true, "pause": 2 },
+          { "id": "regard-05", "texte": "Sans les nommer, simplement en les regardant.", "pause": 2.5 }
+        ]
+      },
+      {
+        "titre": "Le mouvement",
+        "phrases": [
+          { "id": "regard-06", "texte": "Remarquez maintenant ce qui bouge : un arbre, un nuage, une voiture, une personne.", "essentielle": true, "pause": 2 },
+          { "id": "regard-07", "texte": "Si rien ne bouge, restez simplement avec ce que vous voyez.", "pause": 2.5 },
+          { "id": "regard-08", "texte": "Fermez lentement les paupières, puis rouvrez-les, plusieurs fois.", "essentielle": true, "pause": 1.5 },
+          { "id": "regard-09", "texte": "Puis revenez doucement à l’écran, à votre rythme.", "essentielle": true, "pause": 0 }
+        ]
+      }
+    ]
+  }
+}

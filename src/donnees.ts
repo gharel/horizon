@@ -17,6 +17,8 @@ export interface Reglages {
   /** Index 0 = dimanche, comme Date.getDay(). */
   horaires: { jours: boolean[]; debut: string; fin: string; dejeunerDebut: string; dejeunerFin: string };
   sons: boolean;
+  /** Voix guidée dans Méditer. */
+  voix: boolean;
 }
 
 /**
@@ -48,6 +50,7 @@ export function reglagesParDefaut(): Reglages {
     discretion: { absence: true, strict: false },
     horaires: { jours: [false, true, true, true, true, true, false], debut: "08:00", fin: "17:00", dejeunerDebut: "12:00", dejeunerFin: "13:00" },
     sons: true,
+    voix: true,
   };
 }
 

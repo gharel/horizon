@@ -3,6 +3,11 @@
 
 let contexte: AudioContext | null = null;
 
+/** Le contexte audio, s'il a pu être créé et autorisé (après un geste de l'utilisateur). */
+export function contexteAudio(): AudioContext | null {
+  return contexte && contexte.state !== "closed" ? contexte : null;
+}
+
 /** À appeler lors d'un geste de l'utilisateur : le navigateur n'autorise le son qu'après une interaction. */
 export function preparerSon() {
   try {

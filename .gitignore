@@ -8,3 +8,5 @@ coverage/
 .idea/
 .DS_Store
 Thumbs.db
+.venv-voix/
+__pycache__/

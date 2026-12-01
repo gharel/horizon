@@ -22,6 +22,7 @@
     { "name": "Faire une pause maintenant", "short_name": "Pause", "url": "./#pause", "icons": [{ "src": "icones/icone-192.png", "sizes": "192x192" }] },
     { "name": "Séance du jour", "short_name": "Séance", "url": "./#seance/dos-nuque", "icons": [{ "src": "icones/icone-192.png", "sizes": "192x192" }] },
     { "name": "Respirer", "short_name": "Respirer", "url": "./#respirer", "icons": [{ "src": "icones/icone-192.png", "sizes": "192x192" }] },
-    { "name": "Méditer", "short_name": "Méditer", "url": "./#mediter", "icons": [{ "src": "icones/icone-192.png", "sizes": "192x192" }] }
+    { "name": "Méditer", "short_name": "Méditer", "url": "./#mediter", "icons": [{ "src": "icones/icone-192.png", "sizes": "192x192" }] },
+    { "name": "Sons", "short_name": "Sons", "url": "./#sons", "icons": [{ "src": "icones/icone-192.png", "sizes": "192x192" }] }
   ]
 }

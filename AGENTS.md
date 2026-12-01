@@ -15,16 +15,23 @@ Une application web installable (Edge, Chrome ; Windows d’abord) qui rappelle 
 ## Organisation
 
 ```
-index.html                Page unique : tous les écrans (Aujourd’hui, Exercices, Séance, Respirer, Méditer, Bilan, Poste, Réglages) et les cartes de rappel
+index.html                Page unique : tous les écrans (Aujourd’hui, Exercices, Séance, Respirer, Méditer, Sons, Bilan, Poste, Réglages) et les cartes de rappel
 src/main.ts               Thème, navigation par ancre, service worker, démarrage
 src/coeur/                Logique pure : planificateur (fonction pure, horloge injectée) et ses tests
 src/moteur.ts             Fait tourner le planificateur ; présence (IdleDetector), notifications, badge
 src/donnees.ts            Réglages, journal, statistiques, ressenti : stockage local, export et import JSON
-src/contenus.ts           Postures, séances, idées de pause, techniques de respiration, pratiques de méditation
+src/contenus.ts           Postures, séances, idées de pause, techniques de respiration
+src/meditations.json      Textes guidés de Méditer (lus aussi par outils/voix/generer.py) ; src/voix.json : durée et empreinte de chaque enregistrement
+src/voix.ts               Lecture de la voix guidée sur l’horloge audio
+src/sons.ts               Sons d’ambiance : liste, crédits, mélange en boucle sur l’horloge audio
 src/vues/                 Un module par écran
 src/sw.js                 Modèle du service worker (liste des fichiers et version remplies à la construction)
 public/illustrations/     Les 30 médaillons des postures (WebP 480 × 480, fond transparent) et la silhouette détourée du poste
+public/voix/              Un MP3 par phrase de la voix guidée (généré, ne pas modifier à la main)
+public/sons/              Boucles des sons d’ambiance (AAC, préparées par outils/sons/boucles.py)
 public/icones/, public/manifest.webmanifest
+outils/voix/              Génération de la voix guidée (Python, hors application ; voir son README)
+outils/sons/              Préparation des sons d’ambiance et tableau de leurs licences
 maquette/index.html       Maquette de référence (données fictives)
 docs/                     PLAN.md, RECHERCHE.md, BENCHMARK.md, adr/, specs/, captures/
 ```
@@ -38,6 +45,7 @@ docs/                     PLAN.md, RECHERCHE.md, BENCHMARK.md, adr/, specs/, cap
 | `npm test` | Tests du planificateur (Vitest) |
 | `npm run build` | Vérification TypeScript puis construction dans `dist/` |
 | `npm run preview` | Servir `dist/` pour tester la version construite |
+| `python outils/voix/generer.py` | Réenregistrer la voix guidée après un changement de texte (GPU conseillé, environnement dans `outils/voix/README.md`) |
 
 Le déploiement est automatique : chaque push sur `main` passe les tests, construit et publie sur GitHub Pages (`.github/workflows/pages.yml`).
 
@@ -68,13 +76,15 @@ Le déploiement est automatique : chaque push sur `main` passe les tests, constr
 - **Pas d’emoji** : icônes SVG au trait (dessin Lucide, licence ISC), décoratives (`aria-hidden`).
 - **Illustrations** : les 30 médaillons fournis par le porteur du projet (`public/illustrations/<pose>.webp`, 480 × 480, fond transparent), même personnage partout : carré court, brassière bleu ciel, legging gris, pieds nus, disque gris clair. N’en ajouter que dans ce style et de même provenance ; jamais d’image reprise d’une banque d’images ou d’une autre application, ni le nom d’une autre application nulle part (code, docs, commits, journaux). Une posture sans médaillon partage celui du mouvement le plus proche plutôt que de mélanger les styles ; le schéma du poste reprend la silhouette « Posture de base » détourée (`poste-figure.webp`), avec bureau, écran et repères dessinés en SVG à plat (`src/vues/schema-poste.ts`). Chaque exercice affiche sa précaution (« tension légère, jamais de douleur »).
 - **Respiration et pleine conscience** : précaution toujours visible ; techniques avec rétention signalées ; pleine conscience présentée comme une pause de calme, avec la consigne d’arrêter en cas d’inconfort (`docs/RECHERCHE.md` § 12).
+- **Sons d’ambiance** : CC0 ou CC BY seulement (jamais NC), crédités dans l’écran Sons et dans `outils/sons/README.md` ; présentés pour le plaisir d’écoute ou pour couvrir un bruit, sans bienfait promis (`docs/specs/002-sons.md`).
+- **Voix guidée** (ADR 0005) : voix de synthèse enregistrée une fois et livrée en fichiers, jamais de synthèse en ligne. Textes dans `src/meditations.json`, au vouvoiement, sans formule genrée ; tout texte modifié se réenregistre (`outils/voix/generer.py`), un test le vérifie. Toujours sous-titrée, qu’un bouton coupe, avec la mention « voix de synthèse » et le crédit FLEURS-R (CC BY 4.0).
 - **Accessibilité** : WCAG 2.2 AA, navigation au clavier, focus visible, `prefers-reduced-motion` respecté, une seule `h1` par écran, sons toujours doublés d’un équivalent visuel et désactivables.
 
 ## Vérification
 
 - Cœur : tester un résultat observable et les cas limites ; tests déterministes, sans horloge réelle.
 - Interface : clair et sombre, 390 px et 1280 px, 200 % de zoom, mouvement réduit, aucune erreur dans la console, aucun débordement horizontal.
-- Rappels, à refaire à chaque version dans Edge et Chrome installés : carte dans la fenêtre, notification quand la fenêtre est réduite, réponse depuis la notification, absence (verrouillage) comptée, mise à jour proposée par le bandeau.
+- Rappels, à refaire à chaque version dans Edge, Chrome et Brave installés : carte dans la fenêtre, notification quand la fenêtre est réduite, réponse depuis la notification, absence (verrouillage) comptée, mise à jour proposée par le bandeau.
 
 ## Git et publication
 

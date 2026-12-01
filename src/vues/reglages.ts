@@ -68,7 +68,7 @@ function majPermissions() {
     d === "active"
       ? "Session verrouillée ou aucune activité au clavier ni à la souris : les compteurs repartent à zéro. Détection active."
       : d === "indisponible"
-        ? "Ce navigateur ne sait pas détecter les absences (Edge et Chrome le font) : seule une mise en veille de l’ordinateur compte comme une pause."
+        ? "Ce navigateur ne sait pas détecter les absences (Edge et Chrome le font ; Brave désactive en principe cette fonction) : seule une mise en veille de l’ordinateur compte comme une pause."
         : "Autorisez la détection d’absence dans Aujourd’hui, Bienvenue, ou dans les paramètres du site. Sans elle, seule une mise en veille compte.",
   );
 }

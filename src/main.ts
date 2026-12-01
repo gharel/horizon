@@ -16,6 +16,7 @@ import { initialiserRappels } from "./vues/rappel";
 import { initialiserReglages, ouvrirRubrique } from "./vues/reglages";
 import { arreterMeditation, initialiserMediter } from "./vues/mediter";
 import { arreterSouffle, initialiserRespirer } from "./vues/respirer";
+import { initialiserSons } from "./vues/sons";
 
 const VUES: Record<string, string> = {
   aujourdhui: "Aujourd’hui",
@@ -23,6 +24,7 @@ const VUES: Record<string, string> = {
   seance: "Séance",
   respirer: "Respirer",
   mediter: "Méditer",
+  sons: "Sons",
   bilan: "Bilan",
   poste: "Poste de travail",
   reglages: "Réglages",
@@ -174,6 +176,7 @@ initialiserAujourdhui();
 initialiserExercices();
 initialiserRespirer();
 initialiserMediter();
+initialiserSons();
 initialiserBilan();
 initialiserPoste();
 initialiserReglages();

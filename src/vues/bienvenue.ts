@@ -22,14 +22,14 @@ export function majBienvenue() {
   if (carte.hidden) return;
   etape("installer", installee(), !!invite);
   if (!installee() && !invite)
-    ecrire($("#detail-installer"), "Dans Edge ou Chrome : menu du navigateur, « Installer Horizon » (ou l’icône d’installation dans la barre d’adresse).");
+    ecrire($("#detail-installer"), "Dans Edge ou Chrome : menu du navigateur, « Installer Horizon ». Dans Brave : menu, « Enregistrer et partager », puis l’installation. Partout, l’icône d’installation de la barre d’adresse fait de même.");
   const n = etatNotifications();
   etape("notifications", n === "granted", n === "default");
   if (n === "denied") ecrire($("#detail-notifications"), "Bloquées : autorisez-les dans les paramètres du site (icône à gauche de l’adresse).");
   if (n === "indisponible") ecrire($("#detail-notifications"), "Ce navigateur ne les propose pas : Horizon ne prévient que si sa fenêtre est devant.");
   const d = infos().detection;
   etape("absence", d === "active", d === "a-autoriser");
-  if (d === "indisponible") ecrire($("#detail-absence"), "Ce navigateur ne sait pas détecter les absences (Edge et Chrome le font) : seule une mise en veille compte comme une pause.");
+  if (d === "indisponible") ecrire($("#detail-absence"), "Ce navigateur ne sait pas détecter les absences (Edge et Chrome le font ; Brave désactive en principe cette fonction) : seule une mise en veille compte comme une pause.");
   if (d === "refusee") ecrire($("#detail-absence"), "Refusée : autorisez « Détection d’inactivité » dans les paramètres du site pour compter vos absences.");
 }
 

@@ -1,6 +1,8 @@
 // Contenus guidés : postures, séances, idées de pause, techniques de respiration.
 // Sources et précautions : docs/RECHERCHE.md, § 4, 10 et 12.
 
+import MEDITATIONS from "./meditations.json";
+
 export type Position = "Assis" | "Debout";
 export type Categorie = "yoga" | "programmes";
 
@@ -120,14 +122,19 @@ export const PRECAUTION_RETENTION = "Pauses poumons pleins ou vides sans forcer 
 
 // ---------- Méditation (pleine conscience) ----------
 
+/** Une phrase dite par la voix guidée (enregistrée dans public/voix/<id>.mp3, durée dans src/voix.json). */
+export interface PhraseMeditation {
+  id: string;
+  texte: string;
+  /** Gardée même dans une séance d'une minute. */
+  essentielle?: boolean;
+  /** Poids du silence qui suit. */
+  pause: number;
+}
 export interface Pratique {
   nom: string;
-  /** Étapes guidées : titre, consigne. Elles se partagent la durée choisie. */
-  etapes: [string, string][];
+  etapes: { titre: string; phrases: PhraseMeditation[] }[];
 }
-export const PRATIQUES: Record<string, Pratique> = {
-  trois: { nom: "Pause de trois minutes", etapes: [["Ce qui est là", "Pensées, émotions, sensations : remarquez-les sans rien changer."], ["Le souffle", "L’attention sur le ventre qui monte et descend."], ["Tout le corps", "Élargissez l’attention à tout le corps, puis à la pièce."]] },
-  scan: { nom: "Scan du corps", etapes: [["La tête", "Le front, les yeux, la mâchoire : remarquez sans corriger."], ["Les épaules", "Le poids des bras, le contact du dossier."], ["Le ventre", "Il monte et descend tout seul."], ["Les jambes", "Les cuisses sur le siège, les pieds au sol."]] },
-  regard: { nom: "Regard posé", etapes: [["Au loin", "Laissez les yeux se poser sur le point le plus lointain."], ["Les couleurs", "Remarquez les teintes, la lumière."], ["Le mouvement", "Ce qui bouge : un arbre, un nuage, une voiture."]] },
-};
+/** Textes dans src/meditations.json, lus aussi par l'outil qui enregistre la voix (outils/voix/generer.py). */
+export const PRATIQUES: Record<string, Pratique> = MEDITATIONS;
 export const PRECAUTION_CONSCIENCE = "Une pause de calme, pas un soin. Si un inconfort monte, rouvrez les yeux et regardez la pièce.";

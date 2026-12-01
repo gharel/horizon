@@ -2280,3 +2280,115 @@ main {
   font-size: 14px;
   box-shadow: var(--ombre-forte);
 }
+
+/* ---------- Méditer : durée et voix, crédit ---------- */
+.med-reglages {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+}
+#med-voix[aria-pressed="false"] {
+  color: var(--texte-2);
+}
+.credit-voix {
+  max-width: 460px;
+  margin: 0;
+  font-size: 12px;
+  color: var(--texte-2);
+}
+
+/* ---------- Sons d'ambiance ---------- */
+.grille-sons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.son {
+  display: grid;
+  gap: 6px;
+  padding: 6px;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-m);
+  background: var(--surface);
+}
+.son[data-actif="true"] {
+  border-color: var(--primaire);
+  background: var(--primaire-doux);
+}
+.son-bouton {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  min-height: 92px;
+  padding: 14px 8px 6px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--texte-2);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.son-bouton svg.i {
+  width: 28px;
+  height: 28px;
+}
+.son-bouton[aria-pressed="true"] {
+  color: var(--texte);
+}
+.son-bouton[aria-pressed="true"] svg.i {
+  color: var(--primaire);
+}
+.son-volume {
+  width: 100%;
+  min-height: 28px;
+  accent-color: var(--primaire);
+  visibility: hidden;
+}
+.son[data-actif="true"] .son-volume {
+  visibility: visible;
+}
+.sons-bas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.sons-bas .discret {
+  flex: 1 1 180px;
+  margin: 0;
+}
+.credits-sons {
+  font-size: 13px;
+  color: var(--texte-2);
+}
+.credits-sons summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.credits-sons ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 2px;
+}
+/* Un point sur l'onglet Sons tant qu'un son joue */
+.onglets a[data-vue="sons"] {
+  position: relative;
+}
+.onglets a[data-joue]::after {
+  content: "";
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--primaire);
+}
