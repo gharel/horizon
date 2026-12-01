@@ -11,7 +11,7 @@ Les boucles de `public/sons/` viennent d’enregistrements de terrain publiés s
 | `feu.m4a` | Feu de cheminée | [Fire crackling in fireplace](https://freesound.org/s/444920/) | NomadApe | CC0 |
 | `nuit.m4a` | Nuit d’été | [Crickets during the night, close to the beach in Mexico](https://freesound.org/s/479041/) | felix.blume | CC0 |
 | `vent.m4a` | Vent | [Wind blowing in a field in Texas, USA](https://freesound.org/s/217506/) | felix.blume | CC0 |
-| `bambou.m4a` | Bambous au vent | [Various Bamboo Chimes](https://freesound.org/s/767812/), mêlé à un vent léger tiré de [Wind blowing in a field in Texas, USA](https://freesound.org/s/217506/) (felix.blume, CC0) | Sabacky | CC BY 4.0 |
+| `bambou.m4a` | Bambous au vent | [Bamboo creaking in wind](https://freesound.org/s/670270/), passage de 3 min 45 s à 4 min 45 s, mêlé à un vent léger tiré de [Wind blowing in a field in Texas, USA](https://freesound.org/s/217506/) (felix.blume, CC0) | CalebLopez | CC0 |
 | `oiseaux.m4a` | Oiseaux du matin | [WoodThrushinMorningShawneeForestMay272012.wav](https://freesound.org/s/156826/) | kvgarlic | CC0 |
 
 Plusieurs de ces sons figurent aussi dans l’application libre [Blanket](https://github.com/rafaelmardojai/blanket), dont la liste de licences a servi de point de départ.
@@ -26,6 +26,10 @@ python outils/sons/boucles.py <dossier des .ogg téléchargés> public/sons
 
 Dépendances : Python 3.12, `librosa`, `numpy`, `pyloudnorm`, `soundfile`, et ffmpeg dans le PATH (l’environnement de `outils/voix/` convient).
 
-`bambous.py` fait la boucle des bambous : l’enregistrement de Sabacky (sans oiseaux, contrôlé avec le classifieur AudioSet AST du MIT), mêlé au vent de felix.blume 14 dB plus bas, sur la même longueur de boucle (31 s).
+`bambous.py` fait la boucle des bambous : 60 s de l’enregistrement de CalebLopez à partir de 3 min 45 s, passage choisi sans oiseaux avec le classifieur AudioSet AST du MIT (score « oiseau » au plus 0,01 par fenêtre de 5 s), mêlé au vent de felix.blume 14 dB plus bas, sur la même longueur de boucle.
+
+```
+python outils/sons/bambous.py <bambous.ogg> <vent.ogg> public/sons/bambou.m4a 225 60
+```
 
 Pour ajouter un son : CC0 ou CC BY seulement, une icône Lucide, une entrée dans `SONS` (`src/sons.ts`) avec son crédit, et une ligne dans ce tableau.

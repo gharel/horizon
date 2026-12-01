@@ -23,7 +23,7 @@ export const SONS: SonAmbiance[] = [
   { id: "feu", nom: "Feu de cheminée", icone: "#i-flamme", auteur: "NomadApe", titre: "Fire crackling in fireplace", licence: "CC0", url: "https://freesound.org/s/444920/" },
   { id: "nuit", nom: "Nuit d’été", icone: "#i-nuit", auteur: "felix.blume", titre: "Crickets during the night, close to the beach in Mexico", licence: "CC0", url: "https://freesound.org/s/479041/" },
   { id: "vent", nom: "Vent", icone: "#i-vent", auteur: "felix.blume", titre: "Wind blowing in a field in Texas, USA", licence: "CC0", url: "https://freesound.org/s/217506/" },
-  { id: "bambou", nom: "Bambous au vent", icone: "#i-feuille", auteur: "Sabacky", titre: "Various Bamboo Chimes", licence: "CC BY 4.0", url: "https://freesound.org/s/767812/" },
+  { id: "bambou", nom: "Bambous au vent", icone: "#i-feuille", auteur: "CalebLopez", titre: "Bamboo creaking in wind", licence: "CC0", url: "https://freesound.org/s/670270/" },
   { id: "oiseaux", nom: "Oiseaux du matin", icone: "#i-oiseau", auteur: "kvgarlic", titre: "Wood Thrush in Morning, Shawnee Forest", licence: "CC0", url: "https://freesound.org/s/156826/" },
 ];
 
