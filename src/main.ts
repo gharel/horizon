@@ -1,6 +1,7 @@
 // Point d'entrée : thème, navigation, écrans, service worker.
 
-import "@fontsource-variable/manrope";
+import "@fontsource-variable/geist";
+import "./socle-shadcn.css";
 import "./styles.css";
 import "./app.css";
 import { demarrer, pauseMaintenant } from "./moteur";
@@ -56,7 +57,7 @@ function appliquerTheme(t: Theme) {
   boutonTheme.setAttribute("aria-label", NOMS_THEME[etat]);
   boutonTheme.title = NOMS_THEME[etat];
   $("use", boutonTheme).setAttribute("href", ICONES_THEME[etat]);
-  const fond = getComputedStyle(racine).getPropertyValue("--fond").trim();
+  const fond = getComputedStyle(racine).getPropertyValue("--theme-color").trim();
   metas.forEach((m, i) => (m.content = t ? fond : couleursInitiales[i]));
 }
 boutonTheme.addEventListener("click", () => {
@@ -100,7 +101,7 @@ function afficherVue(deplacerFocus: boolean): void {
   const vue = id in VUES ? id : "aujourdhui";
   $$<HTMLElement>(".vue").forEach((s) => (s.hidden = s.dataset.vue !== vue));
   const lien = vue === "seance" ? "exercices" : vue;
-  $$(".onglets a").forEach((a) => (a.dataset.vue === lien ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
+  $$(".onglets a, .lien-reglages").forEach((a) => (a.dataset.vue === lien ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
   if (vue === "seance") ouvrirSeance(reste.join("/") || "dos-nuque");
   else quitterSeance();
   if (vue !== "respirer") arreterSouffle();

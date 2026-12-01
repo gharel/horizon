@@ -1,25 +1,27 @@
-/* Styles d'Horizon, repris de la maquette (maquette/index.html). Couleurs uniquement en jetons. */
+/* Styles d'Horizon. Socle commun des applis perso (socle-shadcn.css, shadcn/ui) importé avant :
+   ici, la couleur de marque (bleu pétrole), les couleurs de données et les composants propres. */
 /* ---------- Jetons : seul endroit où une couleur est écrite ---------- */
 :root {
-  color-scheme: light dark;
-  --police: "Manrope Variable", "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --rayon: 16px;
-  --rayon-m: 12px;
-  --rayon-s: 8px;
+  --marque: oklch(0.5 0.077 200);
+  --marque-sombre: oklch(0.8 0.12 200);
+  --police: var(--font-sans);
+  --rayon: var(--radius-xl);
+  --rayon-m: var(--radius-lg);
+  --rayon-s: var(--radius-md);
 
-  --fond: #f4f2ec;
-  --surface: #ffffff;
-  --surface-2: #eeebe3;
-  --surface-3: #e2ded4;
-  --bordure: #dcd7cc;
-  --bordure-ctrl: #858075;
-  --texte: #1b2125;
-  --texte-2: #525a60;
-  --primaire: #1e5d6c;
-  --primaire-survol: #174a57;
-  --sur-primaire: #ffffff;
-  --primaire-doux: #e0edef;
-  --accent: #b4532a;
+  --fond: var(--background);
+  --surface: var(--card);
+  --surface-2: var(--muted);
+  --surface-3: color-mix(in oklch, var(--foreground) 12%, var(--background));
+  --bordure: var(--border);
+  --bordure-ctrl: var(--input);
+  --texte: var(--foreground);
+  --texte-2: var(--muted-foreground);
+  --primaire: var(--primary);
+  --primaire-survol: color-mix(in oklch, var(--primary) 90%, var(--background));
+  --sur-primaire: var(--primary-foreground);
+  --primaire-doux: var(--primary-soft);
+  --soleil-accent: #b4532a;
   --soleil: #e9875a;
   --yeux: #2a6aa0;
   --yeux-doux: #e1ecf6;
@@ -31,10 +33,10 @@
   --visio-doux: #ece6f6;
   --ciel-haut: #cddfe5;
   --ciel-bas: #efe2d0;
-  --voile: rgb(18 28 33 / 0.42);
-  --ombre: 0 1px 2px rgb(20 30 35 / 0.06), 0 6px 20px rgb(20 30 35 / 0.07);
-  --ombre-forte: 0 2px 6px rgb(20 30 35 / 0.1), 0 18px 48px rgb(20 30 35 / 0.18);
-  --focus: #1e5d6c;
+  --voile: var(--overlay);
+  --ombre: var(--shadow-sm);
+  --ombre-forte: var(--shadow-lg);
+  --focus: var(--ring);
   --ill-fond: #eef2f6;
   --ill-peau: #f6c29a;
   --ill-peau-loin: #e3a77c;
@@ -62,19 +64,7 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --fond: #101417;
-    --surface: #182024;
-    --surface-2: #20292e;
-    --surface-3: #2a353b;
-    --bordure: #303c42;
-    --bordure-ctrl: #75838b;
-    --texte: #e5eaed;
-    --texte-2: #a6b1b7;
-    --primaire: #7fc3d1;
-    --primaire-survol: #9bd3de;
-    --sur-primaire: #0c191d;
-    --primaire-doux: #1c3640;
-    --accent: #f0956c;
+    --soleil-accent: #f0956c;
     --soleil: #f0956c;
     --yeux: #86b9e6;
     --yeux-doux: #1b2d3d;
@@ -86,10 +76,6 @@
     --visio-doux: #2a2340;
     --ciel-haut: #1a2a33;
     --ciel-bas: #2b241f;
-    --voile: rgb(5 8 10 / 0.6);
-    --ombre: 0 1px 2px rgb(0 0 0 / 0.3), 0 6px 20px rgb(0 0 0 / 0.25);
-    --ombre-forte: 0 2px 6px rgb(0 0 0 / 0.35), 0 18px 48px rgb(0 0 0 / 0.5);
-    --focus: #7fc3d1;
     --sil: #d3e3eb;
     --sil-loin: #7f98a6;
     --chaise-dos: #333e44;
@@ -104,19 +90,7 @@
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --fond: #101417;
-  --surface: #182024;
-  --surface-2: #20292e;
-  --surface-3: #2a353b;
-  --bordure: #303c42;
-  --bordure-ctrl: #75838b;
-  --texte: #e5eaed;
-  --texte-2: #a6b1b7;
-  --primaire: #7fc3d1;
-  --primaire-survol: #9bd3de;
-  --sur-primaire: #0c191d;
-  --primaire-doux: #1c3640;
-  --accent: #f0956c;
+  --soleil-accent: #f0956c;
   --soleil: #f0956c;
   --yeux: #86b9e6;
   --yeux-doux: #1b2d3d;
@@ -128,10 +102,6 @@
   --visio-doux: #2a2340;
   --ciel-haut: #1a2a33;
   --ciel-bas: #2b241f;
-  --voile: rgb(5 8 10 / 0.6);
-  --ombre: 0 1px 2px rgb(0 0 0 / 0.3), 0 6px 20px rgb(0 0 0 / 0.25);
-  --ombre-forte: 0 2px 6px rgb(0 0 0 / 0.35), 0 18px 48px rgb(0 0 0 / 0.5);
-  --focus: #7fc3d1;
   --sil: #d3e3eb;
   --sil-loin: #7f98a6;
   --chaise-dos: #333e44;
@@ -163,8 +133,7 @@ body {
   margin: 0;
   background: var(--fond);
   color: var(--texte);
-  font: 500 15px/1.5 var(--police);
-  font-feature-settings: "tnum" 0;
+  font: 400 15px/1.5 var(--police);
 }
 h1,
 h2,
@@ -173,23 +142,23 @@ p {
   margin: 0;
 }
 h1 {
-  font-size: clamp(24px, 3.2vw, 32px);
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
+  font-size: clamp(24px, 3.2vw, 30px);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
 }
 h1:focus {
   outline: none;
 }
 h2 {
-  font-size: 20px;
-  font-weight: 800;
+  font-size: 18px;
+  font-weight: 600;
   letter-spacing: -0.01em;
-  line-height: 1.25;
+  line-height: 1.3;
 }
 h3 {
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
 }
 a {
   color: var(--primaire);
@@ -200,12 +169,12 @@ input {
   color: inherit;
 }
 :focus-visible {
-  outline: 3px solid var(--focus);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 svg.i {
-  width: 20px;
-  height: 20px;
+  width: 16px;
+  height: 16px;
   flex: none;
   fill: none;
   stroke: currentColor;
@@ -220,10 +189,8 @@ svg.i {
   font-variant-numeric: tabular-nums;
 }
 .surtitre {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 13px;
+  font-weight: 500;
   color: var(--texte-2);
 }
 .visuellement-cache {
@@ -239,8 +206,8 @@ svg.i {
   left: 12px;
   top: -60px;
   z-index: 20;
-  padding: 10px 16px;
-  border-radius: 22px;
+  padding: 8px 16px;
+  border-radius: var(--radius-md);
   background: var(--primaire);
   color: var(--sur-primaire);
 }
@@ -248,21 +215,25 @@ svg.i {
   top: 12px;
 }
 
-/* ---------- Boutons et pilules (rayon = moitié d'une ligne, jamais 999px) ---------- */
+/* ---------- Boutons (shadcn : principal, contour, fantôme) et pastilles (rayon 12 px, jamais 999px) ---------- */
 .bouton {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 44px;
-  padding: 10px 18px;
+  min-height: var(--control-h);
+  padding: 6px 16px;
   border: 1px solid transparent;
-  border-radius: 22px;
-  font-weight: 700;
-  line-height: 1.2;
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.25;
   text-align: center;
   cursor: pointer;
   text-decoration: none;
+  transition:
+    background-color var(--duree) var(--ease),
+    color var(--duree) var(--ease);
 }
 .bouton-primaire {
   background: var(--primaire);
@@ -272,118 +243,80 @@ svg.i {
   background: var(--primaire-survol);
 }
 .bouton-secondaire {
-  background: var(--surface);
+  background: var(--background);
   border-color: var(--bordure-ctrl);
   color: var(--texte);
+  box-shadow: var(--shadow-xs);
 }
 .bouton-secondaire:hover {
-  background: var(--surface-2);
+  background: var(--accent);
+  color: var(--accent-foreground);
 }
 .bouton-discret {
   background: transparent;
-  color: var(--texte-2);
-}
-.bouton-discret:hover {
-  background: var(--surface-2);
   color: var(--texte);
 }
+.bouton-discret:hover {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
 .bouton-compact {
-  min-height: 36px;
-  padding: 7px 14px;
-  border-radius: 18px;
-  font-size: 14px;
+  min-height: var(--control-h-sm);
+  padding: 4px 12px;
 }
 .bouton-icone {
-  width: 44px;
+  width: var(--control-h);
   padding: 0;
 }
 .bouton-icone.bouton-compact {
-  width: 36px;
+  width: var(--control-h-sm);
 }
 .pastille {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 24px;
-  padding: 3px 10px;
-  border-radius: 12px;
-  font-size: 12.5px;
-  font-weight: 700;
+  min-height: 22px;
+  padding: 2px 8px;
+  border-radius: var(--radius-pastille);
+  font-size: 12px;
+  font-weight: 500;
   line-height: 1.4;
-  background: var(--surface-2);
-  color: var(--texte-2);
+  background: var(--secondary);
+  color: var(--secondary-foreground);
 }
 .pastille svg.i {
   width: 14px;
   height: 14px;
 }
 
-/* ---------- En-tête de la maquette ---------- */
+/* ---------- Coque : barre du haut, barre latérale à partir de 900 px, onglets en bas sur téléphone ---------- */
 .entete {
   position: sticky;
   top: 0;
   z-index: 10;
-  background: color-mix(in srgb, var(--fond) 92%, transparent);
+  background: color-mix(in oklch, var(--fond) 92%, transparent);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--bordure);
 }
 .entete-interieur {
-  max-width: 1240px;
-  margin: 0 auto;
-  padding: 10px 16px;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 10px 16px;
+  gap: 12px;
+  min-height: 56px;
+  padding: 0 16px;
+  padding-top: env(safe-area-inset-top);
 }
 .marque {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-weight: 800;
-  font-size: 18px;
-  letter-spacing: -0.01em;
+  font-weight: 600;
+  font-size: 16px;
 }
 .logo {
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   flex: none;
-}
-.onglets {
-  order: 3;
-  flex-basis: 100%;
-}
-.onglets ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.onglets a {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 40px;
-  padding: 8px 14px;
-  border-radius: 20px;
-  color: var(--texte-2);
-  text-decoration: none;
-  font-weight: 700;
-  font-size: 14px;
-}
-.onglets a:hover {
-  background: var(--surface-2);
-  color: var(--texte);
-}
-.onglets a[aria-current="page"] {
-  background: var(--primaire);
-  color: var(--sur-primaire);
-}
-.onglets svg.i {
-  width: 18px;
-  height: 18px;
 }
 .entete-fin {
   margin-left: auto;
@@ -391,7 +324,142 @@ svg.i {
   align-items: center;
   gap: 8px;
 }
-
+.onglets ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.onglets a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--texte-2);
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 14px;
+}
+.onglets a:hover {
+  color: var(--texte);
+}
+.onglets a[aria-current="page"] {
+  color: var(--texte);
+}
+.libelle-court {
+  display: none;
+}
+@media (max-width: 899.98px) {
+  /* Pas de backdrop-filter ici : il ferait de l'en-tête le repère des onglets fixés en bas */
+  .entete {
+    backdrop-filter: none;
+    background: var(--fond);
+  }
+  .onglets {
+    position: fixed;
+    z-index: 10;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 0 4px env(safe-area-inset-bottom);
+    background: color-mix(in oklch, var(--fond) 94%, transparent);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid var(--bordure);
+  }
+  .onglets ul {
+    display: flex;
+  }
+  .onglets li {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .onglets .seulement-large {
+    display: none;
+  }
+  .onglets a {
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    min-height: 56px;
+    padding: 6px 2px;
+    font-size: 11px;
+    text-align: center;
+  }
+  .onglets a svg.i {
+    width: 20px;
+    height: 20px;
+  }
+  .onglets a[aria-current="page"] svg.i {
+    color: var(--primaire);
+  }
+  .libelle-long {
+    display: none;
+  }
+  .libelle-court {
+    display: inline;
+  }
+  body {
+    padding-bottom: calc(57px + env(safe-area-inset-bottom));
+  }
+}
+@media (min-width: 900px) {
+  .entete {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: 240px;
+    background: var(--sidebar);
+    backdrop-filter: none;
+    border-bottom: 0;
+    border-right: 1px solid var(--sidebar-border);
+  }
+  .entete-interieur {
+    flex-direction: column;
+    align-items: stretch;
+    height: 100%;
+    padding: 12px;
+  }
+  .marque {
+    min-height: 44px;
+    padding: 0 8px;
+  }
+  .onglets ul {
+    display: grid;
+    gap: 2px;
+  }
+  .onglets a {
+    min-height: 36px;
+    padding: 6px 8px;
+    border-radius: var(--radius-md);
+    color: var(--sidebar-foreground);
+  }
+  .onglets a:hover {
+    background: var(--sidebar-accent);
+    color: var(--sidebar-accent-foreground);
+  }
+  .onglets a[aria-current="page"] {
+    background: var(--sidebar-accent);
+    color: var(--sidebar-accent-foreground);
+  }
+  .lien-reglages {
+    display: none;
+  }
+  /* Barre du haut de la colonne de contenu : les actions à droite */
+  .entete-fin {
+    position: fixed;
+    z-index: 10;
+    top: 0;
+    left: 240px;
+    right: 0;
+    height: 56px;
+    justify-content: flex-end;
+    padding: 0 24px;
+    background: color-mix(in oklch, var(--fond) 92%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--bordure);
+  }
+  body {
+    padding-left: 240px;
+    padding-top: 56px;
+  }
+}
 main {
   max-width: 1240px;
   margin: 0 auto;
@@ -406,31 +474,35 @@ main {
 .intro p {
   color: var(--texte-2);
 }
+/* Choix exclusif : onglets shadcn (TabsList) */
 .segments {
   display: inline-flex;
   flex-wrap: wrap;
-  gap: 4px;
-  padding: 4px;
-  border-radius: 22px;
-  background: var(--surface-2);
+  gap: 0;
+  padding: 3px;
+  border-radius: var(--radius-lg);
+  background: var(--muted);
   width: fit-content;
   max-width: 100%;
 }
 .segments button {
-  min-height: 36px;
-  padding: 6px 14px;
-  border: 0;
-  border-radius: 18px;
+  min-height: calc(var(--control-h) - 6px);
+  padding: 4px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
   background: transparent;
-  color: var(--texte-2);
-  font-weight: 700;
+  color: color-mix(in oklch, var(--foreground) 65%, transparent);
+  font-weight: 500;
   font-size: 14px;
   cursor: pointer;
 }
-.segments button[aria-pressed="true"] {
-  background: var(--surface);
+.segments button:hover {
   color: var(--texte);
-  box-shadow: var(--ombre);
+}
+.segments button[aria-pressed="true"] {
+  background: var(--background);
+  color: var(--texte);
+  box-shadow: var(--shadow-sm);
 }
 
 /* ---------- Scènes de bureau ---------- */
@@ -597,7 +669,7 @@ main {
   place-items: center;
   text-align: center;
   font-variant-numeric: tabular-nums;
-  font-weight: 800;
+  font-weight: 600;
   color: var(--texte);
 }
 @media (prefers-reduced-motion: reduce) {
@@ -632,7 +704,7 @@ main {
   gap: 10px;
 }
 .panneau-nom {
-  font-weight: 800;
+  font-weight: 600;
   font-size: 16px;
 }
 .panneau-etat {
@@ -668,9 +740,8 @@ main {
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 14px;
-  border-radius: var(--rayon);
-  background: var(--yeux-doux);
+  padding: 0 0 16px;
+  border-bottom: 1px solid var(--bordure);
 }
 .prochain .anneau {
   width: 64px;
@@ -683,8 +754,8 @@ main {
   height: 22px;
 }
 .prochain-titre {
-  font-size: 17px;
-  font-weight: 800;
+  font-size: 18px;
+  font-weight: 600;
   line-height: 1.25;
 }
 .prochain .pastille {
@@ -715,7 +786,7 @@ main {
   background: var(--surface);
 }
 .rythme-nom {
-  font-weight: 700;
+  font-weight: 600;
   font-size: 14px;
 }
 .rythme-detail {
@@ -723,7 +794,7 @@ main {
   color: var(--texte-2);
 }
 .rythme-dans {
-  font-weight: 800;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   font-size: 14px;
   text-align: right;
@@ -867,7 +938,7 @@ main {
 .chiffres dd {
   margin: 4px 0 0;
   font-size: 18px;
-  font-weight: 800;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 .chiffres small {
@@ -887,7 +958,7 @@ main {
   max-width: 380px;
   background: var(--surface);
   border: 1px solid var(--bordure);
-  border-radius: 18px;
+  border-radius: var(--radius-md);
   box-shadow: var(--ombre-forte);
   overflow: hidden;
 }
@@ -915,7 +986,7 @@ main {
 }
 .carte-titre {
   font-size: 17px;
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.3;
   margin: 4px 0;
 }
@@ -981,7 +1052,7 @@ main {
   text-align: center;
   padding: 28px 22px 22px;
   background: var(--surface);
-  border-radius: 22px;
+  border-radius: var(--radius-md);
   box-shadow: var(--ombre-forte);
 }
 .carte-pause .surtitre {
@@ -1019,7 +1090,7 @@ main {
   color: var(--bouger);
 }
 .idee-texte {
-  font-weight: 700;
+  font-weight: 600;
 }
 .idee .bouton {
   grid-column: 1 / -1;
@@ -1061,7 +1132,7 @@ main {
   padding: 16px;
   background: var(--surface);
   border: 1px solid var(--bordure);
-  border-radius: 18px;
+  border-radius: var(--radius-md);
   box-shadow: var(--ombre-forte);
 }
 @media (min-width: 820px) {
@@ -1126,7 +1197,7 @@ main {
   border: 0;
   border-radius: 10px;
   background: transparent;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 14px;
   color: var(--texte-2);
   text-align: left;
@@ -1217,7 +1288,7 @@ main {
   align-items: center;
   gap: 2px;
   border: 1px solid var(--bordure-ctrl);
-  border-radius: 18px;
+  border-radius: var(--radius-md);
   padding: 2px;
 }
 .pas button {
@@ -1226,7 +1297,7 @@ main {
   border: 0;
   border-radius: 16px;
   background: transparent;
-  font-weight: 800;
+  font-weight: 600;
   font-size: 17px;
   cursor: pointer;
 }
@@ -1236,7 +1307,7 @@ main {
 .pas output {
   min-width: 64px;
   text-align: center;
-  font-weight: 800;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 .pourquoi {
@@ -1272,7 +1343,7 @@ main {
   color: var(--texte-2);
 }
 .option-nom {
-  font-weight: 700;
+  font-weight: 600;
   font-size: 14.5px;
 }
 .option-detail {
@@ -1366,7 +1437,7 @@ main {
   padding: 0 12px;
   border-radius: 20px;
   border: 1px solid var(--bordure-ctrl);
-  font-weight: 700;
+  font-weight: 600;
   font-size: 14px;
 }
 .jours input:checked + span {
@@ -1392,7 +1463,7 @@ main {
   padding: 0 12px;
   border-radius: 10px;
   border: 1px solid var(--bordure-ctrl);
-  font-weight: 700;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 .sources {
@@ -1456,7 +1527,7 @@ main {
 .kpis dd {
   margin: 2px 0 0;
   font-size: 26px;
-  font-weight: 800;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
 }
@@ -1521,7 +1592,7 @@ main {
 }
 .barre-jour {
   font-size: 12.5px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--texte-2);
 }
 .barre-assis {
@@ -1568,7 +1639,7 @@ main {
 .curseur label {
   display: flex;
   justify-content: space-between;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 14px;
 }
 .curseur output {
@@ -1644,7 +1715,7 @@ main {
   fill: none;
 }
 .schema .cote {
-  stroke: var(--accent);
+  stroke: var(--soleil-accent);
   stroke-width: 2;
   fill: none;
 }
@@ -1694,7 +1765,7 @@ main {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 14px;
 }
 .progression .jauge {
@@ -1892,7 +1963,7 @@ main {
   }
 }
 .seance-figure {
-  border-radius: 22px;
+  border-radius: var(--radius-md);
   background: var(--surface-2);
   padding: 10px;
 }
@@ -1939,7 +2010,7 @@ main {
   justify-content: space-between;
   gap: 8px 12px;
   padding: 8px 12px 8px 8px;
-  border-radius: 18px;
+  border-radius: var(--radius-md);
   border: 2px solid transparent;
   background: var(--surface-2);
 }
@@ -2003,10 +2074,8 @@ main {
 .techniques legend {
   margin-bottom: 8px;
   font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--texte-2);
+  font-weight: 600;
+    color: var(--texte-2);
 }
 .technique {
   display: grid;
@@ -2042,7 +2111,7 @@ main {
   gap: 14px;
   min-height: 520px;
   padding: 22px 18px;
-  border-radius: 22px;
+  border-radius: var(--radius-md);
   background: var(--surface-2);
   text-align: center;
 }
@@ -2070,7 +2139,7 @@ main {
 .phase {
   min-height: 1.3em;
   font-size: 24px;
-  font-weight: 800;
+  font-weight: 600;
 }
 .phase-detail {
   color: var(--texte-2);
@@ -2093,10 +2162,8 @@ main {
 }
 .groupe-controle h3 {
   font-size: 13px;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--texte-2);
+  font-weight: 600;
+    color: var(--texte-2);
 }
 .controle .num {
   display: inline-grid;
@@ -2108,7 +2175,7 @@ main {
   background: var(--ill-haut);
   color: var(--ill-legging);
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 600;
   vertical-align: 1px;
 }
 
@@ -2131,7 +2198,7 @@ main {
   z-index: 30;
   max-width: calc(100% - 32px);
   padding: 12px 18px;
-  border-radius: 22px;
+  border-radius: var(--radius-md);
   background: var(--texte);
   color: var(--fond);
   font-weight: 600;

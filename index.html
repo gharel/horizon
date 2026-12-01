@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <meta name="darkreader-lock" />
-    <meta name="theme-color" content="#f4f2ec" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#101417" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
     <meta name="description" content="Horizon rappelle de regarder au loin, de se lever et de faire de vraies pauses pendant le travail sur écran. Yoga de bureau, respiration, réglage du poste. Tout reste sur votre appareil." />
     <title>Horizon</title>
     <link rel="manifest" href="manifest.webmanifest" />
@@ -34,7 +34,7 @@
         <symbol id="i-ecran" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2" /><path d="M8 21h8" /><path d="M12 17v4" /></symbol>
         <symbol id="i-soleil" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></symbol>
         <symbol id="i-lune" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></symbol>
-        <symbol id="i-systeme" viewBox="0 0 24 24"><path d="M20 16V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9m16 0H4m16 0 1.28 2.55a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45L4 16" /></symbol>
+        <symbol id="i-systeme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M12 18a6 6 0 0 0 0-12v12z" /></symbol>
         <symbol id="i-sourdine" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0" /><path d="M17 17H4a1 1 0 0 1-.74-1.673C4.59 13.956 6 12.499 6 8a6 6 0 0 1 .258-1.742" /><path d="m2 2 20 20" /><path d="M8.668 3.01A6 6 0 0 1 18 8c0 2.687.77 4.653 1.707 6.05" /></symbol>
         <symbol id="i-video" viewBox="0 0 24 24"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5" /><rect x="2" y="6" width="14" height="12" rx="2" /></symbol>
         <symbol id="i-clavier" viewBox="0 0 24 24"><path d="M10 8h.01" /><path d="M12 12h.01" /><path d="M14 8h.01" /><path d="M16 12h.01" /><path d="M18 8h.01" /><path d="M6 8h.01" /><path d="M7 16h10" /><path d="M8 12h.01" /><rect width="20" height="16" x="2" y="4" rx="2" /></symbol>
@@ -77,13 +77,14 @@
             <li><a href="#exercices" data-vue="exercices"><svg class="i"><use href="#i-debout" /></svg>Exercices</a></li>
             <li><a href="#respirer" data-vue="respirer"><svg class="i"><use href="#i-vent" /></svg>Respirer</a></li>
             <li><a href="#bilan" data-vue="bilan"><svg class="i"><use href="#i-bilan" /></svg>Bilan</a></li>
-            <li><a href="#poste" data-vue="poste"><svg class="i"><use href="#i-ecran" /></svg>Poste de travail</a></li>
-            <li><a href="#reglages" data-vue="reglages"><svg class="i"><use href="#i-reglages" /></svg>Réglages</a></li>
+            <li><a href="#poste" data-vue="poste"><svg class="i"><use href="#i-ecran" /></svg><span class="libelle-long">Poste de travail</span><span class="libelle-court">Poste</span></a></li>
+            <li class="seulement-large"><a href="#reglages" data-vue="reglages"><svg class="i"><use href="#i-reglages" /></svg>Réglages</a></li>
           </ul>
         </nav>
         <div class="entete-fin">
           <button id="bouton-installer" class="bouton bouton-secondaire bouton-compact" type="button" hidden>Installer</button>
-          <button id="bouton-theme" class="bouton bouton-secondaire bouton-icone" type="button" aria-label="Thème : celui du système. Changer de thème" title="Thème : celui du système. Changer de thème">
+          <a class="bouton bouton-discret bouton-icone lien-reglages" href="#reglages" data-vue="reglages" aria-label="Réglages" title="Réglages"><svg class="i"><use href="#i-reglages" /></svg></a>
+          <button id="bouton-theme" class="bouton bouton-discret bouton-icone" type="button" aria-label="Thème : celui du système. Changer de thème" title="Thème : celui du système. Changer de thème">
             <svg class="i"><use href="#i-systeme" /></svg>
           </button>
         </div>
