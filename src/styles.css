@@ -1911,10 +1911,10 @@ main {
   gap: 6px;
   margin-top: 8px;
 }
+/* Médaillons ronds à fond transparent : aucun fond carré derrière (il se voyait en sombre) */
 .miniatures .silhouette {
   width: 40px;
-  border-radius: 8px;
-  background: var(--surface);
+  border-radius: 50%;
 }
 .grille-exercices {
   display: grid;
