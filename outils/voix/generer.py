@@ -87,6 +87,12 @@ def finir(onde: np.ndarray, sr: int) -> np.ndarray:
     return onde * min(1.0, 10 ** (-1.5 / 20) / crete)
 
 
+def ecrire_manifeste(manifeste: dict) -> None:
+    """src/voix.json trié, en UTF-8 avec des fins de ligne LF (comme le reste du dépôt)."""
+    with open(MANIFESTE, "w", encoding="utf-8", newline="\n") as f:
+        f.write(json.dumps(dict(sorted(manifeste.items())), ensure_ascii=False, indent=1) + "\n")
+
+
 def main():
     textes = json.loads(TEXTES.read_text(encoding="utf-8"))
     phrases = {p["id"]: p["texte"] for pratique in textes.values() for etape in pratique["etapes"] for p in etape["phrases"]}
@@ -122,14 +128,12 @@ def main():
             subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(wav), "-ac", "1", "-ar", str(SR), "-b:a", "64k", str(SORTIE / f"{i}.mp3")], check=True)
         manifeste[i] = {"duree": round(len(onde) / SR, 2), "empreinte": empreinte(texte)}
         print(f"{i} : {'ok' if e == 0 else f'ÉCART {e:.0%} « {entendu} »'} ({len(onde) / SR:.1f} s)", flush=True)
-        MANIFESTE.write_text(json.dumps(dict(sorted(manifeste.items())), ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="
-")
+        ecrire_manifeste(manifeste)
     # Retire du manifeste et du dossier les phrases qui n'existent plus.
     for i in [i for i in manifeste if i not in phrases]:
         del manifeste[i]
         (SORTIE / f"{i}.mp3").unlink(missing_ok=True)
-    MANIFESTE.write_text(json.dumps(dict(sorted(manifeste.items())), ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="
-")
+    ecrire_manifeste(manifeste)
 
 
 if __name__ == "__main__":
