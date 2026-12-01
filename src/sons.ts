@@ -1,29 +1,34 @@
 // Sons d'ambiance, mélangés sur l'horloge audio (ils continuent d'un écran à l'autre et fenêtre réduite) :
-// - boucles sans couture (public/sons/<id>.m4a, préparées par outils/sons/) ;
-// - frappes de bol tibétain jouées au hasard, programmées à l'avance sur l'horloge audio ;
-// - bruits blanc, rose, brun et gris fabriqués à la volée : aucun fichier.
-// En option, au casque, chaque son est placé autour de l'auditeur (spatialisation HRTF) : à l'endroit choisi
-// (mode « Placés »), ou le long d'une trajectoire lente et fluide (mode « En mouvement »).
+// boucles sans couture (public/sons/<id>.m4a, préparées par outils/sons/) et bruits blanc, rose, brun et gris
+// fabriqués à la volée (aucun fichier). En option, au casque, chaque son est placé autour de l'auditeur
+// (src/spatialisation.ts). Bols, handpan et kalimba ont leur écran (src/instruments.ts).
 
+import { chargerSon } from "./fichiers-audio";
 import { ecrireStockage, lire } from "./outils";
-import { depuisXYZ, placementAleatoire as repartir, trajet, versXYZ, type Place } from "./coeur/spatial";
 import { contexteAudio, gardeLecture } from "./son";
+import { Spatialisation } from "./spatialisation";
 
 export type Groupe = "eau" | "nature" | "interieur" | "bruits";
 export type Bruit = "blanc" | "rose" | "brun" | "gris";
-export type ModeSpatial = "non" | "places" | "mouvement";
+
+export interface Credit {
+  auteur: string;
+  titre: string;
+  licence: "CC0" | "CC BY 4.0";
+  url: string;
+}
 
 export interface SonAmbiance {
   id: string;
   nom: string;
   icone: string;
   groupe: Groupe;
-  /** boucle : un fichier joué en boucle ; frappes : des frappes au hasard ; bruit : généré. */
-  type: "boucle" | "frappes" | "bruit";
-  /** Position autour de l'auditeur (x à droite, y en haut, z vers l'arrière), en mode spatialisé. */
+  /** boucle : un fichier joué en boucle ; bruit : généré. */
+  type: "boucle" | "bruit";
+  /** Position par défaut autour de l'auditeur (x à droite, y en haut, z vers l'arrière), au casque. */
   position?: [number, number, number];
   /** Crédit de l'enregistrement d'origine (Freesound). */
-  credit?: { auteur: string; titre: string; licence: "CC0" | "CC BY 4.0"; url: string };
+  credit?: Credit;
 }
 
 export const GROUPES: Record<Groupe, string> = { eau: "Eau", nature: "Nature", interieur: "Intérieur", bruits: "Bruits" };
@@ -33,6 +38,7 @@ export const SONS: SonAmbiance[] = [
   { id: "orage", nom: "Orage", icone: "#i-orage", groupe: "eau", type: "boucle", position: [-3, 2, -4], credit: { auteur: "Audeption", titre: "Thunderstorm with heavy rain1.wav", licence: "CC0", url: "https://freesound.org/s/425174/" } },
   { id: "vagues", nom: "Vagues", icone: "#i-vagues", groupe: "eau", type: "boucle", position: [0, 0, -5], credit: { auteur: "Luftrum", titre: "oceanwavescrushing.wav", licence: "CC BY 4.0", url: "https://freesound.org/s/48412/" } },
   { id: "riviere", nom: "Rivière", icone: "#i-gouttes", groupe: "eau", type: "boucle", position: [-2, -0.5, -1], credit: { auteur: "gluckose", titre: "stream2.wav", licence: "CC0", url: "https://freesound.org/s/333987/" } },
+  { id: "baleines", nom: "Chants de baleines", icone: "#i-poisson", groupe: "eau", type: "boucle", position: [-2, -1, -3], credit: { auteur: "MBARI_MARS", titre: "MARS_20161221h00_HS2P1.wav", licence: "CC BY 4.0", url: "https://freesound.org/s/498708/" } },
   { id: "cascade", nom: "Cascade", icone: "#i-cascade", groupe: "eau", type: "boucle", position: [3, 0, -3], credit: { auteur: "InspectorJ", titre: "Waterfall, Small, B.wav", licence: "CC BY 4.0", url: "https://freesound.org/s/365921/" } },
   { id: "vent", nom: "Vent", icone: "#i-vent", groupe: "nature", type: "boucle", position: [0, 1, 2], credit: { auteur: "felix.blume", titre: "Wind blowing in a field in Texas, USA", licence: "CC0", url: "https://freesound.org/s/217506/" } },
   { id: "feuillage", nom: "Feuillage", icone: "#i-arbre", groupe: "nature", type: "boucle", position: [0, 3, 0], credit: { auteur: "Cinetony", titre: "Leaves rustle in the wind", licence: "CC0", url: "https://freesound.org/s/575380/" } },
@@ -43,8 +49,10 @@ export const SONS: SonAmbiance[] = [
   { id: "grenouilles", nom: "Grenouilles", icone: "#i-lune", groupe: "nature", type: "boucle", position: [-3, -0.5, -2], credit: { auteur: "trouby", titre: "frogs at summer night", licence: "CC BY 4.0", url: "https://freesound.org/s/379828/" } },
   { id: "feu", nom: "Feu de cheminée", icone: "#i-flamme", groupe: "interieur", type: "boucle", position: [0, -0.5, -1.5], credit: { auteur: "NomadApe", titre: "Fire crackling in fireplace", licence: "CC0", url: "https://freesound.org/s/444920/" } },
   { id: "ronron", nom: "Chat qui ronronne", icone: "#i-chat", groupe: "interieur", type: "boucle", position: [0.6, -0.3, -0.4], credit: { auteur: "DudeAwesome", titre: "Cat Pur Purring Snoring Sleeping", licence: "CC BY 4.0", url: "https://freesound.org/s/790281/" } },
-  { id: "bol", nom: "Bol tibétain", icone: "#i-bol", groupe: "interieur", type: "frappes", position: [0, 0, -2], credit: { auteur: "FlashTrauma", titre: "Tibetan Singing Bowl", licence: "CC0", url: "https://freesound.org/s/398285/" } },
   { id: "carillon", nom: "Carillon à vent", icone: "#i-cloche", groupe: "interieur", type: "boucle", position: [1.5, 2, -1], credit: { auteur: "giddster", titre: "Wind chimes 1", licence: "CC0", url: "https://freesound.org/s/437337/" } },
+  { id: "cristal", nom: "Bol de cristal", icone: "#i-cristal", groupe: "interieur", type: "boucle", position: [-1.5, 1, -1.5], credit: { auteur: "juskiddink", titre: "Quartz crystal singing bowl.wav", licence: "CC BY 4.0", url: "https://freesound.org/s/129219/" } },
+  { id: "tambour", nom: "Tambour chamanique lent", icone: "#i-tambour", groupe: "interieur", type: "boucle", position: [0, -0.5, -2.5], credit: { auteur: "George_Papargyris", titre: "Shamanic drum multiple strikes (64cm/26-inch)", licence: "CC BY 4.0", url: "https://freesound.org/s/837231/" } },
+  { id: "cafe", nom: "Café", icone: "#i-tasse", groupe: "interieur", type: "boucle", position: [1, 0, 2.5], credit: { auteur: "AwenAudio", titre: "MS-STEREO Coffee Shop, 6 People, low chatter", licence: "CC0", url: "https://freesound.org/s/403066/" } },
   { id: "blanc", nom: "Bruit blanc", icone: "#i-bruit", groupe: "bruits", type: "bruit" },
   { id: "rose", nom: "Bruit rose", icone: "#i-bruit", groupe: "bruits", type: "bruit" },
   { id: "brun", nom: "Bruit brun", icone: "#i-bruit", groupe: "bruits", type: "bruit" },
@@ -52,34 +60,17 @@ export const SONS: SonAmbiance[] = [
 ];
 
 const CLE = "horizon:sons";
-const CLE_CASQUE = "horizon:sons-casque";
-const CLE_POSITIONS = "horizon:sons-positions";
-const CLE_TIRAGE = "horizon:sons-tirage";
 const VOLUME_DEFAUT = 0.6;
-/**
- * Frappes de bol : un enregistrement parmi trois, toutes les 6 à 14 s (chaque frappe résonne 11 à 13 s :
- * elles se chevauchent un peu), et une fois sur cinq une seconde frappe plus douce 2,5 à 4 s après.
- */
-const FRAPPES = ["bol-1", "bol-2", "bol-3"];
-const ECART_FRAPPES: [number, number] = [6, 14];
-const REPRISE = 0.2;
 
-type Source = AudioBufferSourceNode & { fin?: number };
 interface Actif {
   gain: GainNode;
-  sources: Source[];
-  panner: PannerNode | null;
-  remplissage?: number;
-  /** Mode En mouvement : instant (horloge audio) jusqu'où la trajectoire est déjà programmée. */
-  finTrajet?: number;
+  source: AudioBufferSourceNode;
 }
 
-const tampons = new Map<string, Promise<AudioBuffer | null>>();
 const actifs = new Map<string, Actif>();
 const ecouteurs = new Set<() => void>();
 let maitre: GainNode | null = null;
 let arretPrevu: { fin: number; minuterie: number } | null = null;
-let minuterieMouvement: number | null = null;
 
 const volumes = (): Record<string, number> => lire<Record<string, number>>(CLE, {});
 export const volumeDe = (id: string) => volumes()[id] ?? VOLUME_DEFAUT;
@@ -87,29 +78,6 @@ export const estActif = (id: string) => actifs.has(id);
 export const sonsActifs = () => [...actifs.keys()];
 export const finPrevue = () => arretPrevu?.fin ?? null;
 const son = (id: string) => SONS.find((s) => s.id === id)!;
-
-/** Mode de spatialisation (l'ancien interrupteur « au casque » activé vaut « Placés »). */
-export function modeSpatial(): ModeSpatial {
-  const v = lire<unknown>(CLE_CASQUE, "non");
-  return v === true ? "places" : v === "places" || v === "mouvement" ? v : "non";
-}
-export const estSpatialisable = (id: string) => Boolean(son(id).position);
-const tirage = () => lire<number>(CLE_TIRAGE, 0);
-const hauteur = (id: string) => son(id).position?.[1] ?? 0;
-
-/** Place choisie pour un son, ou sa place par défaut. */
-export function placeDe(id: string): Place {
-  const p = lire<Record<string, Place>>(CLE_POSITIONS, {})[id];
-  if (p) return p;
-  const [x, , z] = son(id).position ?? [0, 0, -2];
-  return depuisXYZ(x, z);
-}
-
-/** Où se trouve le son à cet instant : à sa place (Placés) ou sur sa trajectoire (En mouvement). */
-export function placeActuelle(id: string): Place {
-  const ctx = contexteAudio();
-  return modeSpatial() === "mouvement" && ctx ? trajet(id, tirage(), ctx.currentTime) : placeDe(id);
-}
 
 export function surSons(ecouteur: () => void) {
   ecouteurs.add(ecouteur);
@@ -120,7 +88,9 @@ function prevenir() {
   ecouteurs.forEach((e) => e());
 }
 
-function sortie(ctx: AudioContext): GainNode {
+function sortie(): GainNode | null {
+  const ctx = contexteAudio();
+  if (!ctx) return null;
   if (!maitre) {
     maitre = ctx.createGain();
     maitre.connect(ctx.destination);
@@ -128,20 +98,8 @@ function sortie(ctx: AudioContext): GainNode {
   return maitre;
 }
 
-function charger(ctx: AudioContext, fichier: string): Promise<AudioBuffer | null> {
-  let p = tampons.get(fichier);
-  if (!p) {
-    p = fetch(`sons/${fichier}.m4a`)
-      .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
-      .then((a) => ctx.decodeAudioData(a))
-      .catch(() => {
-        tampons.delete(fichier);
-        return null;
-      });
-    tampons.set(fichier, p);
-  }
-  return p;
-}
+/** Spatialisation des sons (réglages horizon:sons-casque, -positions, -tirage, -vitesse). */
+export const spatialSons = new Spatialisation("horizon:sons", (id) => SONS.find((s) => s.id === id)?.position, contexteAudio, sortie, prevenir);
 
 const ecartType = (x: Float32Array) => Math.sqrt(x.reduce((s, v) => s + v * v, 0) / x.length);
 
@@ -188,62 +146,15 @@ export function fabriquerBruit(ctx: BaseAudioContext, sorte: Bruit, alea: () => 
   return tampon;
 }
 
-function brancher(ctx: AudioContext, s: SonAmbiance, a: Actif) {
-  a.gain.disconnect();
-  a.panner?.disconnect();
-  a.panner = null;
-  a.finTrajet = undefined;
-  if (modeSpatial() !== "non" && s.position) {
-    const [x, y, z] = versXYZ(placeActuelle(s.id), hauteur(s.id));
-    a.panner = new PannerNode(ctx, {
-      panningModel: "HRTF",
-      distanceModel: "inverse",
-      refDistance: 1,
-      positionX: x,
-      positionY: y,
-      positionZ: z,
-      channelCount: 1,
-      channelCountMode: "explicit",
-    });
-    a.gain.connect(a.panner).connect(sortie(ctx));
-  } else a.gain.connect(sortie(ctx));
-}
-
-/** Programme les frappes de bol des quatre prochaines minutes sur l'horloge audio, puis recommence. */
-async function programmerFrappes(ctx: AudioContext, a: Actif, depuis: number) {
-  const bols = (await Promise.all(FRAPPES.map((f) => charger(ctx, f)))).filter((b): b is AudioBuffer => b !== null);
-  if (!bols.length || actifs.get("bol") !== a) return;
-  let t = Math.max(depuis, ctx.currentTime + 0.3);
-  a.sources = a.sources.filter((s) => (s.fin ?? 0) > ctx.currentTime);
-  const frapper = (quand: number, volume: number) => {
-    const src: Source = ctx.createBufferSource();
-    src.buffer = bols[Math.floor(Math.random() * bols.length)];
-    src.playbackRate.value = 0.97 + Math.random() * 0.06;
-    const g = ctx.createGain();
-    g.gain.value = volume;
-    src.connect(g).connect(a.gain);
-    src.start(quand);
-    src.fin = quand + src.buffer.duration;
-    a.sources.push(src);
-  };
-  while (t < ctx.currentTime + 240) {
-    frapper(t, 0.75 + Math.random() * 0.25);
-    // Parfois, une seconde frappe plus douce juste après, comme le ferait une main.
-    if (Math.random() < REPRISE) frapper(t + 2.5 + Math.random() * 1.5, 0.45 + Math.random() * 0.2);
-    t += ECART_FRAPPES[0] + Math.random() * (ECART_FRAPPES[1] - ECART_FRAPPES[0]);
-  }
-  a.remplissage = window.setTimeout(() => void programmerFrappes(ctx, a, t), 60_000);
-}
-
 /** Lance un son en fondu. Renvoie false s'il n'a pas pu être chargé. */
 export async function demarrerSon(id: string): Promise<boolean> {
   const ctx = contexteAudio();
   const s = son(id);
   if (!ctx || actifs.has(id)) return actifs.has(id);
-  const tampon = s.type === "boucle" ? await charger(ctx, id) : s.type === "bruit" ? fabriquerBruit(ctx, id as Bruit) : null;
-  if (s.type === "boucle" && !tampon) return false;
+  const tampon = s.type === "boucle" ? await chargerSon(ctx, id) : fabriquerBruit(ctx, id as Bruit);
+  if (!tampon) return false;
   if (actifs.has(id)) return true;
-  const m = sortie(ctx);
+  const m = sortie()!;
   if (!arretPrevu) {
     m.gain.cancelScheduledValues(ctx.currentTime);
     m.gain.setValueAtTime(1, ctx.currentTime);
@@ -251,19 +162,14 @@ export async function demarrerSon(id: string): Promise<boolean> {
   const gain = ctx.createGain();
   gain.gain.setValueAtTime(0, ctx.currentTime);
   gain.gain.linearRampToValueAtTime(volumeDe(id), ctx.currentTime + 1.5);
-  const a: Actif = { gain, sources: [], panner: null };
-  actifs.set(id, a);
-  brancher(ctx, s, a);
-  if (tampon) {
-    const source = ctx.createBufferSource();
-    source.buffer = tampon;
-    source.loop = true;
-    source.connect(gain);
-    // Départ au hasard dans la boucle : deux écoutes ne commencent pas pareil.
-    source.start(ctx.currentTime, Math.random() * tampon.duration);
-    a.sources.push(source);
-  } else void programmerFrappes(ctx, a, ctx.currentTime + 0.3);
-  programmerMouvement();
+  const source = ctx.createBufferSource();
+  source.buffer = tampon;
+  source.loop = true;
+  source.connect(gain);
+  // Départ au hasard dans la boucle : deux écoutes ne commencent pas pareil.
+  source.start(ctx.currentTime, Math.random() * tampon.duration);
+  actifs.set(id, { gain, source });
+  spatialSons.brancher(id, gain);
   prevenir();
   return true;
 }
@@ -273,20 +179,18 @@ export function arreterSon(id: string, fondu = 0.8) {
   const a = actifs.get(id);
   if (!a) return;
   actifs.delete(id);
-  if (a.remplissage) clearTimeout(a.remplissage);
-  const arret = (ctx?.currentTime ?? 0) + fondu + 0.05;
+  spatialSons.debrancher(id);
+  const t = ctx?.currentTime ?? 0;
   if (ctx) {
-    a.gain.gain.cancelScheduledValues(ctx.currentTime);
-    a.gain.gain.setValueAtTime(a.gain.gain.value, ctx.currentTime);
-    a.gain.gain.linearRampToValueAtTime(0, ctx.currentTime + fondu);
+    a.gain.gain.cancelScheduledValues(t);
+    a.gain.gain.setValueAtTime(a.gain.gain.value, t);
+    a.gain.gain.linearRampToValueAtTime(0, t + fondu);
   }
-  a.sources.forEach((s) => {
-    try {
-      s.stop(ctx ? arret : 0);
-    } catch {
-      // Déjà arrêtée.
-    }
-  });
+  try {
+    a.source.stop(ctx ? t + fondu + 0.05 : 0);
+  } catch {
+    // Déjà arrêtée.
+  }
   if (actifs.size === 0) annulerMinuterie();
   prevenir();
 }
@@ -296,86 +200,6 @@ export function reglerVolume(id: string, v: number) {
   const ctx = contexteAudio();
   const a = actifs.get(id);
   if (a && ctx) a.gain.gain.setTargetAtTime(v, ctx.currentTime, 0.05);
-}
-
-/** Change le mode de spatialisation, y compris pour les sons en cours. */
-export function regleModeSpatial(mode: ModeSpatial) {
-  ecrireStockage(CLE_CASQUE, mode);
-  const ctx = contexteAudio();
-  if (ctx) actifs.forEach((a, id) => brancher(ctx, son(id), a));
-  programmerMouvement();
-  prevenir();
-}
-
-function poser(ctx: AudioContext, a: Actif, id: string, p: Place, lissage = 0.08) {
-  if (!a.panner) return;
-  const [x, y, z] = versXYZ(p, hauteur(id));
-  const t = ctx.currentTime;
-  for (const [param, v] of [
-    [a.panner.positionX, x],
-    [a.panner.positionY, y],
-    [a.panner.positionZ, z],
-  ] as const) {
-    param.cancelScheduledValues(t);
-    param.setTargetAtTime(v, t, lissage);
-  }
-}
-
-/** Mode Placés : place un son (et la retient). */
-export function placerSon(id: string, p: Place) {
-  ecrireStockage(CLE_POSITIONS, { ...lire<Record<string, Place>>(CLE_POSITIONS, {}), [id]: p });
-  const ctx = contexteAudio();
-  const a = actifs.get(id);
-  if (ctx && a && modeSpatial() === "places") poser(ctx, a, id, p);
-}
-
-/** Bouton « Aléatoire » : nouvelles places pour les sons en cours, ou nouvelles trajectoires en mouvement. */
-export function hasarder() {
-  const ctx = contexteAudio();
-  if (modeSpatial() === "mouvement") {
-    ecrireStockage(CLE_TIRAGE, tirage() + 1);
-    programmerMouvement(true);
-  } else {
-    const ids = sonsActifs().filter(estSpatialisable);
-    const nouvelles = repartir(ids);
-    ecrireStockage(CLE_POSITIONS, { ...lire<Record<string, Place>>(CLE_POSITIONS, {}), ...nouvelles });
-    if (ctx) ids.forEach((id) => poser(ctx, actifs.get(id)!, id, nouvelles[id], 0.4));
-  }
-  prevenir();
-}
-
-/**
- * Mode En mouvement : programme deux minutes de trajectoire par son (un point toutes les 0,25 s, reliés en
- * ligne droite) sur l'horloge audio, et prolonge toutes les 20 s. Fenêtre réduite, même si le navigateur
- * ralentit les minuteries, le mouvement reste fluide.
- */
-function programmerMouvement(depuisMaintenant = false) {
-  if (minuterieMouvement !== null) clearTimeout(minuterieMouvement);
-  minuterieMouvement = null;
-  const ctx = contexteAudio();
-  if (!ctx || modeSpatial() !== "mouvement" || actifs.size === 0) return;
-  const maintenant = ctx.currentTime;
-  actifs.forEach((a, id) => {
-    const p = a.panner;
-    if (!p) return;
-    if (depuisMaintenant || a.finTrajet === undefined || a.finTrajet < maintenant) {
-      for (const param of [p.positionX, p.positionY, p.positionZ]) {
-        param.cancelScheduledValues(maintenant);
-        param.setValueAtTime(param.value, maintenant);
-      }
-      a.finTrajet = maintenant;
-    }
-    if (a.finTrajet > maintenant + 60) return;
-    const y = hauteur(id);
-    for (let t = a.finTrajet + 0.25; t <= maintenant + 120; t += 0.25) {
-      const [x, , z] = versXYZ(trajet(id, tirage(), t), y);
-      p.positionX.linearRampToValueAtTime(x, t);
-      p.positionY.linearRampToValueAtTime(y, t);
-      p.positionZ.linearRampToValueAtTime(z, t);
-      a.finTrajet = t;
-    }
-  });
-  minuterieMouvement = window.setTimeout(() => programmerMouvement(), 20_000);
 }
 
 export function toutArreter(fondu = 0.8) {
