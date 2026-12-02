@@ -1,4 +1,4 @@
-"""Génère la voix guidée de Méditer : un MP3 par phrase dans public/voix/, et src/voix.json (durée, empreinte du texte).
+"""Génère la voix guidée de Méditer, de Respirer et des séances : un MP3 par phrase dans public/voix/, et src/voix.json (durée, empreinte du texte).
 
 Voix : Chatterbox Multilingual (Resemble AI, licence MIT), clonée depuis outils/voix/reference.wav, extrait du corpus
 FLEURS-R de Google (français, CC BY 4.0). Chaque phrase est transcrite (faster-whisper) et refaite tant que le texte
@@ -10,11 +10,9 @@ Installation : voir outils/voix/README.md.
 
 import json
 import pathlib
-import re
 import subprocess
 import sys
 import tempfile
-import unicodedata
 
 import librosa
 import numpy as np
@@ -24,9 +22,14 @@ import torch
 from chatterbox.mtl_tts import ChatterboxMultilingualTTS
 from faster_whisper import WhisperModel
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "audio"))
+from proprete import MARGE_VERIFICATION, apres_la_phrase, couper_queue, fin_douce, mots_intacts, mots_normalises, nettoyer_voix, parasites  # noqa: E402
+
 RACINE = pathlib.Path(__file__).resolve().parents[2]
 TEXTES = RACINE / "src" / "meditations.json"
 SOUFFLE = RACINE / "src" / "souffle.json"
+# Voix des séances guidées (pause guidée) : nom de chaque posture, ses trois consignes, et les transitions.
+SEANCES = RACINE / "src" / "seances-voix.json"
 MANIFESTE = RACINE / "src" / "voix.json"
 SORTIE = RACINE / "public" / "voix"
 REFERENCE = pathlib.Path(__file__).with_name("reference.wav")
@@ -77,12 +80,7 @@ def dicible(texte: str) -> str:
     return t if t[-1] in ".!?" else t + "."
 
 
-def mots(t: str) -> list[str]:
-    """Mots comparables à l'oreille : sans accents, et les finales qui se prononcent pareil confondues
-    (« inspirez », « inspirer », « inspiré » ; « vide », « vides »)."""
-    t = unicodedata.normalize("NFKD", t.lower().replace("’", "'"))
-    brut = re.findall(r"[a-z]+", "".join(c for c in t if not unicodedata.combining(c)).replace("'", " "))
-    return [re.sub(r"(ez|er|ees|ee|es|e)$", "e", m) if len(m) > 3 else m for m in brut]
+mots = mots_normalises
 
 
 def erreur(ref: list[str], hyp: list[str]) -> float:
@@ -111,10 +109,57 @@ def finir(onde: np.ndarray, sr: int, profil: dict) -> np.ndarray:
     return onde * min(1.0, 10 ** (-1.5 / 20) / crete)
 
 
+# Version du nettoyage (outils/audio/proprete.py) : un test vérifie que chaque phrase l'a reçu.
+PROPRE = 1
+
+
+def mots_entendus(asr, onde: np.ndarray) -> tuple[str, list[tuple[float, float]]]:
+    """Transcription et bornes de chaque mot (s)."""
+    segments = asr.transcribe(librosa.resample(onde, orig_sr=SR, target_sr=16000), language="fr", beam_size=5, word_timestamps=True)[0]
+    texte, bornes = [], []
+    for s in segments:
+        texte.append(s.text)
+        bornes += [(w.start, w.end) for w in (s.words or [])]
+    return " ".join(texte), bornes
+
+
+def transcripteur(asr):
+    """Transcription simple d'une onde (pour le garde-fou de couper_queue)."""
+    return lambda onde: " ".join(s.text for s in asr.transcribe(librosa.resample(onde, orig_sr=SR, target_sr=16000), language="fr", beam_size=5)[0])
+
+
 def ecrire_manifeste(manifeste: dict) -> None:
     """src/voix.json trié, en UTF-8 avec des fins de ligne LF (comme le reste du dépôt)."""
     with open(MANIFESTE, "w", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps(dict(sorted(manifeste.items())), ensure_ascii=False, indent=1) + "\n")
+
+
+def nettoyer_existants(phrases: dict, manifeste: dict, seulement: list[str] | None = None) -> None:
+    """--nettoyer : nettoie les MP3 déjà enregistrés sans les réenregistrer (même prise, même voix). Garantie : du
+    début du premier mot à la fin du dernier, l'onde reste identique ; sinon la phrase garde son ancien fichier."""
+    asr = WhisperModel("small", device="cpu", compute_type="int8")
+    for i, texte in phrases.items():
+        f = SORTIE / f"{i}.mp3"
+        if not f.exists() or (seulement and i not in seulement) or (not seulement and manifeste.get(i, {}).get("propre") == PROPRE):
+            continue
+        onde, _ = librosa.load(f, sr=SR, mono=True)
+        _, bornes = mots_entendus(asr, onde)
+        propre, retires = nettoyer_voix(onde, SR, bornes)
+        if not mots_intacts(onde, propre, nettoyer_voix.decalage, bornes, SR):
+            print(f"{i} : GARDÉ TEL QUEL, le nettoyage toucherait un mot", flush=True)
+            continue
+        bornes_propre = [(a - nettoyer_voix.decalage, b - nettoyer_voix.decalage) for a, b in bornes]
+        propre, queue = couper_queue(propre, SR, bornes_propre, texte, transcripteur(asr))
+        propre = fin_douce(propre, SR, bornes_propre)
+        _, bornes2 = mots_entendus(asr, propre)
+        restes = parasites(propre, SR, bornes2, MARGE_VERIFICATION) + [p for p in [apres_la_phrase(propre, SR, bornes2)] if p]
+        with tempfile.TemporaryDirectory() as dossier:
+            wav = pathlib.Path(dossier) / "p.wav"
+            sf.write(wav, propre, SR)
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(wav), "-ac", "1", "-ar", str(SR), "-b:a", "64k", "-compression_level", "0", str(f)], check=True)
+        manifeste[i] = {**manifeste[i], "duree": round(len(propre) / SR, 2), "propre": PROPRE}
+        print(f"{i} : {len(retires)} parasite(s) retiré(s)" + (f", queue de {queue:.2f} s coupée" if queue else "") + f", {len(onde) / SR:.2f} s -> {len(propre) / SR:.2f} s" + (f", RESTE {restes[0]}" if restes else ""), flush=True)
+        ecrire_manifeste(manifeste)
 
 
 def main():
@@ -122,7 +167,11 @@ def main():
     phrases = {p["id"]: p["texte"] for pratique in textes.values() for etape in pratique["etapes"] for p in etape["phrases"]}
     souffle = {c["id"]: c["texte"] for c in json.loads(SOUFFLE.read_text(encoding="utf-8"))}
     phrases |= souffle
+    phrases |= {c["id"]: c["texte"] for c in json.loads(SEANCES.read_text(encoding="utf-8"))}
     manifeste = json.loads(MANIFESTE.read_text(encoding="utf-8")) if MANIFESTE.exists() else {}
+    if "--nettoyer" in sys.argv:
+        nettoyer_existants(phrases, manifeste, [a for a in sys.argv[1:] if not a.startswith("--")])
+        return
     demandes = [a for a in sys.argv[1:] if not a.startswith("--")]
     a_faire = [
         i
@@ -150,9 +199,18 @@ def main():
                 w = trouves[0]
                 brute = brute[max(0, int((w.start - 0.08) * modele.sr)) : int((w.end + 0.15) * modele.sr)]
             onde = finir(brute, modele.sr, profil)
-            # Vérification sur le fichier final, tel qu'il sera entendu.
-            entendu = " ".join(s.text for s in asr.transcribe(librosa.resample(onde, orig_sr=SR, target_sr=16000), language="fr", beam_size=5)[0])
+            # Propreté : souffles, bruits de bouche et clics hors des mots effacés (outils/audio/proprete.py).
+            _, bornes = mots_entendus(asr, onde)
+            onde, _ = nettoyer_voix(onde, SR, bornes)
+            onde, _ = couper_queue(onde, SR, bornes, texte, transcripteur(asr))
+            onde = fin_douce(onde, SR, bornes)
+            # Vérification sur le fichier final, tel qu'il sera entendu : les mots, puis la propreté.
+            entendu, bornes = mots_entendus(asr, onde)
             e = erreur(mots(texte), mots(entendu))
+            restes = parasites(onde, SR, bornes, MARGE_VERIFICATION) + [p for p in [apres_la_phrase(onde, SR, bornes)] if p]
+            if restes:
+                print(f"{i} : prise {essai + 1} écartée, {restes[0]}", flush=True)
+                e += 1
             # Méditer : la première prise juste. Souffle : parmi les prises justes, la plus lente (mot le plus long).
             cle = (e, -len(onde) if i in souffle else 0)
             if meilleur is None or cle < meilleur[0]:
@@ -167,7 +225,7 @@ def main():
             wav = pathlib.Path(dossier) / "p.wav"
             sf.write(wav, onde, SR)
             subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(wav), "-ac", "1", "-ar", str(SR), "-b:a", "64k", str(SORTIE / f"{i}.mp3")], check=True)
-        manifeste[i] = {"duree": round(len(onde) / SR, 2), "empreinte": empreinte(texte)}
+        manifeste[i] = {"duree": round(len(onde) / SR, 2), "empreinte": empreinte(texte), "propre": PROPRE}
         print(f"{i} : {'ok' if e == 0 else f'ÉCART {e:.0%} « {entendu} »'} ({len(onde) / SR:.1f} s)", flush=True)
         ecrire_manifeste(manifeste)
     # Retire du manifeste et du dossier les phrases qui n'existent plus.

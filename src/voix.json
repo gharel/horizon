@@ -1,150 +1,402 @@
 {
+ "pose-brasCroise-0": {
+  "duree": 0.93,
+  "empreinte": "c5909cfb",
+  "propre": 1
+ },
+ "pose-brasCroise-1": {
+  "duree": 2.52,
+  "empreinte": "35697f3e",
+  "propre": 1
+ },
+ "pose-brasCroise-2": {
+  "duree": 3.93,
+  "empreinte": "c48e6856",
+  "propre": 1
+ },
+ "pose-brasCroise-3": {
+  "duree": 2.81,
+  "empreinte": "3d952ddb",
+  "propre": 1
+ },
+ "pose-epaules-0": {
+  "duree": 1.17,
+  "empreinte": "6f4d54c8",
+  "propre": 1
+ },
+ "pose-epaules-1": {
+  "duree": 1.64,
+  "empreinte": "6f9e5f4b",
+  "propre": 1
+ },
+ "pose-epaules-2": {
+  "duree": 4.91,
+  "empreinte": "542f251f",
+  "propre": 1
+ },
+ "pose-epaules-3": {
+  "duree": 2.21,
+  "empreinte": "ba6b2880",
+  "propre": 1
+ },
+ "pose-inclinaisonLaterale-0": {
+  "duree": 1.14,
+  "empreinte": "8fa03386",
+  "propre": 1
+ },
+ "pose-inclinaisonLaterale-1": {
+  "duree": 2.03,
+  "empreinte": "87088b28",
+  "propre": 1
+ },
+ "pose-inclinaisonLaterale-2": {
+  "duree": 4.11,
+  "empreinte": "029e90d9",
+  "propre": 1
+ },
+ "pose-inclinaisonLaterale-3": {
+  "duree": 2.87,
+  "empreinte": "abaf6f05",
+  "propre": 1
+ },
+ "pose-menton-0": {
+  "duree": 1.22,
+  "empreinte": "e479b2c3",
+  "propre": 1
+ },
+ "pose-menton-1": {
+  "duree": 1.18,
+  "empreinte": "89ed9e95",
+  "propre": 1
+ },
+ "pose-menton-2": {
+  "duree": 4.16,
+  "empreinte": "8fa268a6",
+  "propre": 1
+ },
+ "pose-menton-3": {
+  "duree": 2.49,
+  "empreinte": "2dd63aee",
+  "propre": 1
+ },
+ "pose-nuque-0": {
+  "duree": 1.27,
+  "empreinte": "1201c856",
+  "propre": 1
+ },
+ "pose-nuque-1": {
+  "duree": 2.03,
+  "empreinte": "ff6afdb3",
+  "propre": 1
+ },
+ "pose-nuque-2": {
+  "duree": 5.06,
+  "empreinte": "68289b57",
+  "propre": 1
+ },
+ "pose-nuque-3": {
+  "duree": 2.59,
+  "empreinte": "a1c04347",
+  "propre": 1
+ },
+ "pose-poignets-0": {
+  "duree": 1.23,
+  "empreinte": "34a14674",
+  "propre": 1
+ },
+ "pose-poignets-1": {
+  "duree": 2.51,
+  "empreinte": "3bac2960",
+  "propre": 1
+ },
+ "pose-poignets-2": {
+  "duree": 2.75,
+  "empreinte": "3987fa41",
+  "propre": 1
+ },
+ "pose-poignets-3": {
+  "duree": 2.85,
+  "empreinte": "0072c42d",
+  "propre": 1
+ },
+ "pose-regardLoin-0": {
+  "duree": 0.93,
+  "empreinte": "96b7c7ec",
+  "propre": 1
+ },
+ "pose-regardLoin-1": {
+  "duree": 2.83,
+  "empreinte": "fd5be671",
+  "propre": 1
+ },
+ "pose-regardLoin-2": {
+  "duree": 4.38,
+  "empreinte": "6ec6d49a",
+  "propre": 1
+ },
+ "pose-regardLoin-3": {
+  "duree": 3.64,
+  "empreinte": "1679a968",
+  "propre": 1
+ },
+ "pose-respiration-0": {
+  "duree": 1.32,
+  "empreinte": "e64a8cc7",
+  "propre": 1
+ },
+ "pose-respiration-1": {
+  "duree": 2.62,
+  "empreinte": "855c1d31",
+  "propre": 1
+ },
+ "pose-respiration-2": {
+  "duree": 2.59,
+  "empreinte": "f21700ec",
+  "propre": 1
+ },
+ "pose-respiration-3": {
+  "duree": 3.26,
+  "empreinte": "341fd3a6",
+  "propre": 1
+ },
+ "pose-torsion-0": {
+  "duree": 1.05,
+  "empreinte": "dd3d265d",
+  "propre": 1
+ },
+ "pose-torsion-1": {
+  "duree": 1.73,
+  "empreinte": "b97327a5",
+  "propre": 1
+ },
+ "pose-torsion-2": {
+  "duree": 3.37,
+  "empreinte": "cee3baa8",
+  "propre": 1
+ },
+ "pose-torsion-3": {
+  "duree": 3.44,
+  "empreinte": "bc8e79ba",
+  "propre": 1
+ },
+ "pose-triceps-0": {
+  "duree": 1.29,
+  "empreinte": "7d965c6f",
+  "propre": 1
+ },
+ "pose-triceps-1": {
+  "duree": 3.53,
+  "empreinte": "5c95f478",
+  "propre": 1
+ },
+ "pose-triceps-2": {
+  "duree": 2.99,
+  "empreinte": "8027497c",
+  "propre": 1
+ },
+ "pose-triceps-3": {
+  "duree": 3.18,
+  "empreinte": "dbe4bff1",
+  "propre": 1
+ },
  "regard-01": {
-  "duree": 4.18,
-  "empreinte": "5614f35f"
+  "duree": 3.67,
+  "empreinte": "5614f35f",
+  "propre": 1
  },
  "regard-02": {
-  "duree": 4.71,
-  "empreinte": "1b9268e0"
+  "duree": 3.92,
+  "empreinte": "1b9268e0",
+  "propre": 1
  },
  "regard-03": {
   "duree": 1.83,
-  "empreinte": "cfab7960"
+  "empreinte": "cfab7960",
+  "propre": 1
  },
  "regard-04": {
   "duree": 3.15,
-  "empreinte": "2f9f5bf3"
+  "empreinte": "2f9f5bf3",
+  "propre": 1
  },
  "regard-05": {
-  "duree": 3.16,
-  "empreinte": "b25acb01"
+  "duree": 2.39,
+  "empreinte": "b25acb01",
+  "propre": 1
  },
  "regard-06": {
   "duree": 5.42,
-  "empreinte": "db3d3609"
+  "empreinte": "db3d3609",
+  "propre": 1
  },
  "regard-07": {
-  "duree": 4.7,
-  "empreinte": "9f854929"
+  "duree": 3.39,
+  "empreinte": "9f854929",
+  "propre": 1
  },
  "regard-08": {
-  "duree": 5.25,
-  "empreinte": "0d0a0526"
+  "duree": 3.85,
+  "empreinte": "0d0a0526",
+  "propre": 1
  },
  "regard-09": {
   "duree": 2.78,
-  "empreinte": "1a5e13c9"
+  "empreinte": "1a5e13c9",
+  "propre": 1
  },
  "scan-01": {
-  "duree": 4.25,
-  "empreinte": "c0a31c97"
+  "duree": 3.28,
+  "empreinte": "c0a31c97",
+  "propre": 1
  },
  "scan-02": {
   "duree": 4.55,
-  "empreinte": "5843bc0b"
+  "empreinte": "5843bc0b",
+  "propre": 1
  },
  "scan-03": {
-  "duree": 6.42,
-  "empreinte": "9bcd521a"
+  "duree": 5.75,
+  "empreinte": "9bcd521a",
+  "propre": 1
  },
  "scan-04": {
-  "duree": 4.73,
-  "empreinte": "2d71a05c"
+  "duree": 3.53,
+  "empreinte": "2d71a05c",
+  "propre": 1
  },
  "scan-05": {
-  "duree": 5.09,
-  "empreinte": "d44a2f6b"
+  "duree": 3.65,
+  "empreinte": "d44a2f6b",
+  "propre": 1
  },
  "scan-06": {
-  "duree": 3.98,
-  "empreinte": "a440de1a"
+  "duree": 3.11,
+  "empreinte": "a440de1a",
+  "propre": 1
  },
  "scan-07": {
-  "duree": 3.63,
-  "empreinte": "b45d7468"
+  "duree": 2.23,
+  "empreinte": "b45d7468",
+  "propre": 1
  },
  "scan-08": {
-  "duree": 5.65,
-  "empreinte": "9a99cd76"
+  "duree": 4.55,
+  "empreinte": "9a99cd76",
+  "propre": 1
  },
  "scan-09": {
-  "duree": 3.68,
-  "empreinte": "105ea009"
+  "duree": 2.95,
+  "empreinte": "105ea009",
+  "propre": 1
  },
  "scan-10": {
-  "duree": 5.46,
-  "empreinte": "6ef79460"
+  "duree": 4.72,
+  "empreinte": "6ef79460",
+  "propre": 1
  },
  "scan-11": {
-  "duree": 3.36,
-  "empreinte": "f78e119b"
+  "duree": 2.83,
+  "empreinte": "f78e119b",
+  "propre": 1
  },
  "scan-12": {
   "duree": 5.26,
-  "empreinte": "763e6178"
+  "empreinte": "763e6178",
+  "propre": 1
+ },
+ "seance-cote": {
+  "duree": 1.1,
+  "empreinte": "325d5410",
+  "propre": 1
+ },
+ "seance-debut": {
+  "duree": 2.57,
+  "empreinte": "78c665df",
+  "propre": 1
+ },
+ "seance-fin": {
+  "duree": 2.97,
+  "empreinte": "5b69817c",
+  "propre": 1
  },
  "souffle-bloquez": {
   "duree": 0.65,
-  "empreinte": "951e9149"
+  "empreinte": "951e9149",
+  "propre": 1
  },
  "souffle-expirez": {
   "duree": 0.83,
-  "empreinte": "ceaa1028"
+  "empreinte": "ceaa1028",
+  "propre": 1
  },
  "souffle-inspirez": {
   "duree": 0.75,
-  "empreinte": "92b9468d"
+  "empreinte": "92b9468d",
+  "propre": 1
  },
  "trois-01": {
-  "duree": 6.26,
-  "empreinte": "118c715d"
+  "duree": 5.42,
+  "empreinte": "118c715d",
+  "propre": 1
  },
  "trois-02": {
   "duree": 4.95,
-  "empreinte": "681ce6ea"
+  "empreinte": "681ce6ea",
+  "propre": 1
  },
  "trois-03": {
   "duree": 5.47,
-  "empreinte": "6065279a"
+  "empreinte": "6065279a",
+  "propre": 1
  },
  "trois-04": {
-  "duree": 4.63,
-  "empreinte": "e21e8afc"
+  "duree": 3.86,
+  "empreinte": "e21e8afc",
+  "propre": 1
  },
  "trois-05": {
-  "duree": 4.19,
-  "empreinte": "675c74b6"
+  "duree": 2.56,
+  "empreinte": "675c74b6",
+  "propre": 1
  },
  "trois-06": {
-  "duree": 4.28,
-  "empreinte": "09ef5784"
+  "duree": 2.93,
+  "empreinte": "09ef5784",
+  "propre": 1
  },
  "trois-07": {
   "duree": 4.21,
-  "empreinte": "d4b0bdc2"
+  "empreinte": "d4b0bdc2",
+  "propre": 1
  },
  "trois-08": {
-  "duree": 6.68,
-  "empreinte": "2a355e7c"
+  "duree": 5.91,
+  "empreinte": "2a355e7c",
+  "propre": 1
  },
  "trois-09": {
-  "duree": 4.87,
-  "empreinte": "c06b712a"
+  "duree": 3.75,
+  "empreinte": "c06b712a",
+  "propre": 1
  },
  "trois-10": {
-  "duree": 4.92,
-  "empreinte": "c178eafb"
+  "duree": 3.79,
+  "empreinte": "c178eafb",
+  "propre": 1
  },
  "trois-11": {
-  "duree": 3.91,
-  "empreinte": "82081819"
+  "duree": 2.85,
+  "empreinte": "82081819",
+  "propre": 1
  },
  "trois-12": {
-  "duree": 3.94,
-  "empreinte": "3c8372e4"
+  "duree": 2.83,
+  "empreinte": "3c8372e4",
+  "propre": 1
  },
  "trois-13": {
   "duree": 6.59,
-  "empreinte": "813201b6"
+  "empreinte": "813201b6",
+  "propre": 1
  }
 }

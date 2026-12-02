@@ -64,4 +64,6 @@ python outils/sons/bambous.py <bambous.ogg> <vent.ogg> public/sons/bambou.m4a 22
 
 `nouvelles-boucles.py` fait les boucles du bol de cristal et du café (comme `boucles.py`), des baleines (la minute où le chant domine le plus le bruit de l’hydrophone) et du tambour (frappes isolées réparties en battement de 56 coups par minute, une forte, une douce, légèrement humanisé, traîne ramenée au début pour une boucle sans couture).
 
+Avant d’ajouter un son, `python outils/audio/verifier.py sons` doit répondre « Aucun défaut » : aucune cassure numérique dans le fichier ni au raccord de la boucle (les craquements du feu ou les gouttes de pluie ne comptent pas : ils sont le son lui-même).
+
 Pour ajouter un son : CC0 ou CC BY seulement, une icône Lucide, une entrée dans `SONS` (`src/sons.ts`) avec son crédit, et une ligne dans ce tableau.
