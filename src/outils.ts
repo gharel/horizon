@@ -9,19 +9,41 @@ export const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = d
 
 export const INSECABLE = " ";
 
-/** Espaces insécables à l'affichage : avant : ; ! ? » · %, après «, entre un nombre et son unité, dans « 14 h 05 ». */
+/** Espaces insécables : avant : ; ! ? » · %, après «, entre un nombre et son unité, dans « 14 h 05 ». */
+function corrigerEspaces(v: string): string {
+  return v
+    .replace(/ ([:;!?»·%€])/g, INSECABLE + "$1")
+    .replace(/« /g, "«" + INSECABLE)
+    .replace(/(\d) (?=\d{3}\b)/g, "$1" + INSECABLE)
+    .replace(/(\d) (?=[^\s\d])/g, "$1" + INSECABLE)
+    .replace(/ h (\d)/g, INSECABLE + "h" + INSECABLE + "$1");
+}
+
+/** Attributs lus ou affichés (lecteur d'écran, info-bulle, champ vide) : même typographie que le texte. */
+export const ATTRIBUTS_TYPO = ["aria-label", "title", "placeholder"];
+
+export function typographieAttributs(el: Element) {
+  if (el.closest("script, style, code")) return;
+  for (const nom of ATTRIBUTS_TYPO) {
+    const v = el.getAttribute(nom);
+    if (!v) continue;
+    const c = corrigerEspaces(v);
+    if (c !== v) el.setAttribute(nom, c);
+  }
+}
+
+/** Espaces insécables à l'affichage, dans le texte et dans les attributs lus. */
 export function typographie(racine: Node) {
   const parcours = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT);
   let n: Node | null;
   while ((n = parcours.nextNode())) {
     if (n.parentElement?.closest("script, style, textarea, code")) continue;
-    const v = (n.nodeValue ?? "")
-      .replace(/ ([:;!?»·%€])/g, INSECABLE + "$1")
-      .replace(/« /g, "«" + INSECABLE)
-      .replace(/(\d) (?=\d{3}\b)/g, "$1" + INSECABLE)
-      .replace(/(\d) (?=[^\s\d])/g, "$1" + INSECABLE)
-      .replace(/ h (\d)/g, INSECABLE + "h" + INSECABLE + "$1");
+    const v = corrigerEspaces(n.nodeValue ?? "");
     if (v !== n.nodeValue) n.nodeValue = v;
+  }
+  if (racine instanceof Element) {
+    typographieAttributs(racine);
+    racine.querySelectorAll(ATTRIBUTS_TYPO.map((a) => `[${a}]`).join(", ")).forEach(typographieAttributs);
   }
 }
 

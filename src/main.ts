@@ -5,7 +5,7 @@ import "./socle-shadcn.css";
 import "./styles.css";
 import "./app.css";
 import { demarrer, pauseMaintenant } from "./moteur";
-import { $, $$, ecrireStockage, INSECABLE, lire, typographie } from "./outils";
+import { $, $$, ATTRIBUTS_TYPO, ecrireStockage, INSECABLE, lire, typographie, typographieAttributs } from "./outils";
 import { preparerSon } from "./son";
 import { initialiserAujourdhui, majAujourdhui } from "./vues/aujourdhui";
 import { afficherBilan, initialiserBilan } from "./vues/bilan";
@@ -202,5 +202,12 @@ initialiserBienvenue();
 initialiserLecteur();
 initialiserClavier();
 typographie(document.body);
+// Attributs posés ou changés plus tard (libellés de boutons, info-bulles) et éléments ajoutés : même typographie.
+new MutationObserver((mutations) => {
+  for (const m of mutations) {
+    if (m.type === "attributes" && m.target instanceof Element) typographieAttributs(m.target);
+    else m.addedNodes.forEach((n) => n instanceof Element && typographie(n));
+  }
+}).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ATTRIBUTS_TYPO });
 afficherVue(false);
 demarrer();
