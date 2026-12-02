@@ -271,6 +271,22 @@ export function repondre(reponse: Reponse) {
   emettre({ type: "maj" });
 }
 
+/**
+ * Une séance guidée finie (2 min ou plus) compte comme une pause active faite : les compteurs du regard au loin et
+ * de la pause active repartent à zéro. Un rappel de pause active ou de regard en cours est réglé du même coup ;
+ * une vraie pause en cours, elle, reste à faire.
+ */
+export function seanceFaite() {
+  const t = Date.now();
+  if (etat.enCours?.rythme === "pause") return;
+  if (!etat.enCours) etat = lancer(etat, "bouger", t);
+  const res = repondrePlan(etat, "fait", t, regles());
+  etat = res.etat;
+  traiter(res.sorties);
+  enregistrerEtat(etat);
+  emettre({ type: "maj" });
+}
+
 export function pauseMaintenant(r: Rythme = "bouger") {
   etat = lancer(etat, r, Date.now());
   enregistrerEtat(etat);

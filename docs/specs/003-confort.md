@@ -23,6 +23,9 @@ La revue a relevé des pages trop longues sur téléphone, beaucoup de texte en 
 - [ ] Barre latérale : Respirer, Méditer, Sons et Instruments sous le titre « Détente ».
 - [ ] Fond sonore au choix dans Respirer et Méditer, lancé et arrêté avec la séance (sauf s’il jouait déjà) ; l’ambiance baisse d’environ 9 dB quand la voix parle (bus d’ambiance, `src/son.ts`).
 - [ ] Pause guidée d’environ 3 min depuis l’accueil : une minute de respiration, deux étirements assis qui changent chaque jour, un regard au loin de 20 s.
+- [ ] Une séance finie de 2 min ou plus compte comme une pause active faite (regard au loin et pause active remis à zéro ; une vraie pause en cours reste à faire) ; l’accueil affiche « Faite à 10 h 25 » et propose de la refaire.
+- [ ] Pause guidée à la voix : le nom et les trois consignes de chaque posture, « Changez de côté » à mi-temps, « Inspirez » et « Expirez » pendant la respiration, une phrase d’accueil et de fin ; bouton Voix dans la séance (même réglage que Méditer). Plan pur et testé : `src/coeur/voix-seance.ts`.
+- [ ] Séance sur ordinateur : l’image ne dépasse pas 44 % de la hauteur de la fenêtre, les commandes restent visibles.
 - [ ] Raccourcis clavier : 1 à 9 pour les écrans, Espace pour l’action principale, M pour l’ambiance, ? pour l’aide ; rien dans un champ de saisie (logique pure et testée).
 
 ## Vérification

@@ -83,10 +83,13 @@ function aFaire(journal: Entree[], t: number) {
     const n = seancesFaites("dosTronc", semaine);
     items.push(ligne("dos-tronc", `Dos et tronc · ${duree(dureeSeance(s))}`, `${Math.min(n, 2)} sur 2 cette semaine`, n >= 2));
   }
-  // Toujours proposée, autant de fois qu'on veut : respirer, s'étirer, regarder au loin.
+  // Toujours proposée, autant de fois qu'on veut : respirer, s'étirer, regarder au loin. Faite, l'heure s'affiche.
   const pg = pauseGuidee(t);
+  const derniere = aujourdHui.filter((e) => e.k === "seance" && e.id === "pause-guidee").pop();
   items.unshift(
-    `<li><img class="silhouette" src="${image(posture("respiration"))}" width="480" height="480" alt="" /><span><strong>${echapper(`${pg.nom} · ${duree(dureeSeance(pg))}`)}</strong><small>${echapper("Respirer, deux étirements, regarder au loin.")}</small></span><a class="bouton bouton-primaire bouton-compact" href="#seance/pause-guidee">Commencer</a></li>`,
+    `<li><img class="silhouette" src="${image(posture("respiration"))}" width="480" height="480" alt="" /><span><strong>${echapper(`${pg.nom} · ${duree(dureeSeance(pg))}`)}</strong><small>${echapper(derniere ? `Faite à ${heure(derniere.t)}, comptée comme une pause active.` : "Respirer, deux étirements, regarder au loin.")}</small></span>${
+      derniere ? `<a class="bouton bouton-secondaire bouton-compact" href="#seance/pause-guidee">Refaire</a>` : `<a class="bouton bouton-primaire bouton-compact" href="#seance/pause-guidee">Commencer</a>`
+    }</li>`,
   );
   const dosNuque = liste.find((x) => x.id === "dos-nuque")!;
   items.push(ligne("dos-nuque", `Séance du jour · ${duree(dureeSeance(dosNuque))}`, dosNuque.description, aujourdHui.some((e) => e.k === "seance" && e.id === "dos-nuque")));

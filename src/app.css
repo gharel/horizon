@@ -967,3 +967,27 @@ kbd {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ---------- Séance : l'image tient dans l'écran, les commandes restent visibles sur ordinateur ---------- */
+.seance-figure {
+  display: grid;
+  place-items: center;
+}
+.seance-figure img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: min(44vh, 420px);
+}
+
+.seance-titre-ligne {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+.seance-titre-ligne h2 {
+  margin: 0;
+}

@@ -2,9 +2,12 @@
 
 import { BIBLIOTHEQUE, dureeSeance, dureesSeance, famille, FAMILLES, image, pauseGuidee, posture, seances, type Categorie, type Posture, type Seance } from "../contenus";
 import { ajouterAuJournal } from "../donnees";
-import { reglages, surReglages } from "../etat-app";
+import { planVoixPosture } from "../coeur/voix-seance";
+import { modifierReglages, reglages, surReglages } from "../etat-app";
 import { $, $$, chrono, duree, ecrire, echapper, typographie } from "../outils";
-import { preparerSon, tinter } from "../son";
+import { seanceFaite } from "../moteur";
+import { gardeLecture, preparerSon, tinter } from "../son";
+import { couperVoix, direPhrase, dureeVoix, jouerVoix, voixAudible, voixEnregistree } from "../voix";
 
 const img = (p: Posture, classe = "silhouette") => `<img class="${classe}" src="${image(p)}" width="480" height="480" alt="" decoding="async" />`;
 
@@ -73,9 +76,40 @@ function trouverSeance(chemin: string): Seance {
   return liste.find((s) => s.id === chemin) ?? liste[0];
 }
 
+// ---------- Voix ----------
+// Une séance est guidée à la voix si toutes ses postures ont leur nom et leurs consignes enregistrés (src/seances-voix.json).
+
+const aVoix = (s: Seance | null) => !!s && s.postures.every((id) => [0, 1, 2, 3].every((k) => voixEnregistree(`pose-${id}-${k}`)));
+
+function majBoutonVoix() {
+  const b = $("#seance-voix");
+  b.hidden = !aVoix(seance);
+  b.setAttribute("aria-pressed", String(reglages.voix));
+  $("use", b).setAttribute("href", reglages.voix ? "#i-son" : "#i-son-coupe");
+}
+
+/** Programme la voix de la posture en cours, à partir de l'instant où elle en est. */
+function guiderPosture() {
+  if (!seance || !aVoix(seance)) return;
+  const p = posture(seance.postures[index]);
+  const depuis = Math.max(0, durees[index] - reste);
+  const plan = planVoixPosture({
+    posture: p.id,
+    duree: durees[index],
+    dureeVoix,
+    deuxCotes: /l’autre (côté|bras)/.test(p.consignes.join(" ")),
+    respiration: p.id === "respiration",
+    ouverture: index === 0 && depuis < 0.5 && seance.id === "pause-guidee",
+    depuis,
+  });
+  void jouerVoix(plan, reglages.voix);
+}
+
 function arreterMinuterie() {
   if (minuterie !== null) clearInterval(minuterie);
   minuterie = null;
+  couperVoix();
+  gardeLecture("seance", false);
   majBoutonPause();
 }
 
@@ -92,6 +126,8 @@ function majCompte() {
 
 function lancerMinuterie() {
   arreterMinuterie();
+  gardeLecture("seance", true);
+  guiderPosture();
   finPrevue = Date.now() + reste * 1000;
   minuterie = window.setInterval(() => {
     reste = Math.max(0, (finPrevue - Date.now()) / 1000);
@@ -146,7 +182,11 @@ function terminer() {
   arreterMinuterie();
   ajouterAuJournal({ t: Date.now(), k: "seance", id: seance.id, programme: seance.programme });
   const total = durees.reduce((a, b) => a + b, 0);
-  ecrire($("#seance-finie-texte"), `${seance.nom} : ${duree(total)} de mouvement. Notée dans le bilan.`);
+  // Une vraie séance (pas une posture seule) compte comme une pause active.
+  const pause = total >= 120;
+  if (pause) seanceFaite();
+  if (aVoix(seance) && reglages.voix && seance.id === "pause-guidee") void direPhrase("seance-fin");
+  ecrire($("#seance-finie-texte"), pause ? `${seance.nom} : ${duree(total)} de mouvement, comptée comme une pause active et notée dans le bilan.` : `${seance.nom} : ${duree(total)} de mouvement. Notée dans le bilan.`);
   $("#seance-finie").hidden = false;
   $("#seance-finie").scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
@@ -161,6 +201,7 @@ export function ouvrirSeance(chemin: string) {
   document.title = `${seance.nom} · Horizon`;
   listeEtapes();
   afficherPosture(0, false);
+  majBoutonVoix();
 }
 
 export const quitterSeance = () => arreterMinuterie();
@@ -206,6 +247,13 @@ export function initialiserExercices() {
     }
     const choix = cible.closest<HTMLElement>(".routine-choix");
     if (choix) afficherPosture(Number(choix.dataset.i), minuterie !== null);
+  });
+  surReglages(majBoutonVoix);
+  $("#seance-voix").addEventListener("click", () => {
+    preparerSon();
+    modifierReglages((r) => (r.voix = !r.voix));
+    voixAudible(reglages.voix);
+    majBoutonVoix();
   });
   $("#seance-pause").addEventListener("click", () => {
     preparerSon();

@@ -12,6 +12,9 @@ let volume: GainNode | null = null;
 /** Moments où la voix parle (horloge audio) : l'ambiance baisse pendant ce temps. */
 let paroles: [number, number][] = [];
 
+/** La phrase est-elle enregistrée ? */
+export const voixEnregistree = (id: string) => id in (MANIFESTE as Record<string, unknown>);
+
 /** Durée de l'enregistrement d'une phrase, en secondes (3 s si elle manque). */
 export function dureeVoix(id: string): number {
   return (MANIFESTE as Record<string, { duree: number }>)[id]?.duree ?? 3;

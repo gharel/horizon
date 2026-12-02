@@ -25,7 +25,7 @@ function remplir() {
     if (champ.type === "checkbox") champ.checked = Boolean(v);
     else champ.value = String(v);
   });
-  $$<HTMLElement>("[data-pas]").forEach((pas) => {
+  $$<HTMLElement>(".reglages span[data-pas]").forEach((pas) => {
     const [r, champ] = pas.dataset.pas!.split(".") as [Rythme, "tous" | "duree"];
     const valeur = reglages.rythmes[r][champ];
     ecrire($("output", pas), duree(valeur));
@@ -197,7 +197,7 @@ export function initialiserReglages() {
     changer((r) => ecrireChemin(r, chemin, champ.type === "checkbox" ? champ.checked : champ.value));
   });
 
-  $$<HTMLElement>("[data-pas]").forEach((pas) =>
+  $$<HTMLElement>(".reglages span[data-pas]").forEach((pas) =>
     pas.addEventListener("click", (e) => {
       const b = (e.target as Element).closest<HTMLButtonElement>("[data-delta]");
       if (!b) return;
