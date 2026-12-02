@@ -991,3 +991,10 @@ kbd {
 .seance-titre-ligne h2 {
   margin: 0;
 }
+
+/* ---------- Carte de rappel finie : rien n'est compté tout seul, « C'est fait » passe devant ---------- */
+.carte-flottante[data-fini] [data-reponse="fait"] {
+  border-color: var(--primaire);
+  background: var(--primaire);
+  color: var(--sur-primaire);
+}

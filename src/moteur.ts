@@ -97,7 +97,7 @@ const etiquette = () => `${TAG}-${Date.now()}`;
 function textesNotification(r: Rythme): [string, string] {
   const d = duree(reglages.rythmes[r].duree);
   if (r === "yeux") return [`${NOMS.yeux} · ${d}`, "Posez les yeux sur le point le plus lointain, clignez lentement. Un son marquera la fin."];
-  if (r === "bouger") return [`${NOMS.bouger} · ${d}`, "Levez-vous et bougez un peu. Partir sans rien toucher suffit : l’absence compte comme une pause."];
+  if (r === "bouger") return [`${NOMS.bouger} · ${d}`, "Levez-vous et bougez un peu, puis touchez « C’est fait » : seule une pause validée est comptée."];
   return [`${NOMS.pause} · ${d}`, "Quittez l’écran pour de bon : marcher, sortir, boire, parler à quelqu’un."];
 }
 

@@ -60,8 +60,13 @@ export type Sortie =
 
 export const ESPACEMENT = 5 * 60_000;
 export const REPORT = 5 * 60_000;
-/** Au-delà, un écart entre deux tics est une absence (veille, application fermée). */
+/** Au-delà, un écart entre deux tics n'est plus du temps d'écran compté (navigateur endormi, veille). */
 export const TROU = 3 * 60_000;
+/**
+ * Au-delà, un écart entre deux tics est une absence (ordinateur en veille, fenêtre fermée). Plus court, il ne
+ * prouve rien : un navigateur qui économise l'énergie endort une fenêtre réduite pendant qu'on travaille ailleurs.
+ */
+export const LONGUE_ABSENCE = 30 * 60_000;
 /** Une absence plus courte n'est pas notée dans le journal. */
 export const ABSENCE_NOTEE = 60;
 const PAUSE_MINIMALE = 120;
@@ -102,17 +107,14 @@ function remettre(e: Etat, r: Rythme) {
   e.reportsDaffilee[r] = 0;
 }
 
+/**
+ * Une absence repousse les rappels (les compteurs des rythmes qu'elle couvre repartent à zéro), mais ne compte
+ * jamais comme une pause faite : seul « C'est fait » le fait. Un rappel en cours reste ouvert, à valider au retour.
+ */
 function appliquerAbsence(e: Etat, debut: number, fin: number, regles: Regles, sorties: Sortie[]) {
   const duree = (fin - debut) / 1000;
   if (duree >= PAUSE_MINIMALE) e.sansPause = 0;
-  if (regles.absenceCommePause) {
-    for (const r of RYTHMES) if (duree >= regles.rythmes[r].duree) remettre(e, r);
-    if (e.enCours && duree >= regles.rythmes[e.enCours.rythme].duree) {
-      sorties.push({ type: "issue", rythme: e.enCours.rythme, issue: "absence", t: fin, manuel: e.enCours.manuel });
-      e.enCours = null;
-      e.derniereInterruption = fin;
-    }
-  }
+  if (regles.absenceCommePause) for (const r of RYTHMES) if (duree >= regles.rythmes[r].duree) remettre(e, r);
   if (duree >= ABSENCE_NOTEE) sorties.push({ type: "absence", debut, fin });
 }
 
@@ -130,8 +132,9 @@ export function tic(etat: Etat, ctx: Contexte, regles: Regles): { etat: Etat; so
   const etaitAbsent = e.absentDepuis !== null;
   e.dernierTic = t;
 
-  // Un long écart entre deux tics (veille, fenêtre fermée) compte comme une absence.
-  if (ecart > TROU && precedent !== null && e.absentDepuis === null) appliquerAbsence(e, precedent, t, regles, sorties);
+  // Un très long écart entre deux tics (veille, fenêtre fermée) compte comme une absence ; un écart de quelques
+  // minutes (navigateur endormi) n'est ni du temps d'écran ni une absence.
+  if (ecart >= LONGUE_ABSENCE && precedent !== null && e.absentDepuis === null) appliquerAbsence(e, precedent, t, regles, sorties);
 
   if (!ctx.present) {
     if (e.absentDepuis === null) e.absentDepuis = Math.min(ctx.absentDepuis ?? t, t);

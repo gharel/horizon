@@ -173,8 +173,8 @@
             <li data-etape="absence">
               <svg class="i"><use href="#i-cadenas" /></svg>
               <div>
-                <p class="option-nom">Compter vos absences comme des pauses</p>
-                <p class="option-detail" id="detail-absence">Clavier et souris immobiles ou session verrouillée : les compteurs repartent à zéro. Horizon ne voit que « présent » ou « absent ».</p>
+                <p class="option-nom">Tenir compte de vos absences</p>
+                <p class="option-detail" id="detail-absence">Clavier et souris immobiles ou session verrouillée : les rappels repartent à zéro (seule une pause validée est comptée). Horizon ne voit que « présent » ou « absent ».</p>
               </div>
               <button class="bouton bouton-secondaire bouton-compact" type="button" id="etape-absence">Autoriser</button>
               <span class="etape-faite" hidden><svg class="i"><use href="#i-coche" /></svg>Fait</span>
@@ -955,10 +955,10 @@
                 <li class="option">
                   <svg class="i"><use href="#i-cadenas" /></svg>
                   <div>
-                    <p class="option-nom">Compter une absence comme une pause</p>
-                    <p class="option-detail" id="detail-absence-reglage">Session verrouillée ou aucune activité au clavier ni à la souris : les compteurs repartent à zéro.</p>
+                    <p class="option-nom">Une absence repousse les rappels</p>
+                    <p class="option-detail" id="detail-absence-reglage">Session verrouillée ou aucune activité au clavier ni à la souris : les compteurs repartent à zéro. Seule une pause validée est comptée dans le bilan.</p>
                   </div>
-                  <label class="interrupteur"><input type="checkbox" data-reglage="discretion.absence" aria-label="Compter une absence comme une pause" /><span></span></label>
+                  <label class="interrupteur"><input type="checkbox" data-reglage="discretion.absence" aria-label="Une absence repousse les rappels" /><span></span></label>
                 </li>
                 <li class="option">
                   <svg class="i"><use href="#i-son" /></svg>
@@ -1136,6 +1136,7 @@
           <span class="note-son" id="note-son"><svg class="i"><use href="#i-son" /></svg>Un son vous rappellera</span>
           <button class="bouton bouton-discret bouton-compact" type="button" data-reponse="reporter">Dans 5 min</button>
           <button class="bouton bouton-discret bouton-compact" type="button" data-reponse="passer">Passer</button>
+          <button class="bouton bouton-secondaire bouton-compact" type="button" data-reponse="fait">C’est fait</button>
         </div>
       </div>
 
@@ -1151,7 +1152,7 @@
           <p class="idee-texte" id="idee-texte"></p>
           <button class="bouton bouton-secondaire bouton-compact" type="button" id="autre-idee"><svg class="i"><use href="#i-melanger" /></svg>Autre idée</button>
         </div>
-        <p class="note"><svg class="i"><use href="#i-info" /></svg><span id="pause-note">Partez sans toucher à rien : votre absence compte comme une pause.</span></p>
+        <p class="note"><svg class="i"><use href="#i-info" /></svg><span id="pause-note">Le compte à rebours continue sans vous. Au retour, touchez « C’est fait » : seule une pause validée est comptée.</span></p>
         <div class="actions-ligne">
           <button class="bouton bouton-discret bouton-compact" type="button" data-reponse="reporter">Dans 5 min</button>
           <button class="bouton bouton-discret bouton-compact" type="button" data-reponse="passer">Passer cette fois</button>

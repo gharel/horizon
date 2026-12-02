@@ -46,12 +46,33 @@ describe("planificateur", () => {
     expect(res.sorties).toContainEqual({ type: "absence", debut: 10 * MIN + 15_000, fin: 14 * MIN + 15_000 });
   });
 
-  it("traite un long écart entre deux tics (veille) comme une absence", () => {
+  it("traite un très long écart entre deux tics (veille, fenêtre fermée) comme une absence", () => {
     let { e } = avancer(etatInitial(), 0, 30 * MIN, regles());
-    const res = tic(e, ctx(50 * MIN), regles());
+    const res = tic(e, ctx(70 * MIN), regles());
     e = res.etat;
     expect(e.compteurs.pause).toBe(0);
     expect(res.sorties.some((s) => s.type === "absence")).toBe(true);
+  });
+
+  it("ne prend pas un écart de quelques minutes (navigateur endormi) pour une absence ni pour du temps d'écran", () => {
+    const { e } = avancer(etatInitial(), 0, 15 * MIN, regles());
+    const res = tic(e, ctx(25 * MIN), regles());
+    expect(res.sorties.some((s) => s.type === "absence")).toBe(false);
+    expect(res.etat.compteurs.yeux).toBe(e.compteurs.yeux);
+    expect(res.etat.sansPause).toBe(e.sansPause);
+  });
+
+  it("ne valide jamais un rappel tout seul : une absence le laisse ouvert, seul « C'est fait » le compte", () => {
+    let { e } = avancer(etatInitial(), 0, 40 * MIN, regles());
+    expect(e.enCours?.rythme).toBe("bouger");
+    // Quatre minutes d'absence détectée (session verrouillée) : le compteur repart, le rappel reste à valider.
+    ({ e } = avancer(e, 40 * MIN + 15_000, 44 * MIN, regles(), { present: false }));
+    const res = tic(e, ctx(44 * MIN + 15_000), regles());
+    expect(res.sorties.some((s) => s.type === "issue")).toBe(false);
+    expect(res.etat.enCours?.rythme).toBe("bouger");
+    expect(res.etat.compteurs.bouger).toBe(0);
+    const fait = repondre(res.etat, "fait", 44 * MIN + 20_000, regles());
+    expect(fait.sorties).toContainEqual(expect.objectContaining({ type: "issue", rythme: "bouger", issue: "fait" }));
   });
 
   it("laisse un rappel plus long dû dans les 5 min absorber le plus court", () => {

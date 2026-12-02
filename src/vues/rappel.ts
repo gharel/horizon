@@ -18,6 +18,7 @@ function cacherTout() {
   arret?.();
   arret = null;
   for (const id of ["#voile", "#carte-yeux", "#carte-pause", "#carte-retour"]) $(id).hidden = true;
+  for (const id of ["#carte-yeux", "#carte-pause"]) delete $(id).dataset.fini;
   $("#rappel").hidden = true;
   enCours = null;
 }
@@ -76,7 +77,8 @@ function afficherYeux() {
   boutons(carte, "yeux");
   carte.hidden = false;
   annulerSon = tinter(d, reglages.sons);
-  arret = compter(d, $("#anneau-yeux"), $("#compte-yeux"), () => repondre("fait"));
+  // À la fin, rien n'est compté tout seul : la carte invite à valider (seul « C'est fait » compte).
+  arret = compter(d, $("#anneau-yeux"), $("#compte-yeux"), () => (carte.dataset.fini = ""));
 }
 
 function afficherPause(r: Rythme) {
@@ -90,18 +92,13 @@ function afficherPause(r: Rythme) {
     $("#idee-icone").setAttribute("href", IDEE_MATIN.icone);
     ecrire($("#idee-texte"), IDEE_MATIN.texte);
   } else autreIdee(r);
-  ecrire(
-    $("#pause-note"),
-    infos().detection === "active"
-      ? "Partez sans toucher à rien : votre absence compte comme une pause. La carte se ferme toute seule au retour."
-      : "Le compte à rebours continue sans vous ; touchez « C’est fait » en revenant si vous rentrez plus tôt.",
-  );
+  ecrire($("#pause-note"), "Le compte à rebours continue sans vous. Au retour, touchez « C’est fait » : seule une pause validée est comptée.");
   boutons(carte, r);
   $("#voile").hidden = false;
   carte.hidden = false;
   arret = compter(d, $("#anneau-pause"), $("#compte-pause"), () => {
     tinter(0, reglages.sons);
-    repondre("fait");
+    carte.dataset.fini = "";
   });
   $<HTMLButtonElement>('[data-reponse="fait"]', carte).focus({ preventScroll: true });
 }

@@ -26,6 +26,7 @@ La revue a relevé des pages trop longues sur téléphone, beaucoup de texte en 
 - [ ] Une séance finie de 2 min ou plus compte comme une pause active faite (regard au loin et pause active remis à zéro ; une vraie pause en cours reste à faire) ; l’accueil affiche « Faite à 10 h 25 » et propose de la refaire.
 - [ ] Pause guidée à la voix : le nom et les trois consignes de chaque posture, « Changez de côté » à mi-temps, « Inspirez » et « Expirez » pendant la respiration, une phrase d’accueil et de fin ; bouton Voix dans la séance (même réglage que Méditer). Plan pur et testé : `src/coeur/voix-seance.ts`.
 - [ ] Séance sur ordinateur : l’image ne dépasse pas 44 % de la hauteur de la fenêtre, les commandes restent visibles.
+- [ ] Seul « C’est fait » (carte ou notification) ou une séance finie compte un rappel : la fin du compte à rebours invite à valider sans rien compter, une absence repousse les rappels sans les valider, et un écart de moins de 30 min entre deux tics (navigateur qui endort la fenêtre) n’est ni une absence ni du temps d’écran. Sans réponse, le rappel passe en « ignoré » (2 min pour le regard, 15 min pour les pauses).
 - [ ] Raccourcis clavier : 1 à 9 pour les écrans, Espace pour l’action principale, M pour l’ambiance, ? pour l’aide ; rien dans un champ de saisie (logique pure et testée).
 
 ## Vérification
