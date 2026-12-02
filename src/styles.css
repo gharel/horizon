@@ -770,16 +770,25 @@ main {
   display: grid;
   gap: 6px;
 }
+/* En flex : si « reprend jeudi à 8 h » ne tient pas à côté du nom (écran de 320 px), il passe dessous, à droite. */
 .rythme {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 4px 12px;
   padding: 10px 12px;
   border-radius: var(--rayon-m);
   background: var(--surface-2);
 }
+.rythme > div {
+  flex: 1 1 7.5rem;
+  min-width: 0;
+}
+.rythme > .jauge {
+  flex: 1 0 100%;
+}
 .rythme > svg.i {
+  flex: none;
   width: 32px;
   height: 32px;
   padding: 6px;
@@ -795,6 +804,7 @@ main {
   color: var(--texte-2);
 }
 .rythme-dans {
+  margin-left: auto;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   font-size: 14px;

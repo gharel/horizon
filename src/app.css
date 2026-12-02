@@ -910,6 +910,20 @@ kbd {
     font-size: 12px;
   }
 }
+/* 320 px (iPhone mini en « Zoom de l'affichage ») : cinq cases ne tiennent plus sur une ligne, elles passent sur deux. */
+@media (max-width: 359.98px) {
+  .echelle-choix {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .echelle-choix label {
+    flex: 1 1 4.25rem;
+  }
+  .echelle-choix span {
+    padding: 4px 6px;
+  }
+}
 
 /* ---------- Réglages, Discrétion : vérifier les rappels ---------- */
 .diagnostic {
