@@ -207,6 +207,11 @@
               <svg class="i"><use href="#i-info" /></svg>
               <span id="texte-info"></span>
             </div>
+            <div class="bandeau bandeau-info" id="bandeau-notifs" hidden>
+              <svg class="i"><use href="#i-son" /></svg>
+              <span id="texte-notifs"></span>
+              <button class="bouton bouton-secondaire bouton-compact" type="button" id="autoriser-notifs" hidden>Autoriser</button>
+            </div>
 
             <div class="prochain">
               <div class="anneau" aria-hidden="true">
@@ -959,6 +964,7 @@
                     <p class="option-detail" id="detail-notifications-reglage"></p>
                   </div>
                   <button class="bouton bouton-secondaire bouton-compact" type="button" id="reglage-notifications" hidden>Autoriser</button>
+                  <button class="bouton bouton-secondaire bouton-compact" type="button" id="tester-notifications" hidden>Tester</button>
                 </li>
                 <li class="option">
                   <svg class="i"><use href="#i-son" /></svg>
@@ -993,6 +999,11 @@
                   <label class="interrupteur"><input type="checkbox" data-reglage="discretion.strict" aria-label="Mode strict" /><span></span></label>
                 </li>
               </ul>
+              <section class="diagnostic" aria-labelledby="t-diagnostic">
+                <h3 id="t-diagnostic">Vérifier les rappels</h3>
+                <p class="discret">Ce qui peut empêcher une notification d’arriver, vu depuis cette fenêtre.</p>
+                <dl class="diagnostic-liste" id="diagnostic"></dl>
+              </section>
               <p class="note"><svg class="i"><use href="#i-video" /></svg>Depuis le navigateur, Horizon ne peut pas savoir si votre micro est utilisé. Avant une visio, touchez « En visio » dans Aujourd’hui : les rappels attendent la fin, une heure au plus.</p>
               <p class="note"><svg class="i"><use href="#i-sourdine" /></svg>Quand « Ne pas déranger » est actif, Windows retient les notifications d’Horizon, comme les autres.</p>
               <p class="note"><svg class="i"><use href="#i-clavier" /></svg>Horizon ne prend jamais le focus : quand sa fenêtre est derrière, il passe par une notification ; devant, la carte s’affiche dans sa propre fenêtre.</p>

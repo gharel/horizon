@@ -4,9 +4,9 @@ import { RYTHMES, type Rythme } from "../coeur/planificateur";
 import { dureeSeance, image, pauseGuidee, posture, seances } from "../contenus";
 import { chargerJournal, chargerJours, prochaineReprise, type Entree } from "../donnees";
 import { ICONES, NOMS, reglages } from "../etat-app";
-import { ecouter, infos, mettreEnSourdine, pauseMaintenant, reprendre } from "../moteur";
+import { demanderNotifications, ecouter, etatNotifications, infos, mettreEnSourdine, pauseMaintenant, reprendre } from "../moteur";
 import { $, $$, cleJour, dateLongue, debutSemaine, duree, ecrire, echapper, heure, JOURS, minutesDe, typographie } from "../outils";
-import { preparerSon } from "../son";
+import { preparerSon, surIOS } from "../son";
 
 const PROCHAIN = { yeux: "Regard au loin", bouger: "Pause active", pause: "Vraie pause" } as const;
 
@@ -117,6 +117,22 @@ function majBandeaux(i: ReturnType<typeof infos>) {
   } else if (!i.present) info = "Absence en cours : elle compte comme une pause.";
   $("#bandeau-info").hidden = !info;
   if (info) ecrire($("#texte-info"), info);
+
+  // Pourquoi aucune notification n'arrivera : téléphone endormi, ou notifications non autorisées.
+  const n = etatNotifications();
+  const mobile = surIOS() || /Android/i.test(navigator.userAgent);
+  const notifs = mobile
+    ? "Sur téléphone, Horizon ne rappelle rien quand il n’est pas à l’écran : le système l’endort. Pour les rappels, gardez-le ouvert sur l’ordinateur."
+    : n === "default"
+      ? "Notifications non autorisées : Horizon ne vous prévient que si sa fenêtre est devant."
+      : n === "denied"
+        ? "Notifications bloquées : autorisez-les dans les paramètres du site (icône à gauche de l’adresse), sinon Horizon ne prévient que si sa fenêtre est devant."
+        : n === "indisponible"
+          ? "Ce navigateur ne propose pas les notifications : Horizon ne prévient que si sa fenêtre est devant."
+          : "";
+  $("#bandeau-notifs").hidden = !notifs;
+  if (notifs) ecrire($("#texte-notifs"), notifs);
+  $("#autoriser-notifs").hidden = mobile || n !== "default";
 }
 
 export function majAujourdhui() {
@@ -171,6 +187,7 @@ export function initialiserAujourdhui() {
   ecouter((e) => {
     if (e.type === "maj" && !$('.vue[data-vue="aujourdhui"]').hidden) majAujourdhui();
   });
+  $("#autoriser-notifs").addEventListener("click", () => void demanderNotifications().then(majAujourdhui));
   $("#pause-maintenant").addEventListener("click", () => {
     preparerSon();
     pauseMaintenant("bouger");

@@ -18,6 +18,16 @@ const emettre = (e: Evenement) => ecouteurs.forEach((f) => f(e));
 let etat: Etat = chargerEtat() ?? etatInitial();
 let sourdine: Sourdine | null = chargerSourdine();
 
+// ---------- Diagnostic (Réglages, « Vérifier les rappels ») ----------
+// Ce que voit cette fenêtre depuis son ouverture : rappels envoyés, et moments où le navigateur l'a endormie
+// (minuteurs arrêtés plus de 3 min : le trou compte alors comme une absence et remet les compteurs à zéro).
+
+const diag = { depuis: Date.now(), notifications: 0, echecs: 0, cartes: 0, endormie: 0, plusLongSommeil: 0, gels: 0 };
+/** La page était-elle cachée (réduite, derrière, autre onglet) au dernier tic ? */
+let cacheeAuDernierTic = false;
+export const diagnostic = () => ({ ...diag });
+document.addEventListener("freeze", () => (diag.gels += 1));
+
 // ---------- Présence ----------
 
 export type Detection = "indisponible" | "a-autoriser" | "refusee" | "active";
@@ -78,7 +88,11 @@ export async function demanderNotifications() {
   emettre({ type: "maj" });
 }
 
+// Chaque rappel a sa propre étiquette. Avec une étiquette commune, la nouvelle notification remplace l'ancienne,
+// restée dans le centre de notifications de Windows, sans afficher de bannière (constaté dans Brave) : seule la
+// première se voyait. Les anciennes sont fermées avant d'afficher la nouvelle.
 const TAG = "horizon-rappel";
+const etiquette = () => `${TAG}-${Date.now()}`;
 
 function textesNotification(r: Rythme): [string, string] {
   const d = duree(reglages.rythmes[r].duree);
@@ -87,40 +101,81 @@ function textesNotification(r: Rythme): [string, string] {
   return [`${NOMS.pause} · ${d}`, "Quittez l’écran pour de bon : marcher, sortir, boire, parler à quelqu’un."];
 }
 
-async function notifier(r: Rythme) {
-  if (etatNotifications() !== "granted") return;
-  const [titre, corps] = textesNotification(r);
-  const options: NotificationOptions & { renotify?: boolean; requireInteraction?: boolean; actions?: { action: string; title: string }[] } = {
-    body: corps,
-    tag: TAG,
-    renotify: true,
-    requireInteraction: r !== "yeux",
-    silent: !reglages.sons,
-    icon: "icones/icone-192.png",
-    badge: "icones/badge-96.png",
-    lang: "fr",
-    data: { rythme: r },
-  };
+type OptionsNotification = NotificationOptions & { renotify?: boolean; requireInteraction?: boolean; actions?: { action: string; title: string }[] };
+
+/**
+ * Affiche une notification : par le service worker (avec les boutons « C'est fait », « Dans 5 min ») s'il est
+ * actif, sinon par la page. Si le service worker refuse, on retente par la page, sans les boutons.
+ * Renvoie false si rien n'a pu être affiché.
+ */
+async function afficherNotification(titre: string, options: OptionsNotification, avecActions: boolean): Promise<boolean> {
+  if (etatNotifications() !== "granted") return false;
   try {
     const enregistrement = await navigator.serviceWorker?.getRegistration();
-    if (enregistrement) {
-      options.actions = [
-        { action: "fait", title: "C’est fait" },
-        { action: "reporter", title: "Dans 5 min" },
-      ];
-      await enregistrement.showNotification(titre, options);
-    } else {
-      new Notification(titre, options);
+    if (enregistrement?.active) {
+      const actions = avecActions
+        ? [
+            { action: "fait", title: "C’est fait" },
+            { action: "reporter", title: "Dans 5 min" },
+          ]
+        : undefined;
+      const avec: OptionsNotification = { ...options, actions };
+      await enregistrement.showNotification(titre, avec);
+      return true;
     }
   } catch {
-    // Notification refusée par le système : la carte dans la fenêtre reste.
+    // Le service worker refuse : on passe par la page.
   }
+  try {
+    new Notification(titre, options);
+    return true;
+  } catch {
+    // Refusée par le système : la carte dans la fenêtre reste.
+    return false;
+  }
+}
+
+async function notifier(r: Rythme) {
+  const [titre, corps] = textesNotification(r);
+  await fermerNotifications();
+  const ok = await afficherNotification(
+    titre,
+    {
+      body: corps,
+      tag: etiquette(),
+      requireInteraction: r !== "yeux",
+      silent: !reglages.sons,
+      icon: "icones/icone-192.png",
+      badge: "icones/badge-96.png",
+      lang: "fr",
+      data: { rythme: r },
+    },
+    true,
+  );
+  if (ok) diag.notifications += 1;
+  else diag.echecs += 1;
+}
+
+/** Notification d'essai (Réglages) : pour vérifier que le système l'affiche. */
+export function notificationTest(): Promise<boolean> {
+  return afficherNotification(
+    "Horizon · essai",
+    {
+      body: "Si vous lisez ceci, Horizon pourra vous prévenir quand sa fenêtre est réduite ou derrière une autre.",
+      tag: "horizon-essai",
+      icon: "icones/icone-192.png",
+      badge: "icones/badge-96.png",
+      lang: "fr",
+      silent: !reglages.sons,
+    },
+    false,
+  );
 }
 
 async function fermerNotifications() {
   try {
     const enregistrement = await navigator.serviceWorker?.getRegistration();
-    for (const n of (await enregistrement?.getNotifications({ tag: TAG })) ?? []) n.close();
+    for (const n of (await enregistrement?.getNotifications()) ?? []) if (n.tag.startsWith(TAG)) n.close();
   } catch {
     // Rien à fermer.
   }
@@ -155,6 +210,7 @@ function traiter(sorties: Sortie[]) {
       badge(true);
       emettre({ type: "rappel", rythme: s.rythme, manuel: false });
       if (!document.hasFocus()) void notifier(s.rythme);
+      else diag.cartes += 1;
     } else if (s.type === "issue") {
       ajouterAuJournal({ t: s.t, k: s.rythme, issue: s.issue, manuel: s.manuel || undefined });
       badge(false);
@@ -174,12 +230,18 @@ function boucle() {
   const t = Date.now();
   const ctx = contexte(t);
   const ecart = etat.dernierTic === null ? 0 : t - etat.dernierTic;
+  // Plus de 3 min sans tic, la page étant cachée : le navigateur l'a endormie (ou l'ordinateur s'est mis en veille).
+  if (etat.dernierTic !== null && etat.dernierTic >= diag.depuis && ecart > TROU && cacheeAuDernierTic) {
+    diag.endormie += 1;
+    diag.plusLongSommeil = Math.max(diag.plusLongSommeil, ecart);
+  }
   const compte = ctx.present && ctx.compte && etat.absentDepuis === null && ecart <= TROU;
   const res = tic(etat, ctx, regles());
   etat = res.etat;
   traiter(res.sorties);
   if (ctx.moment !== "hors") noterJour(t, etat.sansPause, compte ? ecart / 1000 : 0);
   enregistrerEtat(etat);
+  cacheeAuDernierTic = document.hidden;
   emettre({ type: "maj" });
 }
 

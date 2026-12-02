@@ -910,3 +910,60 @@ kbd {
     font-size: 12px;
   }
 }
+
+/* ---------- Réglages, Discrétion : vérifier les rappels ---------- */
+.diagnostic {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+.diagnostic h3 {
+  margin: 0;
+  font-size: 16px;
+}
+.diagnostic > .discret {
+  margin: 0;
+}
+.diagnostic-liste {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-m);
+}
+.diagnostic-liste > div {
+  display: grid;
+  grid-template-columns: minmax(0, 170px) minmax(0, 1fr);
+  gap: 4px 12px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--bordure);
+  font-size: 14px;
+}
+.diagnostic-liste > div:first-child {
+  border-top: 0;
+}
+.diagnostic-liste dt {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-weight: 600;
+}
+.diagnostic-liste dt svg.i {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  color: var(--bouger);
+}
+.diagnostic-liste [data-etat="alerte"] dt svg.i {
+  color: var(--soleil-accent);
+}
+.diagnostic-liste dd {
+  margin: 0;
+  color: var(--texte-2);
+}
+@media (max-width: 519.98px) {
+  .diagnostic-liste > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
