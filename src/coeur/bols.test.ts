@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ENCHAINEMENT, planifierBols, RYTHMES, type BolJouable } from "./bols";
+import { ENCHAINEMENTS, PART_FROTTES, planifierBols, RYTHMES, type BolJouable, type Rythme } from "./bols";
 
 const BOLS: BolJouable[] = [
   { id: "g", registre: "grave", sorte: "frappe", fichiers: ["g1"] },
@@ -13,7 +13,8 @@ function alea(graine = 3) {
   let x = graine;
   return () => ((x = (x * 16807) % 2147483647) / 2147483647);
 }
-const planifier = (choix: string[], rythme: keyof typeof RYTHMES = "calme") =>
+const TOUS = Object.keys(RYTHMES) as Rythme[];
+const planifier = (choix: string[], rythme: Rythme = "calme") =>
   planifierBols(BOLS, new Set(choix), rythme, { prochain: 0, finFrotte: 0 }, 1200, duree, alea()).evenements;
 
 describe("rythmes", () => {
@@ -46,11 +47,12 @@ describe("planifierBols", () => {
   });
 
   it("ne superpose jamais deux bols frottés (au-delà d'un court fondu enchaîné)", () => {
-    for (const choix of [["g", "m", "f1", "f2"], ["f1", "f2"]]) {
-      const f = planifier(choix).filter((x) => x.id.startsWith("f"));
-      expect(f.length).toBeGreaterThan(5);
-      f.slice(1).forEach((x, i) => expect(x.t).toBeGreaterThanOrEqual(f[i].t + duree(f[i].fichier) / f[i].hauteur - ENCHAINEMENT - 1e-6));
-    }
+    for (const r of TOUS)
+      for (const choix of [["g", "m", "f1", "f2"], ["f1", "f2"]]) {
+        const f = planifier(choix, r).filter((x) => x.id.startsWith("f"));
+        expect(f.length).toBeGreaterThan(5);
+        f.slice(1).forEach((x, i) => expect(x.t).toBeGreaterThanOrEqual(f[i].t + duree(f[i].fichier) / f[i].hauteur - ENCHAINEMENTS[r] - 1e-6));
+      }
   });
 
   it("préfère les graves et les médium aux aigus", () => {
@@ -58,5 +60,41 @@ describe("planifierBols", () => {
     const part = (b: string) => e.filter((x) => x.id === b).length / e.length;
     expect(part("a")).toBeLessThan(part("g"));
     expect(part("a")).toBeLessThan(part("m"));
+  });
+});
+
+describe("bols frottés et rythme", () => {
+  const parMinute = (e: { t: number }[]) => e.length / (1200 / 60);
+
+  it("un bol frotté ne ralentit pas les frappes : même densité, avec ou sans frottés", () => {
+    for (const r of TOUS) {
+      const sans = parMinute(planifier(["g", "m"], r));
+      const avec = parMinute(planifier(["g", "m", "f1", "f2"], r));
+      expect(avec / sans).toBeGreaterThan(0.85);
+      expect(avec / sans).toBeLessThan(1.25);
+    }
+  });
+
+  it("du très calme au dense, la densité croît, frottés compris", () => {
+    for (const choix of [["g", "m", "f1"], ["f1", "f2"]]) {
+      const d = TOUS.map((r) => parMinute(planifier(choix, r)));
+      d.slice(1).forEach((v, i) => expect(v).toBeGreaterThan(d[i]));
+    }
+  });
+
+  it("frottés seuls : un silence entre deux frottés quand c'est calme, un fondu enchaîné quand c'est animé", () => {
+    const ecarts = (r: Rythme) => {
+      const f = planifier(["f1", "f2"], r);
+      return f.slice(1).map((x, i) => x.t - (f[i].t + duree(f[i].fichier) / f[i].hauteur));
+    };
+    ecarts("tres-calme").forEach((e) => expect(e).toBeGreaterThanOrEqual(8 - 1e-6));
+    ecarts("calme").forEach((e) => expect(e).toBeGreaterThanOrEqual(2 - 1e-6));
+    ecarts("anime").forEach((e) => expect(e).toBeCloseTo(-3, 6));
+    ecarts("dense").forEach((e) => expect(e).toBeCloseTo(-6, 6));
+  });
+
+  it("les frottés reviennent plus souvent quand le rythme s'anime", () => {
+    const parts = TOUS.map((r) => PART_FROTTES[r]);
+    parts.slice(1).forEach((p, i) => expect(p).toBeGreaterThan(parts[i]));
   });
 });
