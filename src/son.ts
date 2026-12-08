@@ -84,6 +84,8 @@ export function retablirAmbiance() {
 
 /** À appeler lors d'un geste de l'utilisateur : le navigateur n'autorise le son qu'après une interaction. */
 export function preparerSon() {
+  // Navigateur piloté par un robot (tests, vérifications) : aucun son, la séance continue en texte seul.
+  if (navigator.webdriver) return;
   try {
     contexte ??= new AudioContext();
     // « suspended », ou « interrupted » sur iPhone après un appel ou un changement d'app.
