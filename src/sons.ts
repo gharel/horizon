@@ -1,15 +1,16 @@
 // Sons d'ambiance, mélangés sur l'horloge audio (ils continuent d'un écran à l'autre et fenêtre réduite) :
 // boucles sans couture (public/sons/<id>.m4a, préparées par outils/sons/) et bruits blanc, rose, brun et gris
-// fabriqués à la volée (aucun fichier). En option, au casque, chaque son est placé autour de l'auditeur
+// fabriqués à la volée (aucun fichier, src/coeur/bruits.ts). En option, au casque, chaque son est placé autour de l'auditeur
 // (src/spatialisation.ts). Bols, handpan et kalimba ont leur écran (src/instruments.ts).
 
+import { canalDeBruit, estBruit, type Bruit } from "./coeur/bruits";
 import { chargerSon } from "./fichiers-audio";
 import { ecrireStockage, lire } from "./outils";
 import { busAmbiance, contexteAudio, gardeLecture } from "./son";
 import { Spatialisation } from "./spatialisation";
 
 export type Groupe = "eau" | "nature" | "interieur" | "bruits";
-export type Bruit = "blanc" | "rose" | "brun" | "gris";
+export type { Bruit };
 
 export interface Credit {
   auteur: string;
@@ -39,6 +40,9 @@ export const SONS: SonAmbiance[] = [
   { id: "vagues", nom: "Vagues", icone: "#i-vagues", groupe: "eau", type: "boucle", position: [0, 0, -5], credit: { auteur: "Luftrum", titre: "oceanwavescrushing.wav", licence: "CC BY 4.0", url: "https://freesound.org/s/48412/" } },
   { id: "riviere", nom: "Rivière", icone: "#i-gouttes", groupe: "eau", type: "boucle", position: [-2, -0.5, -1], credit: { auteur: "gluckose", titre: "stream2.wav", licence: "CC0", url: "https://freesound.org/s/333987/" } },
   { id: "baleines", nom: "Chants de baleines", icone: "#i-poisson", groupe: "eau", type: "boucle", position: [-2, -1, -3], credit: { auteur: "MBARI_MARS", titre: "MARS_20161221h00_HS2P1.wav", licence: "CC BY 4.0", url: "https://freesound.org/s/498708/" } },
+  { id: "barque", nom: "Barque sur le lac", icone: "#i-barque", groupe: "eau", type: "boucle", position: [1.5, -0.5, -2], credit: { auteur: "YleArkisto", titre: "Soutuvene, liplatus venettä vasten / Rowing boat, wooden, small waves lapping against the boat", licence: "CC BY 4.0", url: "https://freesound.org/s/361112/" } },
+  { id: "grotte", nom: "Gouttes dans une grotte", icone: "#i-goutte", groupe: "eau", type: "boucle", position: [-1.5, 1.5, -2], credit: { auteur: "Selector", titre: "Drops in the small cave", licence: "CC0", url: "https://freesound.org/s/402929/" } },
+  { id: "galets", nom: "Vagues sur les galets", icone: "#i-coquillage", groupe: "eau", type: "boucle", position: [2, -0.5, -3.5], credit: { auteur: "Hear_it_use_it", titre: "gentle-waves-on-pebble-beach-whitehaven", licence: "CC BY 4.0", url: "https://freesound.org/s/856286/" } },
   { id: "cascade", nom: "Cascade", icone: "#i-cascade", groupe: "eau", type: "boucle", position: [3, 0, -3], credit: { auteur: "InspectorJ", titre: "Waterfall, Small, B.wav", licence: "CC BY 4.0", url: "https://freesound.org/s/365921/" } },
   { id: "vent", nom: "Vent", icone: "#i-vent", groupe: "nature", type: "boucle", position: [0, 1, 2], credit: { auteur: "felix.blume", titre: "Wind blowing in a field in Texas, USA", licence: "CC0", url: "https://freesound.org/s/217506/" } },
   { id: "feuillage", nom: "Feuillage", icone: "#i-arbre", groupe: "nature", type: "boucle", position: [0, 3, 0], credit: { auteur: "Cinetony", titre: "Leaves rustle in the wind", licence: "CC0", url: "https://freesound.org/s/575380/" } },
@@ -47,16 +51,26 @@ export const SONS: SonAmbiance[] = [
   { id: "cigales", nom: "Cigales", icone: "#i-soleil", groupe: "nature", type: "boucle", position: [-2, 2, 1], credit: { auteur: "felix.blume", titre: "Cicada during summer in South of France", licence: "CC0", url: "https://freesound.org/s/536915/" } },
   { id: "nuit", nom: "Nuit d’été", icone: "#i-nuit", groupe: "nature", type: "boucle", position: [2, 0, 0], credit: { auteur: "felix.blume", titre: "Crickets during the night, close to the beach in Mexico", licence: "CC0", url: "https://freesound.org/s/479041/" } },
   { id: "grenouilles", nom: "Grenouilles", icone: "#i-lune", groupe: "nature", type: "boucle", position: [-3, -0.5, -2], credit: { auteur: "trouby", titre: "frogs at summer night", licence: "CC BY 4.0", url: "https://freesound.org/s/379828/" } },
+  { id: "foret-tropicale", nom: "Forêt tropicale au crépuscule", icone: "#i-arbres", groupe: "nature", type: "boucle", position: [-2, 2, -2], credit: { auteur: "WilliamDauricio", titre: "sunset_in_the_forest.WAV", licence: "CC BY 4.0", url: "https://freesound.org/s/658076/" } },
+  { id: "pins", nom: "Vent dans les pins", icone: "#i-sapin", groupe: "nature", type: "boucle", position: [2, 2.5, 1], credit: { auteur: "klankbeeld", titre: "pinewoods July NL Giersbergen SHORT 180715_1270.wav", licence: "CC BY 4.0", url: "https://freesound.org/s/434886/" } },
   { id: "feu", nom: "Feu de cheminée", icone: "#i-flamme", groupe: "interieur", type: "boucle", position: [0, -0.5, -1.5], credit: { auteur: "NomadApe", titre: "Fire crackling in fireplace", licence: "CC0", url: "https://freesound.org/s/444920/" } },
   { id: "ronron", nom: "Chat qui ronronne", icone: "#i-chat", groupe: "interieur", type: "boucle", position: [0.6, -0.3, -0.4], credit: { auteur: "DudeAwesome", titre: "Cat Pur Purring Snoring Sleeping", licence: "CC BY 4.0", url: "https://freesound.org/s/790281/" } },
   { id: "carillon", nom: "Carillon à vent", icone: "#i-cloche", groupe: "interieur", type: "boucle", position: [1.5, 2, -1], credit: { auteur: "giddster", titre: "Wind chimes 1", licence: "CC0", url: "https://freesound.org/s/437337/" } },
   { id: "cristal", nom: "Bol de cristal", icone: "#i-cristal", groupe: "interieur", type: "boucle", position: [-1.5, 1, -1.5], credit: { auteur: "juskiddink", titre: "Quartz crystal singing bowl.wav", licence: "CC BY 4.0", url: "https://freesound.org/s/129219/" } },
   { id: "tambour", nom: "Tambour chamanique lent", icone: "#i-tambour", groupe: "interieur", type: "boucle", position: [0, -0.5, -2.5], credit: { auteur: "George_Papargyris", titre: "Shamanic drum multiple strikes (64cm/26-inch)", licence: "CC BY 4.0", url: "https://freesound.org/s/837231/" } },
   { id: "cafe", nom: "Café", icone: "#i-tasse", groupe: "interieur", type: "boucle", position: [1, 0, 2.5], credit: { auteur: "AwenAudio", titre: "MS-STEREO Coffee Shop, 6 People, low chatter", licence: "CC0", url: "https://freesound.org/s/403066/" } },
+  { id: "train", nom: "Train sur les rails", icone: "#i-train", groupe: "interieur", type: "boucle", position: [0, -0.5, 1.5], credit: { auteur: "kangaroovindaloo", titre: "Slow Moving Steam Train Onboard Clickety Clack.wav", licence: "CC BY 4.0", url: "https://freesound.org/s/442211/" } },
+  { id: "mijote", nom: "Casserole qui frémit", icone: "#i-marmite", groupe: "interieur", type: "boucle", position: [1.5, -0.3, -1], credit: { auteur: "kyles", titre: "pot metal on hot stove water simmering1.flac", licence: "CC0", url: "https://freesound.org/s/635619/" } },
+  { id: "pages", nom: "Pages qu’on tourne", icone: "#i-livre-ouvert", groupe: "interieur", type: "boucle", position: [-0.5, -0.3, -0.6], credit: { auteur: "P_Chester", titre: "turning pages in book.wav", licence: "CC0", url: "https://freesound.org/s/465260/" } },
   { id: "blanc", nom: "Bruit blanc", icone: "#i-bruit", groupe: "bruits", type: "bruit" },
   { id: "rose", nom: "Bruit rose", icone: "#i-bruit", groupe: "bruits", type: "bruit" },
   { id: "brun", nom: "Bruit brun", icone: "#i-bruit", groupe: "bruits", type: "bruit" },
   { id: "gris", nom: "Bruit gris", icone: "#i-bruit", groupe: "bruits", type: "bruit" },
+  { id: "bleu", nom: "Bruit bleu", icone: "#i-bruit", groupe: "bruits", type: "bruit" },
+  { id: "violet", nom: "Bruit violet", icone: "#i-bruit", groupe: "bruits", type: "bruit" },
+  { id: "vert", nom: "Bruit vert", icone: "#i-bruit", groupe: "bruits", type: "bruit" },
+  { id: "ventilateur", nom: "Ventilateur", icone: "#i-ventilateur", groupe: "bruits", type: "bruit" },
+  { id: "avion", nom: "Cabine d’avion", icone: "#i-avion", groupe: "bruits", type: "bruit" },
 ];
 
 const CLE = "horizon:sons";
@@ -100,48 +114,11 @@ function sortie(): GainNode | null {
 /** Spatialisation des sons (réglages horizon:sons-casque, -positions, -tirage, -vitesse). */
 export const spatialSons = new Spatialisation("horizon:sons", (id) => SONS.find((s) => s.id === id)?.position, contexteAudio, sortie, prevenir);
 
-const ecartType = (x: Float32Array) => Math.sqrt(x.reduce((s, v) => s + v * v, 0) / x.length);
-
-/** Dix secondes de bruit stéréo (canaux indépendants), au volume d'environ -23 LUFS. */
+/** Dix secondes de bruit stéréo (canaux indépendants), au volume d'environ -23 LUFS (src/coeur/bruits.ts). */
 export function fabriquerBruit(ctx: BaseAudioContext, sorte: Bruit, alea: () => number = Math.random): AudioBuffer {
   const n = ctx.sampleRate * 10;
   const tampon = ctx.createBuffer(2, n, ctx.sampleRate);
-  // Écart type visé pour -23 LUFS, mesuré sur les mêmes algorithmes (outils/sons/README.md).
-  const cible = { blanc: 0.0351, rose: 0.0539, brun: 0.0612, gris: 0.0366 }[sorte];
-  for (let c = 0; c < 2; c++) {
-    const d = tampon.getChannelData(c);
-    let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0, brun = 0;
-    for (let i = 0; i < n; i++) {
-      const w = alea() * 2 - 1;
-      brun = (brun + 0.02 * w) / 1.02;
-      if (sorte === "rose") {
-        // Filtre de Paul Kellet : pente de -3 dB par octave.
-        b0 = 0.99886 * b0 + w * 0.0555179;
-        b1 = 0.99332 * b1 + w * 0.0750759;
-        b2 = 0.969 * b2 + w * 0.153852;
-        b3 = 0.8665 * b3 + w * 0.3104856;
-        b4 = 0.55 * b4 + w * 0.5329522;
-        b5 = -0.7616 * b5 - w * 0.016898;
-        d[i] = b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362;
-        b6 = w * 0.115926;
-      } else d[i] = sorte === "blanc" ? w : brun;
-    }
-    if (sorte === "gris") {
-      // Gris : brun et blanc mêlés (graves relevés, forme en U proche de l'inverse de la pondération A).
-      const blanc = new Float32Array(n).map(() => alea() * 2 - 1);
-      const kb = 0.363 / ecartType(d);
-      const kw = 1 / ecartType(blanc);
-      for (let i = 0; i < n; i++) d[i] = d[i] * kb + blanc[i] * kw;
-    }
-    // Raccord sans clic : les 50 dernières millisecondes se fondent dans les premières.
-    const f = Math.floor(ctx.sampleRate * 0.05);
-    for (let i = 0; i < f; i++) {
-      const t = i / f;
-      d[n - f + i] = d[n - f + i] * (1 - t) + d[i] * t;
-    }
-    const k = cible / ecartType(d);
-    for (let i = 0; i < n; i++) d[i] *= k;
-  }
+  for (let c = 0; c < 2; c++) tampon.copyToChannel(canalDeBruit(sorte, n, ctx.sampleRate, alea) as Float32Array<ArrayBuffer>, c);
   return tampon;
 }
 
@@ -150,7 +127,7 @@ export async function demarrerSon(id: string): Promise<boolean> {
   const ctx = contexteAudio();
   const s = son(id);
   if (!ctx || actifs.has(id)) return actifs.has(id);
-  const tampon = s.type === "boucle" ? await chargerSon(ctx, id) : fabriquerBruit(ctx, id as Bruit);
+  const tampon = s.type === "boucle" ? await chargerSon(ctx, id) : estBruit(id) ? fabriquerBruit(ctx, id) : null;
   if (!tampon) return false;
   if (actifs.has(id)) return true;
   sortie();

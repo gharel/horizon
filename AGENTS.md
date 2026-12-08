@@ -23,7 +23,7 @@ src/donnees.ts            Réglages, journal, statistiques, ressenti : stockage 
 src/contenus.ts           Postures, séances, idées de pause, techniques de respiration
 src/meditations.json      Textes guidés de Méditer (lus aussi par outils/voix/generer.py) ; src/voix.json : durée et empreinte de chaque enregistrement
 src/voix.ts               Lecture de la voix guidée sur l’horloge audio
-src/sons.ts               Sons d’ambiance : liste, crédits, mélange en boucle sur l’horloge audio
+src/sons.ts               Sons d’ambiance : liste, crédits, mélange en boucle sur l’horloge audio ; bruits fabriqués : src/coeur/bruits.ts
 src/instruments.ts        Bols tibétains, handpan, kalimba : un moteur commun (éléments automatiques ou au choix, rythme, volume) ; logique pure : src/coeur/bols.ts, notes.ts, tirage.ts
 src/spatialisation.ts     Spatialisation au casque (placés ou en mouvement), commune aux Sons et aux Instruments ; interface : src/vues/scene.ts
 src/ambiance.ts           Ce qui joue en fond : pause, arrêt automatique et endormissement, mélanges, écran verrouillé (Media Session) ; mini-lecteur : src/vues/lecteur.ts
