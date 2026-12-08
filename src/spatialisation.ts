@@ -3,10 +3,18 @@
 // « En mouvement », vitesse réglable). Calculs purs dans src/coeur/spatial.ts ; réglages gardés sur l'appareil
 // sous le préfixe donné (horizon:sons-…, horizon:bols-…).
 
-import { depuisXYZ, placementAleatoire, trajet, versXYZ, type Place } from "./coeur/spatial";
+import { depuisPlage, depuisXYZ, estDistance, PLAGES, placementAleatoire, trajet, versPlage, versXYZ, type Distance, type Place } from "./coeur/spatial";
 import { ecrireStockage, lire } from "./outils";
 
 export type ModeSpatial = "non" | "places" | "mouvement";
+
+/** Contraintes de distance proposées (plages dans src/coeur/spatial.ts). */
+export const DISTANCES: { valeur: Distance; nom: string }[] = [
+  { valeur: "libre", nom: "Libre" },
+  { valeur: "proche", nom: "Proche" },
+  { valeur: "intermediaire", nom: "Intermédiaire" },
+  { valeur: "eloigne", nom: "Éloigné" },
+];
 
 /** Vitesses proposées en mouvement (1 : un tour en 36 à 90 s). */
 export const VITESSES = [
@@ -46,6 +54,14 @@ export class Spatialisation {
   vitesse(): number {
     return lire<number>(`${this.prefixe}-vitesse`, 1);
   }
+  distance(): Distance {
+    const v = lire<unknown>(`${this.prefixe}-distance`, "libre");
+    return estDistance(v) ? v : "libre";
+  }
+  /** Distances permises (m) sous la contrainte choisie. */
+  plage(): [number, number] {
+    return PLAGES[this.distance()];
+  }
   estSpatialisable(id: string): boolean {
     return Boolean(this.positionParDefaut(id));
   }
@@ -67,7 +83,7 @@ export class Spatialisation {
     return lire<Record<string, Place>>(`${this.prefixe}-positions`, {});
   }
 
-  /** Place choisie, ou place par défaut. */
+  /** Place retenue (en distance libre), ou place par défaut. */
   placeDe(id: string): Place {
     const p = this.places()[id];
     if (p) return p;
@@ -75,10 +91,11 @@ export class Spatialisation {
     return depuisXYZ(x, z);
   }
 
-  /** Où se trouve l'élément à cet instant : à sa place, ou sur sa trajectoire. */
+  /** Où se trouve l'élément à cet instant : à sa place, ou sur sa trajectoire, sous la contrainte de distance. */
   placeActuelle(id: string): Place {
     const ctx = this.contexte();
-    return this.mode() === "mouvement" && ctx ? trajet(id, this.tirage(), this.tau(ctx.currentTime)) : this.placeDe(id);
+    const libre = this.mode() === "mouvement" && ctx ? trajet(id, this.tirage(), this.tau(ctx.currentTime)) : this.placeDe(id);
+    return versPlage(libre, this.distance());
   }
 
   /** Fait passer `entree` par la spatialisation (ou directement vers la sortie). */
@@ -133,9 +150,17 @@ export class Spatialisation {
     this.prevenir();
   }
 
-  /** Mode Placés : place un élément (et la retient, même s'il ne joue pas). */
+  /** Proche, intermédiaire ou éloigné : les éléments glissent vers leur nouvelle distance. */
+  regleDistance(d: Distance) {
+    ecrireStockage(`${this.prefixe}-distance`, d);
+    if (this.mode() === "mouvement") this.programmerMouvement(true);
+    else this.branches.forEach((b, id) => this.poser(b, id, this.placeActuelle(id), 0.4));
+    this.prevenir();
+  }
+
+  /** Mode Placés : place un élément à `p` (place réelle, dans la plage) et la retient, même s'il ne joue pas. */
   placer(id: string, p: Place) {
-    ecrireStockage(`${this.prefixe}-positions`, { ...this.places(), [id]: p });
+    ecrireStockage(`${this.prefixe}-positions`, { ...this.places(), [id]: depuisPlage(p, this.distance()) });
     const b = this.branches.get(id);
     if (b && this.mode() === "places") this.poser(b, id, p);
   }
@@ -150,7 +175,7 @@ export class Spatialisation {
       ecrireStockage(`${this.prefixe}-positions`, { ...this.places(), ...nouvelles });
       Object.entries(nouvelles).forEach(([id, p]) => {
         const b = this.branches.get(id);
-        if (b) this.poser(b, id, p, 0.4);
+        if (b) this.poser(b, id, versPlage(p, this.distance()), 0.4);
       });
     }
     this.prevenir();
@@ -181,6 +206,8 @@ export class Spatialisation {
     const ctx = this.contexte();
     if (!ctx || this.mode() !== "mouvement" || this.branches.size === 0) return;
     const maintenant = ctx.currentTime;
+    const distance = this.distance();
+    const tirage = this.tirage();
     this.branches.forEach((b, id) => {
       const p = b.panner;
       if (!p) return;
@@ -194,7 +221,7 @@ export class Spatialisation {
       if (b.finTrajet > maintenant + 60) return;
       const y = this.hauteur(id);
       for (let t = b.finTrajet + 0.25; t <= maintenant + 120; t += 0.25) {
-        const [x, , z] = versXYZ(trajet(id, this.tirage(), this.tau(t)), y);
+        const [x, , z] = versXYZ(versPlage(trajet(id, tirage, this.tau(t)), distance), y);
         p.positionX.linearRampToValueAtTime(x, t);
         p.positionY.linearRampToValueAtTime(y, t);
         p.positionZ.linearRampToValueAtTime(z, t);

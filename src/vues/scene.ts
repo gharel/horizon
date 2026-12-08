@@ -1,10 +1,11 @@
 // Spatialisation au casque, partie interface, commune aux écrans Sons et Instruments : choix Non / Placés / En
-// mouvement, scène vue de dessus (l'auditeur au centre, 4 m au bord) où l'on fait glisser chaque élément ou le
-// déplace au clavier, bouton « Aléatoire » et vitesse du mouvement.
+// mouvement, scène vue de dessus (l'auditeur au centre, 5 m au bord) où l'on fait glisser chaque élément ou le
+// déplace au clavier, bouton « Aléatoire », vitesse du mouvement et contrainte de distance (libre, proche,
+// intermédiaire, éloigné ; la plage choisie est dessinée sur la scène).
 
-import { type Place } from "../coeur/spatial";
+import { PORTEE, type Distance, type Place } from "../coeur/spatial";
 import { $, $$, ecrire } from "../outils";
-import { VITESSES, type ModeSpatial, type Spatialisation } from "../spatialisation";
+import { DISTANCES, VITESSES, type ModeSpatial, type Spatialisation } from "../spatialisation";
 
 export interface ElementScene {
   id: string;
@@ -27,7 +28,7 @@ const RAYON = 132 / 280; // rayon du cercle extérieur, en part de la largeur de
 const DIRECTIONS = ["devant", "devant à droite", "à droite", "derrière à droite", "derrière", "derrière à gauche", "à gauche", "devant à gauche"];
 const direction = (az: number) => DIRECTIONS[Math.round(az / 45) % 8];
 
-const GABARIT = `
+const GABARIT = () => `
   <div class="spatial-tete">
     <svg class="i" aria-hidden="true"><use href="#i-casque" /></svg>
     <div>
@@ -44,6 +45,7 @@ const GABARIT = `
     <div class="scene">
       <svg class="scene-fond" viewBox="0 0 280 280" aria-hidden="true">
         <circle cx="140" cy="140" r="132" />
+        <circle class="scene-plage" cx="140" cy="140" r="66" />
         <circle cx="140" cy="140" r="88" />
         <circle cx="140" cy="140" r="44" />
         <text x="140" y="12" text-anchor="middle">devant</text>
@@ -54,6 +56,9 @@ const GABARIT = `
     </div>
     <div class="scene-bas">
       <p class="discret scene-aide" aria-live="polite"></p>
+      <div class="segments scene-distance" role="group" aria-label="Distance">
+        ${DISTANCES.map((d) => `<button type="button" data-distance="${d.valeur}">${d.nom}</button>`).join("")}
+      </div>
       <label class="vitesse" hidden>
         <span>Vitesse</span>
         <input type="range" class="vitesse-curseur" min="0" max="4" step="1" />
@@ -66,7 +71,7 @@ const GABARIT = `
 /** Monte la scène dans `racine` et renvoie la fonction de mise à jour (à appeler quand l'état change). */
 export function monterScene(racine: HTMLElement, o: Options): () => void {
   racine.classList.add("spatial");
-  racine.innerHTML = GABARIT;
+  racine.innerHTML = GABARIT();
   const { sp } = o;
   const scene = $(".scene", racine);
   const pions = $(".pions", racine);
@@ -74,7 +79,7 @@ export function monterScene(racine: HTMLElement, o: Options): () => void {
   const nomDe = (id: string) => o.elements().find((e) => e.id === id)?.nom ?? id;
 
   const poserPion = (pion: HTMLElement, p: Place) => {
-    const r = (p.d / 4) * RAYON * 100;
+    const r = (p.d / PORTEE[1]) * RAYON * 100;
     pion.style.left = `${50 + r * Math.sin((p.az * Math.PI) / 180)}%`;
     pion.style.top = `${50 - r * Math.cos((p.az * Math.PI) / 180)}%`;
   };
@@ -155,6 +160,13 @@ export function monterScene(racine: HTMLElement, o: Options): () => void {
     curseur.setAttribute("aria-label", `Vitesse : ${o.quoi}`);
     curseur.setAttribute("aria-valuetext", VITESSES[rang].nom);
     ecrire($(".vitesse-nom", racine), VITESSES[rang].nom);
+    const distance = sp.distance();
+    $$<HTMLButtonElement>("[data-distance]", racine).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.distance === distance)));
+    // La plage permise, dessinée en anneau sur la scène (132 unités = 5 m).
+    const [min, max] = sp.plage();
+    const plage = $<SVGCircleElement>(".scene-plage", racine);
+    plage.setAttribute("r", String((((min + max) / 2) * 132) / PORTEE[1]));
+    plage.style.strokeWidth = String(((max - min) * 132) / PORTEE[1]);
     animer();
   }
 
@@ -162,10 +174,11 @@ export function monterScene(racine: HTMLElement, o: Options): () => void {
   let glisse: { id: string; pion: HTMLElement } | null = null;
   const placeDepuisPointeur = (e: PointerEvent): Place => {
     const r = scene.getBoundingClientRect();
-    const echelle = (r.width * RAYON) / 4; // pixels par mètre
+    const echelle = (r.width * RAYON) / PORTEE[1]; // pixels par mètre
     const x = (e.clientX - (r.left + r.width / 2)) / echelle;
     const z = (e.clientY - (r.top + r.height / 2)) / echelle;
-    return { az: ((((Math.atan2(x, -z) * 180) / Math.PI) % 360) + 360) % 360, d: Math.min(4, Math.max(0.6, Math.hypot(x, z))) };
+    const [min, max] = sp.plage();
+    return { az: ((((Math.atan2(x, -z) * 180) / Math.PI) % 360) + 360) % 360, d: Math.min(max, Math.max(min, Math.hypot(x, z))) };
   };
   pions.addEventListener("pointerdown", (e) => {
     const pion = (e.target as Element).closest<HTMLElement>(".pion");
@@ -194,11 +207,14 @@ export function monterScene(racine: HTMLElement, o: Options): () => void {
     const pion = (e.target as Element).closest<HTMLElement>(".pion");
     if (!pion || sp.mode() !== "places") return;
     const p = sp.placeActuelle(pion.dataset.id!);
+    const [min, max] = sp.plage();
+    // Un pas d'éloignement : un douzième de la plage (25 cm en distance libre, 5 cm en proche).
+    const pas = (max - min) / 13.6;
     const n: Record<string, Place> = {
       ArrowLeft: { az: (p.az + 345) % 360, d: p.d },
       ArrowRight: { az: (p.az + 15) % 360, d: p.d },
-      ArrowUp: { az: p.az, d: Math.min(4, p.d + 0.25) },
-      ArrowDown: { az: p.az, d: Math.max(0.6, p.d - 0.25) },
+      ArrowUp: { az: p.az, d: Math.min(max, p.d + pas) },
+      ArrowDown: { az: p.az, d: Math.max(min, p.d - pas) },
     };
     if (!n[e.key]) return;
     e.preventDefault();
@@ -208,6 +224,7 @@ export function monterScene(racine: HTMLElement, o: Options): () => void {
   });
   $$<HTMLButtonElement>("[data-spatial]", racine).forEach((b) => b.addEventListener("click", () => sp.regleMode(b.dataset.spatial as ModeSpatial)));
   $(".scene-hasard", racine).addEventListener("click", () => sp.hasarder(o.elements().map((e) => e.id)));
+  $$<HTMLButtonElement>("[data-distance]", racine).forEach((b) => b.addEventListener("click", () => sp.regleDistance(b.dataset.distance as Distance)));
   $<HTMLInputElement>(".vitesse-curseur", racine).addEventListener("input", (e) => sp.regleVitesse(VITESSES[Number((e.target as HTMLInputElement).value)].valeur));
   document.addEventListener("visibilitychange", animer);
   addEventListener("hashchange", () => requestAnimationFrame(animer));

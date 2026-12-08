@@ -2371,6 +2371,17 @@ main {
 .scene-fond circle:first-of-type {
   fill: var(--surface-2);
 }
+/* Plage de distance permise (anneau, épaisseur posée par scene.ts) */
+.scene-fond .scene-plage {
+  fill: none;
+  stroke: var(--primaire-doux);
+  transition: r 0.3s, stroke-width 0.3s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene-fond .scene-plage {
+    transition: none;
+  }
+}
 .scene-fond text {
   fill: var(--texte-2);
   font-size: 11px;

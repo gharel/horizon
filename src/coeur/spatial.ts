@@ -7,7 +7,15 @@ export interface Place {
   d: number;
 }
 
+/** Distances « libres » (en mètres) : places retenues, trajectoires et placement au hasard sont calculés ici. */
 export const DISTANCE: [number, number] = [0.6, 4];
+
+/** Contrainte de distance au casque (spec 004) : libre, ou ramenée dans une plage plus proche ou plus lointaine. */
+export type Distance = "libre" | "proche" | "intermediaire" | "eloigne";
+export const PLAGES: Record<Distance, [number, number]> = { libre: DISTANCE, proche: [0.6, 1.2], intermediaire: [1.2, 2.5], eloigne: [2.5, 5] };
+export const estDistance = (v: unknown): v is Distance => typeof v === "string" && v in PLAGES;
+/** Distances possibles, toutes plages confondues. */
+export const PORTEE: [number, number] = [0.6, 5];
 
 const borne = (v: number, [min, max]: [number, number]) => Math.min(max, Math.max(min, v));
 const rad = (deg: number) => (deg * Math.PI) / 180;
@@ -16,7 +24,7 @@ const rad = (deg: number) => (deg * Math.PI) / 180;
 export const normaliser = (az: number) => ((az % 360) + 360) % 360;
 
 export function versXYZ(p: Place, y = 0): [number, number, number] {
-  const d = borne(p.d, DISTANCE);
+  const d = borne(p.d, PORTEE);
   return [d * Math.sin(rad(p.az)), y, -d * Math.cos(rad(p.az))];
 }
 
@@ -56,3 +64,22 @@ export function placementAleatoire(ids: string[], alea: () => number = Math.rand
     ordre.map((id, i) => [id, { az: normaliser(depart + (360 * i) / n + (alea() - 0.5) * Math.min(40, 360 / n / 3)), d: 1 + 2.5 * alea() }]),
   );
 }
+
+/**
+ * Place réelle d'un élément sous une contrainte de distance : la distance libre (0,6 à 4 m) est ramenée dans la
+ * plage en gardant les proportions (le plus proche reste le plus proche). Libre : rien ne change.
+ */
+export function versPlage(p: Place, distance: Distance): Place {
+  if (distance === "libre") return { az: p.az, d: borne(p.d, DISTANCE) };
+  const [min, max] = PLAGES[distance];
+  const u = (borne(p.d, DISTANCE) - DISTANCE[0]) / (DISTANCE[1] - DISTANCE[0]);
+  return { az: p.az, d: min + u * (max - min) };
+}
+
+/** Inverse de `versPlage` : la place réelle (glissée sur la scène) ramenée en distance libre, pour être retenue. */
+export function depuisPlage(p: Place, distance: Distance): Place {
+  const [min, max] = PLAGES[distance];
+  const u = (borne(p.d, [min, max]) - min) / (max - min);
+  return { az: p.az, d: DISTANCE[0] + u * (DISTANCE[1] - DISTANCE[0]) };
+}
+

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DISTANCE, depuisXYZ, normaliser, placementAleatoire, trajet, versXYZ } from "./spatial";
+import { DISTANCE, depuisPlage, depuisXYZ, normaliser, PLAGES, placementAleatoire, trajet, versPlage, versXYZ, type Distance } from "./spatial";
 
 const ecartAngle = (a: number, b: number) => Math.min(normaliser(a - b), normaliser(b - a));
 
@@ -58,3 +58,47 @@ describe("placementAleatoire", () => {
     Object.values(p).forEach((x) => expect(x.d).toBeGreaterThanOrEqual(1));
   });
 });
+
+describe("contrainte de distance", () => {
+  const TOUTES = Object.keys(PLAGES) as Distance[];
+
+  it("libre ne change rien", () => {
+    expect(versPlage({ az: 40, d: 2.3 }, "libre")).toEqual({ az: 40, d: 2.3 });
+  });
+
+  it("les plages vont du plus proche au plus lointain, sans se chevaucher", () => {
+    expect(PLAGES.proche[1]).toBeLessThanOrEqual(PLAGES.intermediaire[0]);
+    expect(PLAGES.intermediaire[1]).toBeLessThanOrEqual(PLAGES.eloigne[0]);
+  });
+
+  it("trajectoires et placements au hasard restent dans la plage choisie", () => {
+    for (const dist of TOUTES) {
+      const [min, max] = PLAGES[dist];
+      for (const id of ["pluie", "feu", "grave-profond"])
+        for (let t = 0; t < 900; t += 1.7) {
+          const d = versPlage(trajet(id, 2, t), dist).d;
+          expect(d).toBeGreaterThanOrEqual(min - 1e-9);
+          expect(d).toBeLessThanOrEqual(max + 1e-9);
+        }
+      Object.values(placementAleatoire(["a", "b", "c", "d", "e"])).forEach((p) => {
+        const d = versPlage(p, dist).d;
+        expect(d).toBeGreaterThanOrEqual(min - 1e-9);
+        expect(d).toBeLessThanOrEqual(max + 1e-9);
+      });
+    }
+  });
+
+  it("garde l'ordre des distances et fait l'aller-retour avec la place glissée", () => {
+    for (const dist of TOUTES) {
+      expect(versPlage({ az: 0, d: 1 }, dist).d).toBeLessThanOrEqual(versPlage({ az: 0, d: 3 }, dist).d);
+      const reelle = versPlage({ az: 120, d: 2.7 }, dist);
+      expect(depuisPlage(reelle, dist).d).toBeCloseTo(2.7);
+    }
+  });
+
+  it("place jusqu'à 5 m quand c'est éloigné", () => {
+    const [x, , z] = versXYZ(versPlage({ az: 0, d: 4 }, "eloigne"));
+    expect(Math.hypot(x, z)).toBeCloseTo(5);
+  });
+});
+
