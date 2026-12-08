@@ -1,5 +1,7 @@
 """Palette de bols tibétains : frappes graves, médium et aiguës (coupées à 30 s au plus, fondu final) et passages
-frottés (28 s, le plus stable de l'enregistrement, fondus). Mono, AAC 64 kbit/s. Usage : palette-bols.py <bols> <sortie>"""
+frottés (28 s, le plus stable de l'enregistrement, fondus). Mono, AAC 64 kbit/s.
+Usage : palette-bols.py <bols> <sortie> [noms…] (sans noms : toute la palette ; les sources du 1er lot, b1 à b28, ne
+sont plus gardées, celles de la spec 004 s'appellent fs<identifiant Freesound>)."""
 import pathlib
 import subprocess
 import sys
@@ -26,9 +28,25 @@ PALETTE = [
     ("bol-frotte-2", "b3", "frotte", -21),
     ("bol-frotte-3", "b28", "frotte", -21),
     ("bol-frotte-4", "b21", "frotte", -22),
+    # Spec 004 (choisis à l'écoute le 8 décembre 2026). Pour les longs fichiers, la source est la portion utile
+    # (frappe isolée, passage frotté stable) : voir outils/sons/README.md.
+    ("bol-grave-3", "fs208082", "frappe", -18),
+    ("bol-grave-4", "fs413646", "frappe", -18),
+    ("bol-grave-5", "fs116315", "frappe", -18),
+    ("bol-grave-6", "fs436417", "frappe", -18),
+    ("bol-medium-5", "fs421829", "frappe", -18),
+    ("bol-medium-6", "fs202017", "frappe", -18),
+    ("bol-aigu-3", "fs400605", "frappe", -19),
+    ("bol-aigu-4", "fs122650", "frappe", -19),
+    ("bol-aigu-5", "fs535950", "frappe", -19),
+    ("bol-frotte-5", "fs577859", "frotte", -21),
+    ("bol-frotte-6", "fs435801", "frotte", -21),
 ]
+choisis = set(sys.argv[3:])
 mesure = pyloudnorm.Meter(SR)
 for nom, b, sorte, lufs in PALETTE:
+    if choisis and nom not in choisis:
+        continue
     y, _ = librosa.load(src / f"{b}.ogg", sr=SR, mono=True)
     rms = librosa.feature.rms(y=y, frame_length=2048, hop_length=512)[0]
     db = 20 * np.log10(rms / rms.max() + 1e-9)
