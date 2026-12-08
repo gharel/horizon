@@ -86,3 +86,28 @@ export function actionClavier(touche: string, contexte: { saisie: boolean; modif
   if (touche === "?") return { type: "aide" };
   return null;
 }
+
+/** Temps restant de l'arrêt automatique, à la seconde : 0:42, 23:41, 1:02:05. */
+export function tempsRestant(secondes: number): string {
+  const s = Math.max(0, Math.ceil(secondes));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const ss = String(s % 60).padStart(2, "0");
+  return h ? `${h}:${String(m).padStart(2, "0")}:${ss}` : `${m}:${ss}`;
+}
+
+/** Durée personnalisée de l'arrêt automatique. */
+export const DUREE_PERSO: [number, number] = [5, 480];
+
+/** Minutes saisies pour l'arrêt automatique (nombre entier, ramené entre 5 min et 8 h) ; null si illisible. */
+export function minutesSaisies(texte: string): number | null {
+  const n = Math.round(Number(texte.trim().replace(",", ".")));
+  if (!texte.trim() || !Number.isFinite(n) || n <= 0) return null;
+  return Math.min(DUREE_PERSO[1], Math.max(DUREE_PERSO[0], n));
+}
+
+/** Durées proposées à la suite (bouton du mini-lecteur) : sans fin, 15, 30, 60 min et la durée personnalisée. */
+export function cycleArret(perso: number | null): number[] {
+  return [...new Set([0, 15, 30, 60, ...(perso ? [perso] : [])])].sort((a, b) => a - b);
+}
+

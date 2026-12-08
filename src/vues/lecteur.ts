@@ -1,12 +1,11 @@
 // Mini-lecteur : ce qui joue en fond (sons, instruments), visible depuis tous les écrans. Au-dessus des onglets
 // sur téléphone, en bas de la barre latérale sur ordinateur. Pause et reprise, arrêt automatique, tout arrêter.
 
-import { arretPrevu, choixArret, description, ecranDeLAmbiance, estEnPause, joue, mettreEnPause, programmerArret, reprendre, surAmbiance, toutArreterAmbiance } from "../ambiance";
-import { $, ecrire } from "../outils";
+import { arretPrevu, choixArret, description, dureePerso, ecranDeLAmbiance, estEnPause, joue, mettreEnPause, programmerArret, reprendre, surAmbiance, toutArreterAmbiance } from "../ambiance";
+import { cycleArret, tempsRestant } from "../coeur/ambiance";
+import { $, duree, ecrire } from "../outils";
 import { preparerSon } from "../son";
 
-/** Le bouton d'arrêt automatique passe de l'un à l'autre. */
-const CYCLE = [0, 15, 30, 60];
 let minuterie: number | null = null;
 
 function maj() {
@@ -18,22 +17,28 @@ function maj() {
   if (minuterie !== null) clearTimeout(minuterie);
   minuterie = null;
   if (!visible) return;
-  ecrire($("#mini-titre"), description());
+  const titre = $("#mini-titre");
+  const texte = description();
+  if (titre.dataset.texte !== texte) {
+    titre.dataset.texte = texte;
+    ecrire(titre, texte);
+  }
   $<HTMLAnchorElement>("#mini-texte").href = `#${ecranDeLAmbiance()}`;
   const prevu = arretPrevu();
   let detail = pause ? "En pause" : "En cours";
   if (prevu) {
-    const reste = Math.max(1, Math.ceil((prevu.fin - Date.now()) / 60_000));
-    detail = prevu.endormir ? `Endormissement, ${reste} min` : `Arrêt dans ${reste} min`;
-    minuterie = window.setTimeout(maj, 15_000);
+    const reste = tempsRestant((prevu.fin - Date.now()) / 1000);
+    detail = prevu.endormir ? `Endormissement, ${reste}` : `Arrêt dans ${reste}`;
+    minuterie = window.setTimeout(maj, 1000 - (Date.now() % 1000) + 20);
   }
-  ecrire($("#mini-detail"), detail);
+  const d = $("#mini-detail");
+  if (d.textContent !== detail) ecrire(d, detail);
   const b = $("#mini-pause");
   $("use", b).setAttribute("href", pause ? "#i-lecture" : "#i-pause");
   b.setAttribute("aria-label", pause ? "Reprendre" : "Mettre en pause");
   b.setAttribute("title", pause ? "Reprendre" : "Mettre en pause");
   const m = choixArret().minutes;
-  const libelle = m ? `Arrêt automatique : ${m === 60 ? "1 h" : `${m} min`}. Changer` : "Arrêt automatique : sans fin. Changer";
+  const libelle = m ? `Arrêt automatique : ${duree(m * 60)}. Changer` : "Arrêt automatique : sans fin. Changer";
   const minu = $("#mini-minuterie");
   minu.setAttribute("aria-label", libelle);
   minu.setAttribute("title", libelle);
@@ -48,8 +53,10 @@ export function initialiserLecteur() {
     else mettreEnPause();
   });
   $("#mini-minuterie").addEventListener("click", () => {
+    // Le bouton passe d'une durée à la suivante, durée personnalisée comprise.
     const m = choixArret().minutes;
-    programmerArret(CYCLE[(CYCLE.indexOf(m) + 1) % CYCLE.length]);
+    const cycle = cycleArret(dureePerso());
+    programmerArret(cycle[(cycle.indexOf(m) + 1) % cycle.length]);
   });
   $("#mini-arreter").addEventListener("click", () => toutArreterAmbiance());
   surAmbiance(maj);

@@ -649,6 +649,45 @@ body:has(#bienvenue:not([hidden])) #bouton-installer {
 .arret .arret-etat:empty {
   display: none;
 }
+.arret-perso {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  flex-basis: 100%;
+}
+.arret-perso[hidden],
+.arret-compte[hidden] {
+  display: none;
+}
+.arret-perso label {
+  font-size: 14px;
+  font-weight: 600;
+}
+.arret-perso input {
+  width: 96px;
+  min-height: var(--control-h);
+  padding: 6px 12px;
+  border: 1px solid var(--bordure-ctrl);
+  border-radius: var(--radius-md);
+  background: var(--background);
+  color: var(--texte);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.arret-compte {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  flex-basis: 100%;
+}
+.arret-restant {
+  font-size: 20px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--texte);
+}
 .sons-bas {
   align-items: flex-start;
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { actionClavier, courbeEndormissement, ECRANS_CLAVIER, etirementsDuJour, lireMelanges, nomLibre } from "./ambiance";
+import { actionClavier, courbeEndormissement, cycleArret, ECRANS_CLAVIER, etirementsDuJour, lireMelanges, minutesSaisies, nomLibre, tempsRestant } from "./ambiance";
 
 describe("courbeEndormissement", () => {
   it("part du volume entier, ne remonte jamais et finit à zéro", () => {
@@ -88,3 +88,31 @@ describe("actionClavier", () => {
     expect(actionClavier("M", libre)).toEqual({ type: "ambiance" });
   });
 });
+
+describe("temps restant de l'arrêt automatique", () => {
+  it("s'écrit à la seconde, arrondi au-dessus", () => {
+    expect(tempsRestant(42)).toBe("0:42");
+    expect(tempsRestant(41.2)).toBe("0:42");
+    expect(tempsRestant(23 * 60 + 41)).toBe("23:41");
+    expect(tempsRestant(3600 + 125)).toBe("1:02:05");
+    expect(tempsRestant(-3)).toBe("0:00");
+  });
+
+  it("lit une durée saisie et la ramène entre 5 min et 8 h", () => {
+    expect(minutesSaisies("45")).toBe(45);
+    expect(minutesSaisies(" 90 ")).toBe(90);
+    expect(minutesSaisies("2")).toBe(5);
+    expect(minutesSaisies("1000")).toBe(480);
+    expect(minutesSaisies("12,6")).toBe(13);
+    expect(minutesSaisies("")).toBeNull();
+    expect(minutesSaisies("abc")).toBeNull();
+    expect(minutesSaisies("0")).toBeNull();
+  });
+
+  it("propose la durée personnalisée à sa place dans le cycle", () => {
+    expect(cycleArret(null)).toEqual([0, 15, 30, 60]);
+    expect(cycleArret(45)).toEqual([0, 15, 30, 45, 60]);
+    expect(cycleArret(30)).toEqual([0, 15, 30, 60]);
+  });
+});
+

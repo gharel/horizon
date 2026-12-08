@@ -78,6 +78,8 @@ export function toutArreterAmbiance(fondu = 0.8) {
 let choix = { minutes: 0, endormir: lire<boolean>("horizon:endormir", false) };
 let arret: { fin: number; endormir: boolean; minuterie: number } | null = null;
 export const choixArret = () => ({ ...choix });
+/** Durée personnalisée (« Autre… »), retenue sur l'appareil. */
+export const dureePerso = () => lire<number | null>("horizon:arret-perso", null);
 export const arretPrevu = () => (arret ? { fin: arret.fin, endormir: arret.endormir } : null);
 
 /**
@@ -93,14 +95,27 @@ export function programmerArret(minutes: number, endormir = choix.endormir) {
   notifier();
 }
 
+/** Durée personnalisée : retenue, puis programmée comme les autres. */
+export function programmerArretPerso(minutes: number) {
+  ecrireStockage("horizon:arret-perso", minutes);
+  programmerArret(minutes);
+}
+
+/** Recommence l'arrêt prévu à partir de maintenant (même durée, même endormissement). */
+export function recommencerArret() {
+  if (choix.minutes > 0) programmerArret(choix.minutes, choix.endormir);
+}
+
 function demarrerArret() {
   const ctx = contexteAudio();
   const n = niveauAmbiance();
   if (!ctx || !n || !choix.minutes) return;
   const d = choix.minutes * 60;
-  const t = ctx.currentTime + 0.05;
+  // Le volume remonte en une demi-seconde (après un endormissement recommencé, il était déjà baissé).
+  const t = ctx.currentTime + 0.5;
   n.gain.cancelScheduledValues(ctx.currentTime);
-  n.gain.setValueAtTime(1, t);
+  n.gain.setValueAtTime(n.gain.value, ctx.currentTime);
+  n.gain.linearRampToValueAtTime(1, t);
   if (choix.endormir) {
     // Quarante paliers en rampes linéaires (une courbe ne s'annulerait pas proprement en cours de route).
     const c = courbeEndormissement(41);
