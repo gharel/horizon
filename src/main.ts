@@ -174,6 +174,11 @@ if ("serviceWorker" in navigator && import.meta.env.PROD) {
   navigator.serviceWorker.addEventListener("controllerchange", () => {
     if (rechargement || $("#maj").hidden) return;
     rechargement = true;
+    try {
+      sessionStorage.setItem("horizon:maj", "1");
+    } catch {
+      // Stockage bloqué : l'écran de lancement s'affichera, sans gravité.
+    }
     location.reload();
   });
 }
@@ -211,3 +216,13 @@ new MutationObserver((mutations) => {
 }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ATTRIBUTS_TYPO });
 afficherVue(false);
 demarrer();
+
+// Écran de lancement (index.html) : la barre se complète et l'écran s'efface en fondu, l'appli étant prête.
+const lancement = document.getElementById("lancement");
+if (lancement) {
+  lancement.setAttribute("aria-hidden", "true");
+  requestAnimationFrame(() => {
+    lancement.classList.add("fini");
+    setTimeout(() => lancement.remove(), 300);
+  });
+}

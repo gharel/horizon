@@ -21,9 +21,101 @@
         } catch (e) {}
       })();
     </script>
+    <style>
+      /* Écran de lancement : affiché dès la page reçue, avant le code de l'appli ; retiré en fondu quand elle est prête. */
+      #lancement {
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 14px;
+        background: #ffffff;
+        color: #1b7075;
+        font: 600 22px/1.2 system-ui, -apple-system, sans-serif;
+        transition: opacity 0.25s ease;
+      }
+      #lancement img {
+        width: 88px;
+        height: 88px;
+      }
+      #lancement .lancement-barre {
+        width: 96px;
+        height: 4px;
+        overflow: hidden;
+        border-radius: 2px;
+        background: rgb(27 112 117 / 0.15);
+      }
+      /* Barre d'avancement : 90 % en 4 s (animation de transform), complétée par main.ts quand l'appli est prête ;
+         gardée avec « Réduire les animations » (information, pas décoration). */
+      #lancement .lancement-avance {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border-radius: 2px;
+        background: #e9875a;
+        transform-origin: left center;
+        transform: scaleX(0.9);
+        animation: lancement-remplir 4s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+      }
+      #lancement.fini .lancement-avance {
+        transform: scaleX(1);
+        animation: none;
+      }
+      @keyframes lancement-remplir {
+        from {
+          transform: scaleX(0.05);
+        }
+        to {
+          transform: scaleX(0.9);
+        }
+      }
+      #lancement.fini {
+        opacity: 0;
+        pointer-events: none;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) #lancement {
+          background: #0a0a0a;
+          color: #ededed;
+        }
+        :root:not([data-theme="light"]) #lancement .lancement-barre {
+          background: rgb(255 255 255 / 0.15);
+        }
+      }
+      :root[data-theme="dark"] #lancement {
+        background: #0a0a0a;
+        color: #ededed;
+      }
+      :root[data-theme="dark"] #lancement .lancement-barre {
+        background: rgb(255 255 255 / 0.15);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #lancement {
+          transition: none;
+        }
+      }
+    </style>
     <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
+    <div id="lancement" role="status" aria-label="Chargement d’Horizon">
+      <img src="icones/favicon.svg" alt="" />
+      <span>Horizon</span>
+      <span class="lancement-barre" aria-hidden="true"><span class="lancement-avance"></span></span>
+    </div>
+    <script>
+      // Écran de lancement : pas après une mise à jour (rechargement demandé depuis le bandeau).
+      (function () {
+        try {
+          if (sessionStorage.getItem("horizon:maj")) {
+            sessionStorage.removeItem("horizon:maj");
+            document.getElementById("lancement").remove();
+          }
+        } catch (e) {}
+      })();
+    </script>
     <svg width="0" height="0" style="position: absolute" aria-hidden="true">
       <defs>
         <symbol id="i-oeil" viewBox="0 0 24 24"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" /><circle cx="12" cy="12" r="3" /></symbol>
