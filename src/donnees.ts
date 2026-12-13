@@ -2,6 +2,7 @@
 
 import type { Etat, Issue, Regles, Rythme } from "./coeur/planificateur";
 import { cleJour, ecrireStockage, lire, minutesDe } from "./outils";
+import { retouchesValides, type Retouches } from "./coeur/schemas-fichier";
 
 export type Prereglage = "doux" | "recommande" | "soutenu" | "perso";
 
@@ -80,6 +81,7 @@ const CLES = {
   poste: "horizon:poste",
   sourdine: "horizon:sourdine",
   bienvenue: "horizon:bienvenue",
+  schemas: "horizon:schemas",
 } as const;
 
 export function chargerReglages(): Reglages {
@@ -227,12 +229,23 @@ export function importer(texte: string): boolean {
   }
   if (!donnees || donnees.application !== "horizon" || donnees.format !== 1) return false;
   if (donnees.journal !== null && !Array.isArray(donnees.journal)) return false;
+  // Schémas retouchés (spec 005, champ facultatif) : vérifiés avant toute écriture.
+  if (donnees.schemas !== undefined && donnees.schemas !== null && !retouchesValides(donnees.schemas)) return false;
   for (const [nom, cle] of Object.entries(CLES)) {
     if (nom === "etat" || nom === "sourdine") continue;
     const v = nom === "reglages" ? fusionner(reglagesParDefaut(), donnees.reglages) : donnees[nom];
     if (v !== undefined && v !== null) ecrireStockage(cle, v);
   }
   return true;
+}
+
+export function chargerSchemasRetouches(): Retouches {
+  const r = lire<unknown>(CLES.schemas, {});
+  return retouchesValides(r) ? r : {};
+}
+export function enregistrerSchemasRetouches(r: Retouches) {
+  if (Object.keys(r).length) ecrireStockage(CLES.schemas, r);
+  else localStorage.removeItem(CLES.schemas);
 }
 
 export function effacerHistorique() {

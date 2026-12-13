@@ -1,0 +1,133 @@
+// Schémas d’origine des postures (spec 005), écrits en position clé d’après les consignes de src/contenus.ts.
+// node outils/schemas/poses.ts  ->  src/schemas.json (les schémas reportés depuis l’appli, reportes.json, l’emportent)
+// Angles absolus de chaque segment, en degrés : 0 vers le bas, 90 vers l’avant (droite de l’image), 180 vers le haut,
+// -90 vers l’arrière. De profil, la personne regarde vers la droite ; de face, « p » est à gauche de l’image.
+import { readFileSync, writeFileSync } from "node:fs";
+import { PARTIES, type Accessoire, type Calque, type Mannequin, type Pt } from "../../src/coeur/mannequin.ts";
+
+const RAD = Math.PI / 180;
+const d = (p: Pt, a: number, l: number): Pt => [Math.round((p[0] + l * Math.sin(a * RAD)) * 10) / 10, Math.round((p[1] + l * Math.cos(a * RAD)) * 10) / 10];
+type Seg = number | [number, number];
+const ang = (s: Seg) => (typeof s === "number" ? s : s[0]);
+const lon = (s: Seg, l: number) => (typeof s === "number" ? l : s[1]);
+
+interface Corps {
+  h: Pt;
+  tr?: number;
+  co?: number;
+  te?: number;
+  bp: [Seg, Seg, Seg];
+  bl: [Seg, Seg, Seg];
+  jp: [Seg, Seg, Seg];
+  jl: [Seg, Seg, Seg];
+  objets?: Accessoire[];
+  face?: boolean;
+  regard?: -1;
+}
+
+function corps(c: Corps): Mannequin {
+  const tr = c.tr ?? 180;
+  const co = c.co ?? tr;
+  const e = d(c.h, tr, 150);
+  const cou = d(e, co, 22);
+  const a: Record<string, Pt> = { hanche: c.h, epaule: e, cou, tete: d(cou, c.te ?? co, 42) };
+  for (const s of ["p", "l"] as const) {
+    let ep = e;
+    let hp = c.h;
+    if (c.face) {
+      const k = s === "p" ? -1 : 1;
+      // Épaules et hanches de part et d’autre de l’axe du tronc.
+      ep = d(e, tr - 90, 48 * k);
+      hp = d(c.h, tr - 90, 26 * k);
+      a[`epaule_${s}`] = ep;
+      a[`hanche_${s}`] = hp;
+    }
+    const [b1, b2, b3] = s === "p" ? c.bp : c.bl;
+    const [j1, j2, j3] = s === "p" ? c.jp : c.jl;
+    a[`coude_${s}`] = d(ep, ang(b1), lon(b1, 95));
+    a[`poignet_${s}`] = d(a[`coude_${s}`], ang(b2), lon(b2, 80));
+    a[`main_${s}`] = d(a[`poignet_${s}`], ang(b3), lon(b3, 40));
+    a[`genou_${s}`] = d(hp, ang(j1), lon(j1, 130));
+    a[`cheville_${s}`] = d(a[`genou_${s}`], ang(j2), lon(j2, 130));
+    a[`pied_${s}`] = d(a[`cheville_${s}`], ang(j3), lon(j3, 62));
+  }
+  const objets = c.objets ?? [];
+  const derriere = objets.flatMap((o, i) => (o[0] === "elastique" ? [] : [`o:${i}` as Calque]));
+  const devant = objets.flatMap((o, i) => (o[0] === "elastique" ? [`o:${i}` as Calque] : []));
+  return { vue: c.face ? "face" : "profil", avant: 1, ...(c.regard ? { regard: c.regard } : {}), articulations: a, objets, ordre: [...derriere, ...PARTIES, ...devant] };
+}
+
+// Repères communs.
+const ASSIS: Pt = [500, 574];
+const CHAISE: Accessoire = ["chaise", 420, 580, 590, "g"];
+const ASSIS_FACE: Pt = [512, 574];
+const CHAISE_FACE: Accessoire = ["chaise-face", 422, 602, 590];
+const DEBOUT: Pt = [500, 444];
+const BUREAU = (x: number): Accessoire => ["bureau", x, x + 320, 476];
+/** Jambes assises de profil : cuisse à l’horizontale, tibia vertical, pied à plat. */
+const JA: [Seg, Seg, Seg] = [90, 0, 90];
+/** Jambes assises de face : cuisse vers soi (raccourcie), tibia vertical, pied vers soi. */
+const JAF: [Seg, Seg, Seg] = [[0, 8], 0, [0, 10]];
+/** Jambes debout de profil. */
+const JD: [Seg, Seg, Seg] = [0, 0, 90];
+const JDF: [Seg, Seg, Seg] = [0, 0, [0, 10]];
+/** Mains posées sur les cuisses. */
+const MAINS_CUISSES: [Seg, Seg, Seg] = [15, 80, 90];
+
+const POSES: Record<string, Corps> = {
+  assis: { h: ASSIS, tr: 186, bp: MAINS_CUISSES, bl: MAINS_CUISSES, jp: JA, jl: JA, objets: [CHAISE] },
+  epaules: { h: ASSIS, tr: 180, bp: [8, 8, 5], bl: [8, 8, 5], jp: JA, jl: JA, objets: [CHAISE] },
+  nuque: { face: true, h: ASSIS_FACE, tr: 180, co: 180, te: 150, bp: [5, 0, 0], bl: [-5, 0, 0], jp: JAF, jl: JAF, objets: [CHAISE_FACE] },
+  menton: { h: ASSIS, tr: 180, co: 172, te: 186, bp: MAINS_CUISSES, bl: MAINS_CUISSES, jp: JA, jl: JA, objets: [CHAISE] },
+  brasCroise: { face: true, h: ASSIS_FACE, tr: 180, bp: [[95, 80], [95, 80], 95], bl: [20, 120, 100], jp: JAF, jl: JAF, objets: [CHAISE_FACE] },
+  inclinaisonLaterale: { face: true, h: ASSIS_FACE, tr: 160, co: 150, te: 150, bp: [170, 150, 150], bl: [10, 15, 5], jp: JAF, jl: JAF, objets: [CHAISE_FACE] },
+  torsion: { face: true, h: ASSIS_FACE, tr: 180, co: 180, te: 180, bp: [[25, 80], [60, 70], 70], bl: [-15, -170, -160], jp: JAF, jl: JAF, objets: [CHAISE_FACE] },
+  dosRond: { h: ASSIS, tr: 158, co: 130, te: 110, bp: [22, 45, 40], bl: [22, 45, 40], jp: JA, jl: JA, objets: [CHAISE] },
+  dosCreux: { h: ASSIS, tr: 188, co: 192, te: 198, bp: [-25, -10, -5], bl: [-25, -10, -5], jp: JA, jl: JA, objets: [CHAISE] },
+  flexionAvant: { h: ASSIS, tr: 112, co: 95, te: 75, bp: [10, 0, 0], bl: [10, 0, 0], jp: [90, 6, 90], jl: [90, 6, 90], objets: [CHAISE] },
+  poignets: { h: ASSIS, tr: 172, co: 168, te: 165, bp: [90, 90, 175], bl: [90, 90, 175], jp: JA, jl: JA, objets: [CHAISE] },
+  genouPoitrine: { h: ASSIS, tr: 180, bp: [45, 130, 120], bl: [40, 135, 120], jp: [150, 20, 95], jl: JA, objets: [CHAISE] },
+  triceps: { h: ASSIS, tr: 180, bp: [170, 320, 320], bl: [160, 240, 230], jp: JA, jl: JA, objets: [CHAISE] },
+  extensionJambe: { h: ASSIS, tr: 186, bp: MAINS_CUISSES, bl: MAINS_CUISSES, jp: [90, 90, 175], jl: JA, objets: [CHAISE] },
+  respiration: { h: ASSIS, tr: 186, co: 180, te: 170, bp: MAINS_CUISSES, bl: MAINS_CUISSES, jp: JA, jl: JA, objets: [CHAISE] },
+  regardLoin: { h: ASSIS, tr: 184, co: 182, te: 180, bp: MAINS_CUISSES, bl: MAINS_CUISSES, jp: JA, jl: JA, objets: [CHAISE] },
+  poitrine: { h: DEBOUT, tr: 184, co: 186, te: 190, bp: [-35, -25, -20], bl: [-35, -25, -20], jp: JD, jl: JD },
+  extensionDos: { h: [510, 444], tr: 198, co: 205, te: 210, bp: [-50, 45, 20], bl: [-50, 45, 20], jp: [-6, -2, 90], jl: [-6, -2, 90] },
+  inclinaisonDebout: { face: true, h: DEBOUT, tr: 162, co: 152, te: 152, bp: [168, 150, 150], bl: [12, 10, 5], jp: [4, 0, [0, 10]], jl: [-4, 0, [0, 10]] },
+  elevations: { face: true, h: DEBOUT, tr: 180, bp: [-88, -90, -90], bl: [88, 90, 90], jp: JDF, jl: JDF },
+  elastique: {
+    face: true,
+    h: DEBOUT,
+    tr: 180,
+    bp: [-88, -90, -90],
+    bl: [88, 90, 90],
+    jp: JDF,
+    jl: JDF,
+    objets: [["elastique", [[260, 286], [470, 714], [554, 714], [764, 286]]]],
+  },
+  omoplates: { h: DEBOUT, tr: 180, bp: [-4, 90, 90], bl: [-4, 90, 90], jp: JD, jl: JD },
+  rotationNuque: { face: true, h: DEBOUT, tr: 180, bp: [20, 100, 95], bl: [-20, -100, -95], jp: JDF, jl: JDF },
+  ischios: { h: [380, 444], tr: 92, co: 92, te: 95, bp: [80, 80, 90], bl: [80, 80, 90], jp: [-4, 0, 90], jl: [-4, 0, 90], objets: [BUREAU(520)] },
+  fente: { h: [480, 560], tr: 180, bp: [-35, 60, 70], bl: [-35, 60, 70], jp: [80, 2, 90], jl: [-35, -80, -20] },
+  mollet: { h: [470, 446], tr: 158, co: 155, te: 150, bp: [95, 105, 90], bl: [95, 105, 90], jp: [22, -4, 90], jl: [-26, -26, 70], objets: [BUREAU(600)] },
+  ischiosBureau: { h: [430, 446], tr: 140, co: 132, te: 125, bp: [40, 70, 80], bl: [40, 70, 80], jp: [78, 78, 170], jl: [0, 0, 90], objets: [["chaise", 600, 760, 584, "d"]] },
+  pointes: { h: [500, 420], tr: 180, bp: [20, 60, 80], bl: [5, 5, 5], jp: [0, 0, 40], jl: [0, 0, 40], objets: [BUREAU(600)] },
+  genouLeve: { h: DEBOUT, tr: 180, bp: [-35, 60, 70], bl: [-35, 60, 70], jp: [92, 0, 95], jl: JD },
+  jambeArriere: { h: DEBOUT, tr: 172, co: 172, te: 172, bp: [20, 60, 80], bl: [20, 60, 80], jp: [-30, -30, 60], jl: [2, 0, 90], objets: [["chaise", 600, 760, 590, "g"]] },
+  leverChaise: { h: [470, 560], tr: 150, co: 155, te: 160, bp: [90, 90, 90], bl: [90, 90, 90], jp: [80, 15, 90], jl: [80, 15, 90], objets: [["chaise", 330, 490, 590, "g"]] },
+  pompesBureau: { h: [380, 526], tr: 129, co: 129, te: 132, bp: [70, 90, 90], bl: [70, 90, 90], jp: [-51, -51, 70], jl: [-51, -51, 70], objets: [BUREAU(620)] },
+};
+
+// Schémas reportés depuis l’appli (appliquer.ts) : ils l’emportent sur les poses écrites ici.
+const lus = (u: URL): Record<string, Mannequin> => {
+  try {
+    return JSON.parse(readFileSync(u, "utf8"));
+  } catch {
+    return {};
+  }
+};
+const reportes = lus(new URL("./reportes.json", import.meta.url));
+const sortie: Record<string, Mannequin> = {};
+for (const [id, c] of Object.entries(POSES)) sortie[id] = reportes[id] ?? corps(c);
+writeFileSync(new URL("../../src/schemas.json", import.meta.url), JSON.stringify(sortie) + "\n");
+console.log(`${Object.keys(sortie).length} schémas écrits dans src/schemas.json (${Object.keys(reportes).length} reportés)`);
