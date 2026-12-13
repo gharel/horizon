@@ -4,7 +4,11 @@ import { BIBLIOTHEQUE, dureeSeance, dureesSeance, famille, FAMILLES, image, paus
 import { ajouterAuJournal } from "../donnees";
 import { planVoixPosture } from "../coeur/voix-seance";
 import { modifierReglages, reglages, surReglages } from "../etat-app";
-import { $, $$, chrono, duree, ecrire, echapper, typographie } from "../outils";
+import { $, $$, chrono, duree, ecrire, ecrireStockage, echapper, lire, typographie } from "../outils";
+import type { Mannequin } from "../coeur/mannequin";
+import { svgSchema } from "../coeur/schema-rendu";
+import { estRetouche, retoucher, revenirOrigine, schema, surSchemas } from "../schemas";
+import { ouvrirEditeurSchema } from "./editeur-schema";
 import { seanceFaite } from "../moteur";
 import { gardeLecture, preparerSon, tinter } from "../son";
 import { couperVoix, direPhrase, dureeVoix, jouerVoix, voixAudible, voixEnregistree } from "../voix";
@@ -142,11 +146,75 @@ function lancerMinuterie() {
   majBoutonPause();
 }
 
+// ---------- Visuel : illustration ou schéma (spec 005) ----------
+
+type Visuel = "illustration" | "schema";
+let visuel: Visuel = lire<Visuel>("horizon:visuel", "illustration") === "schema" ? "schema" : "illustration";
+let fermer: (() => void) | null = null;
+/** Dernière retouche abandonnée, que « Rétablir » rouvre. */
+let abandon: { id: string; m: Mannequin } | null = null;
+
+const postureAffichee = () => (seance ? posture(seance.postures[index]) : null);
+
+function afficherVisuel() {
+  const p = postureAffichee();
+  if (!p) return;
+  const s = schema(p.id);
+  const voirSchema = visuel === "schema" && s !== null;
+  $("#seance-figure").innerHTML = voirSchema && s ? svgSchema(s, `Schéma : ${p.nom}`) : img(p);
+  $("#seance-figure").classList.toggle("avec-schema", voirSchema);
+  $$<HTMLButtonElement>("[data-visuel]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.visuel === visuel)));
+  $(".seance-choix-visuel").hidden = s === null;
+  $("#seance-schema-bas").hidden = !voirSchema;
+  $("#seance-schema-retouche").hidden = !estRetouche(p.id);
+  $("#seance-retoucher").hidden = fermer !== null;
+}
+
+function fermerEditeur() {
+  fermer?.();
+  fermer = null;
+  $("#seance-retoucher").hidden = false;
+}
+
+function ouvrirEditeur(depart?: Mannequin) {
+  const p = postureAffichee();
+  const reference = p && schema(p.id);
+  if (!p || !reference) return;
+  arreterMinuterie();
+  $("#seance-abandon").hidden = true;
+  const quitter = () => {
+    fermerEditeur();
+    afficherVisuel();
+    $("#seance-retoucher").focus();
+  };
+  fermer = ouvrirEditeurSchema($("#seance-editeur"), {
+    depart: depart ?? reference,
+    reference,
+    nom: p.nom,
+    retouche: estRetouche(p.id),
+    enregistrer: (m) => {
+      retoucher(p.id, m);
+      quitter();
+    },
+    annuler: (m, change) => {
+      abandon = change ? { id: p.id, m } : null;
+      quitter();
+      $("#seance-abandon").hidden = !change;
+    },
+    origine: () => {
+      revenirOrigine(p.id);
+      quitter();
+    },
+  });
+  $("#seance-retoucher").hidden = true;
+}
+
 function afficherPosture(i: number, lancer: boolean) {
   if (!seance) return;
   index = Math.min(Math.max(i, 0), seance.postures.length - 1);
   const p = posture(seance.postures[index]);
-  $("#seance-figure").innerHTML = img(p);
+  fermerEditeur();
+  afficherVisuel();
   ecrire($("#seance-etape"), seance.postures.length > 1 ? `Posture ${index + 1} sur ${seance.postures.length} · ${p.zone}` : `${p.zone} · ${p.dosage}`);
   ecrire($("#seance-titre"), p.nom);
   $("#seance-consignes").innerHTML = p.consignes.map((c) => `<li>${echapper(c)}</li>`).join("");
@@ -204,7 +272,10 @@ export function ouvrirSeance(chemin: string) {
   majBoutonVoix();
 }
 
-export const quitterSeance = () => arreterMinuterie();
+export const quitterSeance = () => {
+  arreterMinuterie();
+  fermerEditeur();
+};
 
 export function initialiserExercices() {
   afficherSeances();
@@ -249,6 +320,24 @@ export function initialiserExercices() {
     if (choix) afficherPosture(Number(choix.dataset.i), minuterie !== null);
   });
   surReglages(majBoutonVoix);
+  $$<HTMLButtonElement>("[data-visuel]").forEach((b) =>
+    b.addEventListener("click", () => {
+      visuel = b.dataset.visuel as Visuel;
+      ecrireStockage("horizon:visuel", visuel);
+      if (visuel === "illustration") fermerEditeur();
+      afficherVisuel();
+    }),
+  );
+  $("#seance-retoucher").addEventListener("click", () => ouvrirEditeur());
+  $("#seance-retablir").addEventListener("click", () => {
+    const a = abandon;
+    const p = postureAffichee();
+    if (a && p && a.id === p.id) ouvrirEditeur(a.m);
+    $("#seance-abandon").hidden = true;
+  });
+  surSchemas(() => {
+    if (!fermer) afficherVisuel();
+  });
   $("#seance-voix").addEventListener("click", () => {
     preparerSon();
     modifierReglages((r) => (r.voix = !r.voix));

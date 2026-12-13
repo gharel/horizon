@@ -2,6 +2,8 @@
 
 import type { Rythme } from "../coeur/planificateur";
 import { BORNES, effacerHistorique, exporter, importer, PREREGLAGES, type Prereglage, type Reglages } from "../donnees";
+import { fichierSchemas, lireFichierSchemas, nomFichierSchemas } from "../coeur/schemas-fichier";
+import { effacerRetouches, fusionnerRetouches, nombreRetouches, relireRetouches, surSchemas, toutesRetouches } from "../schemas";
 import { modifierReglages, reglages, relireReglages, surReglages } from "../etat-app";
 import { actualiser, demanderNotifications, diagnostic, ecouter, etatNotifications, infos, notificationTest } from "../moteur";
 import { prochaineReprise } from "../donnees";
@@ -243,6 +245,7 @@ export function initialiserReglages() {
     (e.target as HTMLInputElement).value = "";
     if (ok) {
       relireReglages();
+      relireRetouches();
       actualiser();
     }
     annoncer(ok ? "Données importées." : "Ce fichier n’est pas un export d’Horizon : rien n’a été modifié.");
@@ -252,5 +255,42 @@ export function initialiserReglages() {
     effacerHistorique();
     actualiser();
     annoncer("Historique effacé.");
+  });
+
+  // Schémas retouchés (spec 005).
+  const majSchemas = () => {
+    const n = nombreRetouches();
+    ecrire($("#schemas-nombre"), n === 0 ? "Aucun schéma retouché sur cet appareil." : n === 1 ? "1 schéma retouché sur cet appareil." : `${n} schémas retouchés sur cet appareil.`);
+    $<HTMLButtonElement>("#schemas-exporter").disabled = n === 0;
+    $<HTMLButtonElement>("#schemas-effacer").disabled = n === 0;
+  };
+  majSchemas();
+  surSchemas(majSchemas);
+  $("#schemas-exporter").addEventListener("click", () => {
+    const maintenant = new Date();
+    const lien = document.createElement("a");
+    lien.href = URL.createObjectURL(new Blob([JSON.stringify(fichierSchemas(toutesRetouches(), maintenant), null, 1)], { type: "application/json" }));
+    lien.download = nomFichierSchemas(maintenant);
+    lien.click();
+    setTimeout(() => URL.revokeObjectURL(lien.href), 1000);
+  });
+  $<HTMLInputElement>("#schemas-importer").addEventListener("change", async (e) => {
+    const champ = e.target as HTMLInputElement;
+    const fichier = champ.files?.[0];
+    if (!fichier) return;
+    let r = null;
+    try {
+      r = lireFichierSchemas(JSON.parse(await fichier.text()));
+    } catch {
+      r = null;
+    }
+    champ.value = "";
+    if (r) fusionnerRetouches(r);
+    annoncer(r ? `Schémas importés : ${Object.keys(r).length}.` : "Ce fichier n’est pas un export de schémas d’Horizon : rien n’a été modifié.");
+  });
+  $("#schemas-effacer").addEventListener("click", () => {
+    if (!confirm("Effacer tous les schémas retouchés ? Les postures reprennent leur schéma d’origine.")) return;
+    effacerRetouches();
+    annoncer("Schémas retouchés effacés.");
   });
 }

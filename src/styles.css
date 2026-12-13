@@ -2746,3 +2746,364 @@ main {
 .element-choix[aria-pressed="true"] svg.i {
   color: var(--primaire);
 }
+
+/* ---------- Schémas des postures et leur éditeur (spec 005) ---------- */
+:root {
+  /* Couleurs de l'éditeur : la scène reste claire dans les deux thèmes, comme les médaillons. */
+  --sc-point: #ffffff;
+  --sc-trait: #27272a;
+  --sc-choix: var(--marque);
+  --sc-butee: #c2410c;
+}
+.seance-visuel {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+.seance-choix-visuel {
+  justify-self: center;
+}
+.seance-figure.avec-schema {
+  padding: 0;
+  overflow: hidden;
+}
+.schema-posture {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+}
+.seance-schema-bas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.seance-schema-bas[hidden],
+.seance-schema-bas > [hidden] {
+  display: none;
+}
+.seance-editeur:empty {
+  display: none;
+}
+.seance-editeur {
+  padding: 0 22px 22px;
+}
+.bandeau-retouche {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 22px 22px;
+}
+.bandeau-retouche[hidden] {
+  display: none;
+}
+.editeur-schema {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  scroll-margin-top: 72px;
+  border-top: 1px solid var(--bordure);
+  padding-top: 16px;
+}
+.editeur-schema__gauche,
+.editeur-schema__droite {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.editeur-schema__barre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.editeur-schema__toile {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-lg);
+  touch-action: none;
+  cursor: crosshair;
+}
+.editeur-schema__toile:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.editeur-schema__etat {
+  min-height: 1.45em;
+  margin: 0;
+  font-size: 0.875rem;
+}
+.editeur-schema__etat-butee {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--sc-butee);
+  font-weight: 500;
+}
+.editeur-schema__point {
+  fill: var(--sc-point);
+  stroke: var(--sc-trait);
+  opacity: 0.9;
+}
+.editeur-schema__choix {
+  fill: none;
+  stroke: var(--sc-choix);
+  stroke-width: 5;
+}
+.editeur-schema__hors {
+  fill: none;
+  stroke: var(--sc-butee);
+  stroke-width: 5;
+  stroke-dasharray: 8 5;
+}
+.editeur-schema__butee {
+  fill: color-mix(in oklab, var(--sc-butee) 25%, transparent);
+  stroke: var(--sc-butee);
+  stroke-width: 4;
+  pointer-events: none;
+  animation: halo-butee 0.9s ease-out forwards;
+}
+@keyframes halo-butee {
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .editeur-schema__butee {
+    animation: none;
+  }
+}
+.editeur-schema__objet rect {
+  fill: none;
+  stroke: var(--sc-trait);
+  stroke-width: 4;
+  stroke-dasharray: 12 8;
+}
+.editeur-schema__objet .editeur-schema__poignee {
+  fill: var(--sc-point);
+  stroke-dasharray: none;
+}
+.editeur-schema__bloc {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.editeur-schema__bloc > h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+.editeur-schema__etiquette {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.editeur-schema__liste {
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--bordure-ctrl);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--texte);
+  font: inherit;
+}
+.editeur-schema__actions-ligne {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.editeur-schema__alerte {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in oklab, var(--sc-butee) 45%, transparent);
+  border-radius: var(--radius-lg);
+}
+.editeur-schema__alerte[hidden],
+.editeur-schema__choisi[hidden] {
+  display: none;
+}
+.editeur-schema__alerte > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.editeur-schema__alerte p {
+  margin: 0;
+}
+.editeur-schema__alerte ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.editeur-schema__alerte > div > .bouton {
+  align-self: flex-start;
+}
+.editeur-schema__calques {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.editeur-schema__calques li {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding-left: 6px;
+  border-radius: 8px;
+}
+.editeur-schema__calques li.actif {
+  background: var(--surface-2);
+}
+.editeur-schema__nom {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  text-align: left;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.editeur-schema__choisi {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--bordure);
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+}
+.editeur-schema__choisi p {
+  margin: 0;
+}
+.editeur-schema__types {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
+  gap: 6px;
+}
+.editeur-schema__types .bouton {
+  justify-content: flex-start;
+  text-align: left;
+}
+.editeur-schema__raccourcis summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+.editeur-schema__raccourcis dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 4px 12px;
+  margin: 0;
+  font-size: 0.875rem;
+}
+.editeur-schema__raccourcis dt {
+  font-weight: 500;
+}
+.editeur-schema__raccourcis dd {
+  margin: 0;
+  color: var(--texte-2);
+}
+@media (max-width: 479px) {
+  .editeur-schema__raccourcis dl {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .editeur-schema__raccourcis dd {
+    margin-bottom: 6px;
+  }
+  .editeur-schema__libelle {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .editeur-schema__onglets {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.editeur-schema__pied {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 0;
+  border-top: 1px solid var(--bordure);
+  background: var(--surface);
+}
+@media (max-width: 899.98px) {
+  /* Au-dessus des onglets de l'appli, fixés en bas. */
+  .editeur-schema__pied {
+    bottom: calc(64px + env(safe-area-inset-bottom));
+  }
+}
+/* Téléphone et tablette : dessin fixé en haut, un onglet de réglages à la fois. */
+@media (max-width: 1099.98px) {
+  .editeur-schema__gauche {
+    position: sticky;
+    top: 56px;
+    z-index: 6;
+    gap: 4px;
+    padding: 8px 0 6px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--bordure);
+  }
+  .editeur-schema__toile {
+    width: min(100%, calc(42dvh * 4 / 3));
+    margin-inline: auto;
+  }
+  .editeur-schema__etat {
+    text-align: center;
+  }
+  .editeur-schema__bloc:not(.est-ouvert) {
+    display: none;
+  }
+  .editeur-schema__bloc > h3 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+/* Ordinateur : le dessin reste visible à gauche des réglages. */
+@media (min-width: 1100px) {
+  .editeur-schema {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 12px 24px;
+    align-items: start;
+  }
+  .editeur-schema__barre {
+    grid-column: 1 / -1;
+  }
+  .editeur-schema__gauche {
+    position: sticky;
+    top: 72px;
+  }
+  .editeur-schema__onglets {
+    display: none;
+  }
+}
