@@ -217,7 +217,7 @@ function afficherPosture(i: number, lancer: boolean) {
   afficherVisuel();
   ecrire($("#seance-etape"), seance.postures.length > 1 ? `Posture ${index + 1} sur ${seance.postures.length} · ${p.zone}` : `${p.zone} · ${p.dosage}`);
   ecrire($("#seance-titre"), p.nom);
-  ecrire($("#seance-ref"), `Réf. posture : ${p.id}`);
+  ecrire($("#seance-ref"), `Posture n° ${p.num} · ${p.id}`);
   $("#seance-consignes").innerHTML = p.consignes.map((c) => `<li>${echapper(c)}</li>`).join("");
   $$("#seance-etapes > li").forEach((li, k) => {
     li.classList.toggle("faite", k < index);
