@@ -3107,3 +3107,11 @@ main {
     display: none;
   }
 }
+
+/* Référence stable d’un élément (fiche), à citer dans un retour. */
+.ref-element {
+  font-size: 0.75rem;
+  margin-top: 0.5rem;
+  user-select: all;
+  -webkit-user-select: all;
+}
