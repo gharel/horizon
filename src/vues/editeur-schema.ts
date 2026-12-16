@@ -276,8 +276,9 @@ export function ouvrirEditeurSchema(hote: HTMLElement, o: OptionsEditeur): () =>
       .map((a) => `<option value="${a}"${a === art ? " selected" : ""}>${echapper(nomArticulation(a, x.vue))}</option>`)
       .join("");
     const tete = q<HTMLButtonElement>('[data-action="tete"]');
-    tete.hidden = x.vue === "face" || x.vue === "dessus";
-    tete.textContent = x.regard ? "Tourner la tête vers l’avant" : "Tourner la tête vers l’arrière";
+    tete.hidden = x.vue === "dessus";
+    if (x.vue === "face") tete.textContent = x.tourne === 1 ? "Tourner la tête vers la gauche de l’image" : x.tourne === -1 ? "Remettre la tête de face" : "Tourner la tête vers la droite de l’image";
+    else tete.textContent = x.regard ? "Tourner la tête vers l’avant" : "Tourner la tête vers l’arrière";
 
     const hors = horsLimites(x);
     const alerte = q(".editeur-schema__alerte");

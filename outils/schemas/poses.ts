@@ -23,7 +23,21 @@ interface Corps {
   objets?: Accessoire[];
   face?: boolean;
   regard?: -1;
+  /** De face, tête tournée vers la droite (+1) ou la gauche (−1) de l’image. */
+  tourne?: 1 | -1;
+  /** De face, bassin à l’horizontale même quand le buste se penche. */
+  droit?: boolean;
+  /** De face, épaules montées de tant. */
+  haut?: number;
+  ordre?: Calque[];
+  /** Main posée : poignet visé, angle de la main, côté du coude ; remplace bp ou bl. */
+  mp?: Pose;
+  ml?: Pose;
 }
+type Pose = [Pt, number, 1 | -1];
+
+/** De face, les deux jambes passent devant le bassin. */
+const FACE: Calque[] = ["bras_l", "buste", "jambe_l", "jambe_p", "bras_p"];
 
 function corps(c: Corps): Mannequin {
   const tr = c.tr ?? 180;
@@ -38,11 +52,24 @@ function corps(c: Corps): Mannequin {
       const k = s === "p" ? -1 : 1;
       // Épaules et hanches de part et d’autre de l’axe du tronc.
       ep = d(e, tr - 90, 48 * k);
-      hp = d(c.h, tr - 90, 26 * k);
+      hp = d(c.h, (c.droit ? 180 : tr) - 90, 26 * k);
+      ep = [ep[0], ep[1] - (c.haut ?? 0)];
       a[`epaule_${s}`] = ep;
       a[`hanche_${s}`] = hp;
     }
-    const [b1, b2, b3] = s === "p" ? c.bp : c.bl;
+    let [b1, b2, b3] = s === "p" ? c.bp : c.bl;
+    const pose = s === "p" ? c.mp : c.ml;
+    if (pose) {
+      // Coude placé par les longueurs du bras (95) et de l’avant-bras (80).
+      const [w, main, cote] = pose;
+      const dx = w[0] - ep[0];
+      const dy = w[1] - ep[1];
+      const l = Math.min(174.5, Math.hypot(dx, dy));
+      b1 = (Math.atan2(dx, dy) + cote * Math.acos((95 * 95 + l * l - 80 * 80) / (190 * l))) / RAD;
+      const q = d(ep, b1, 95);
+      b2 = Math.atan2(w[0] - q[0], w[1] - q[1]) / RAD;
+      b3 = main;
+    }
     const [j1, j2, j3] = s === "p" ? c.jp : c.jl;
     a[`coude_${s}`] = d(ep, ang(b1), lon(b1, 95));
     a[`poignet_${s}`] = d(a[`coude_${s}`], ang(b2), lon(b2, 80));
@@ -54,7 +81,7 @@ function corps(c: Corps): Mannequin {
   const objets = c.objets ?? [];
   const derriere = objets.flatMap((o, i) => (o[0] === "elastique" ? [] : [`o:${i}` as Calque]));
   const devant = objets.flatMap((o, i) => (o[0] === "elastique" ? [`o:${i}` as Calque] : []));
-  return { vue: c.face ? "face" : "profil", avant: 1, ...(c.regard ? { regard: c.regard } : {}), articulations: a, objets, ordre: [...derriere, ...PARTIES, ...devant] };
+  return { vue: c.face ? "face" : "profil", avant: 1, ...(c.regard ? { regard: c.regard } : {}), ...(c.tourne ? { tourne: c.tourne } : {}), articulations: a, objets, ordre: [...derriere, ...(c.ordre ?? (c.face ? FACE : PARTIES)), ...devant] };
 }
 
 // Repères communs.
@@ -118,6 +145,42 @@ const POSES: Record<string, Corps> = {
   pompesBureau: { h: [380, 526], tr: 129, co: 129, te: 132, bp: [70, 90, 90], bl: [70, 90, 90], jp: [-51, -51, 70], jl: [-51, -51, 70], objets: [BUREAU(620)] },
 };
 
+/** Bras calculé par mp ou ml. */
+const N: [Seg, Seg, Seg] = [0, 0, 0];
+const CUISSE = (p: Pt): Pose => [p, 80, -1];
+const assise = (id: string, plus: Partial<Corps> = {}): Corps => ({ ...POSES[id], mp: CUISSE([590, 546]), ml: CUISSE([590, 546]), ...plus });
+/** De face, les deux bras devant le buste. */
+const DEVANT: Calque[] = ["buste", "jambe_l", "jambe_p", "bras_l", "bras_p"];
+/** Corrections validées par l’utilisateur le 16 décembre 2026 : mains posées, pieds au sol, gestes lisibles. */
+const CORRIGEES: Record<string, Corps> = {
+  assis: assise("assis"),
+  epaules: { face: true, h: ASSIS_FACE, tr: 180, haut: 24, bp: N, bl: N, mp: [[474, 556], 10, -1], ml: [[550, 556], -10, 1], ordre: DEVANT, jp: JAF, jl: JAF, objets: [CHAISE_FACE] },
+  nuque: { ...POSES.nuque, co: 190, te: 212, mp: [[474, 566], 10, -1], ml: [[550, 566], -10, 1], ordre: DEVANT },
+  menton: assise("menton", { co: 192, te: 180 }),
+  brasCroise: { ...POSES.brasCroise, bl: [[33, 55], [-134, 58], [-155, 28]], ordre: DEVANT.filter((x) => x !== "bras_l").concat("bras_l") },
+  inclinaisonLaterale: { ...POSES.inclinaisonLaterale, droit: true, ml: [[600, 572], 10, 1] },
+  torsion: { ...POSES.torsion, bp: [[-40, 70], [10, 60], [60, 25]], bl: N, ml: [[500, 560], -60, 1], ordre: ["bras_p", "buste", "jambe_l", "jambe_p", "bras_l"], tourne: -1 },
+  dosRond: { ...POSES.dosRond, mp: [[614, 544], 60, -1], ml: [[614, 544], 60, -1] },
+  dosCreux: { ...POSES.dosCreux, mp: [[430, 560], 30, -1], ml: [[430, 560], 30, -1] },
+  flexionAvant: { ...POSES.flexionAvant, co: 80, te: 48, mp: [[650, 664], 30, -1], ml: [[650, 664], 30, -1] },
+  genouPoitrine: { ...POSES.genouPoitrine, mp: [[582, 492], 40, -1], ml: [[582, 492], 40, -1] },
+  triceps: { ...POSES.triceps, bp: [170, 328, 338], bl: N, ml: [[508, 342], -80, -1] },
+  extensionJambe: assise("extensionJambe"),
+  respiration: assise("respiration"),
+  inclinaisonDebout: { ...POSES.inclinaisonDebout, droit: true, jp: [-4, 0, [0, 10]], jl: [4, 0, [0, 10]], ml: [[560, 478], 5, 1] },
+  omoplates: { face: true, h: DEBOUT, tr: 180, bp: [-14, [-75, 62], [-90, 30]], bl: [14, [75, 62], [90, 30]], jp: JDF, jl: JDF },
+  rotationNuque: { ...POSES.rotationNuque, bp: [-9, [100, 88], [95, 26]], bl: [9, [-112, 88], [-95, 26]], ordre: DEVANT, tourne: -1 },
+  ischios: { ...POSES.ischios, mp: [[700, 464], 90, -1], ml: [[700, 464], 90, -1], objets: [BUREAU(680)] },
+  fente: { ...POSES.fente, jl: [-35, -97, 10] },
+  mollet: { ...POSES.mollet, h: [470, 458], mp: [[618, 462], 90, -1], ml: [[618, 462], 90, -1], jp: [24, -4, 90], jl: [-20, -20, 90], objets: [BUREAU(600)] },
+  ischiosBureau: { ...POSES.ischiosBureau, jp: [87, 87, 172], mp: [[612, 428], 80, -1], ml: [[612, 428], 80, -1], objets: [BUREAU(650)] },
+  pointes: { ...POSES.pointes, h: [500, 404], mp: [[542, 424], 22, -1], objets: [BUREAU(555)] },
+  jambeArriere: { ...POSES.jambeArriere, tr: 165, co: 168, te: 172, jp: [-52, -52, -10], mp: [[596, 412], 80, -1], ml: [[596, 412], 80, -1] },
+  leverChaise: { ...POSES.leverChaise, h: [470, 552], tr: 142, co: 155, te: 170, jp: [78, -12, 90], jl: [78, -12, 90] },
+  pompesBureau: { ...POSES.pompesBureau, mp: [[606, 462], 90, -1], ml: [[606, 462], 90, -1], objets: [BUREAU(596)] },
+  regardLoin: assise("regardLoin"),
+};
+
 // Schémas reportés depuis l’appli (appliquer.ts) : ils l’emportent sur les poses écrites ici.
 const lus = (u: URL): Record<string, Mannequin> => {
   try {
@@ -128,6 +191,6 @@ const lus = (u: URL): Record<string, Mannequin> => {
 };
 const reportes = lus(new URL("./reportes.json", import.meta.url));
 const sortie: Record<string, Mannequin> = {};
-for (const [id, c] of Object.entries(POSES)) sortie[id] = reportes[id] ?? corps(c);
+for (const [id, c] of Object.entries(POSES)) sortie[id] = reportes[id] ?? corps(CORRIGEES[id] ?? c);
 writeFileSync(new URL("../../src/schemas.json", import.meta.url), JSON.stringify(sortie) + "\n");
 console.log(`${Object.keys(sortie).length} schémas écrits dans src/schemas.json (${Object.keys(reportes).length} reportés)`);

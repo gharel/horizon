@@ -35,6 +35,8 @@ export interface Mannequin {
   avant: 1 | -1;
   /** Tête tournée vers l’arrière du corps. */
   regard?: -1;
+  /** De face : tête tournée vers la droite (+1) ou la gauche (−1) de l’image. */
+  tourne?: 1 | -1;
   articulations: Record<string, Pt>;
   objets: Accessoire[];
   /** Ordre de dessin, du dessous vers le dessus. */
@@ -115,22 +117,19 @@ export function tournerPersonne(m: Mannequin, d: number): Mannequin {
   return avecPoints(m, (_, q) => tournerPt(q, c, d));
 }
 
+/** De profil, tourne la tête vers l’avant ou l’arrière ; de face, tour à tour à droite, à gauche de l’image, puis vers soi. */
 export const retournerTete = (m: Mannequin): Mannequin => {
   const r = { ...m };
+  if (m.vue === 'face') {
+    if (m.tourne === -1) delete r.tourne;
+    else r.tourne = m.tourne === 1 ? -1 : 1;
+    return r;
+  }
   if (m.regard) delete r.regard;
   else r.regard = -1;
   return r;
 };
 export const inverserAvant = (m: Mannequin): Mannequin => ({ ...m, avant: m.avant === 1 ? -1 : 1 });
-
-/** Pointe du nez : sur le bord de la tête, devant le visage (de profil seulement). */
-export function nez(m: Mannequin): Pt | null {
-  if (m.vue === 'face' || m.vue === 'dessus') return null;
-  const t = pt(m.articulations, 'tete');
-  const h = cap(pt(m.articulations, 'cou'), t);
-  const s = m.avant * (m.regard ?? 1);
-  return [r1(t[0] + 42 * Math.cos((h + s * 90) * RAD)), r1(t[1] + 42 * Math.sin((h + s * 90) * RAD))];
-}
 
 // ───────────── Amplitudes (vue de profil)
 
@@ -280,7 +279,7 @@ export const nomJointure = (j: Jointure): string => nomArticulation(j, 'profil')
 /** Même dessin (pour savoir si une retouche a changé quelque chose ou revient à l’origine). */
 export function memeMannequin(a: Mannequin, b: Mannequin): boolean {
   const cle = (m: Mannequin) =>
-    JSON.stringify([m.vue, m.avant, m.regard ?? 1, m.largeur ?? null, Object.keys(m.articulations).sort().map((k) => [k, m.articulations[k]]), m.objets, m.ordre]);
+    JSON.stringify([m.vue, m.avant, m.regard ?? 1, m.tourne ?? 0, m.largeur ?? null, Object.keys(m.articulations).sort().map((k) => [k, m.articulations[k]]), m.objets, m.ordre]);
   return a === b || cle(a) === cle(b);
 }
 
@@ -306,6 +305,7 @@ export function changerVue(m: Mannequin, vue: Vue): Mannequin {
   if (vue === m.vue) return m;
   const a = m.articulations;
   let r: Mannequin = { ...m, vue };
+  if (vue !== 'face') delete r.tourne;
   const cotes = vue === 'face' || vue === 'dessus';
   if (cotes && !a.epaule_p) {
     for (const [base, e] of Object.entries(ECART) as ['epaule' | 'hanche', number][])
@@ -524,6 +524,7 @@ export function mannequinValide(x: unknown): x is Mannequin {
   const m = x as Mannequin;
   if (!(['profil', 'face', 'trois-quarts', 'dessus'] as unknown[]).includes(m.vue) || (m.avant !== 1 && m.avant !== -1)) return false;
   if (m.regard !== undefined && m.regard !== -1) return false;
+  if (m.tourne !== undefined && m.tourne !== 1 && m.tourne !== -1) return false;
   if (m.largeur !== undefined && !fini(m.largeur)) return false;
   if (!m.articulations || typeof m.articulations !== 'object') return false;
   if (!ARTICULATIONS_BASE.every((k) => point(m.articulations[k]))) return false;

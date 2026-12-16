@@ -43,3 +43,12 @@ Générer les illustrations elles-mêmes (à décider posture par posture, avec 
 - Appli : `src/schemas.ts` (retouches, clé `horizon:schemas`), `src/vues/editeur-schema.ts`, onglets dans la séance (`horizon:visuel`), rubrique Réglages, Données.
 - Vérifié : 6 tests des schémas, build, navigateur muet à 1280 px clair et 320 px sombre (onglet Schéma, retouche d’un coude, enregistrement, « Schéma retouché », nombre dans Réglages, export `horizon-schemas-2026-12-13.json`), sans débordement ni erreur console.
 - Pas vérifié : iPhone au doigt ; les poses sont un point de départ, à corriger dans l’éditeur.
+
+## Retouche du 16 décembre 2026
+
+Demandé : relire les 32 schémas face aux consignes et aux illustrations, corriger les 26 incohérents ou à retoucher (« oui toutes »), et un personnage moins grossier (« améliore le rendu global, plus de détails »).
+
+- Poses corrigées dans `outils/schemas/poses.ts` (`CORRIGEES`) : mains posées sur le point visé (`mp`, `ml`), pieds au sol, côté conforme à la consigne ; n° 2 et 21 passés de face. Cohérents, inchangés : n° 11, 16, 17, 19, 20 et 28.
+- Rendu (`src/coeur/schema-rendu.ts`) : membres et tronc galbés, cernés d’un trait, ombrés ; visage, oreille, chevelure en mèches, mains avec pouce et doigts, pieds avec orteils, brassière à bretelles, legging à ceinture et ourlet ; le dos s’arrondit ou se creuse avec la nuque ; chaise à quatre pieds et bureau des médaillons.
+- De face, la tête se tourne à droite ou à gauche de l’image (champ facultatif `tourne`, bouton de l’onglet Personne) : n° 7 et 22.
+- Illustrations à revoir plus tard : n° 14 (jambe sous l’horizontale), n° 20 (sans élastique, image du n° 19).

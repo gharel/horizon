@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { POSTURES } from "../contenus";
 import schemas from "../schemas.json";
-import { horsLimites, mannequinValide, pivoter, type Mannequin } from "./mannequin";
+import { changerVue, debout, horsLimites, mannequinValide, memeMannequin, pivoter, retournerTete, type Mannequin } from "./mannequin";
 import { lireFichierSchemas, fichierSchemas } from "./schemas-fichier";
 
 const tous = schemas as unknown as Record<string, Mannequin>;
@@ -49,5 +49,19 @@ describe("code commun des éditeurs", () => {
     const maitre = Object.values(import.meta.glob<string>("../../../perso/socle/editeur-schema.ts", { query: "?raw", import: "default", eager: true }));
     const copie = Object.values(import.meta.glob<string>("./editeur-schema.ts", { query: "?raw", import: "default", eager: true }));
     if (maitre.length) expect(copie[0]).toBe(maitre[0]);
+  });
+
+  it("tourne la tête de face : à droite, à gauche, puis vers soi, et l’oublie en quittant la vue de face", () => {
+    const m = changerVue(debout(), "face");
+    const droite = retournerTete(m);
+    const gauche = retournerTete(droite);
+    expect([droite.tourne, gauche.tourne, retournerTete(gauche).tourne]).toEqual([1, -1, undefined]);
+    expect(memeMannequin(m, droite)).toBe(false);
+    expect(mannequinValide(droite)).toBe(true);
+    expect(changerVue(droite, "profil").tourne).toBeUndefined();
+  });
+
+  it("garde les pieds et les mains au-dessus du sol", () => {
+    for (const [id, m] of Object.entries(tous)) expect([id, Math.max(...Object.values(m.articulations).map((p) => p[1])) <= 724]).toEqual([id, true]);
   });
 });
