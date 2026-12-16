@@ -4,6 +4,7 @@ import "@fontsource-variable/inter";
 import "./socle-shadcn.css";
 import "./styles.css";
 import "./app.css";
+import { abonnerMaj, appliquerMaj, demarrerMaj, etatMaj, verifierMaj } from "./maj";
 import { demarrer, pauseMaintenant } from "./moteur";
 import { $, $$, ATTRIBUTS_TYPO, ecrireStockage, INSECABLE, lire, typographie, typographieAttributs } from "./outils";
 import { preparerSon } from "./son";
@@ -154,34 +155,13 @@ addEventListener("keydown", preparerSon, { once: true });
 
 // ---------- Service worker et mises à jour ----------
 
-if ("serviceWorker" in navigator && import.meta.env.PROD) {
-  navigator.serviceWorker.register("./sw.js").then((enregistrement) => {
-    const proposer = (sw: ServiceWorker | null) => {
-      if (!sw) return;
-      $("#maj").hidden = false;
-      $("#maj-recharger").onclick = () => sw.postMessage("activer");
-    };
-    if (enregistrement.waiting && navigator.serviceWorker.controller) proposer(enregistrement.waiting);
-    enregistrement.addEventListener("updatefound", () => {
-      const nouveau = enregistrement.installing;
-      nouveau?.addEventListener("statechange", () => {
-        if (nouveau.state === "installed" && navigator.serviceWorker.controller) proposer(nouveau);
-      });
-    });
-    setInterval(() => void enregistrement.update(), 6 * 3600_000);
-  });
-  let rechargement = false;
-  navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (rechargement || $("#maj").hidden) return;
-    rechargement = true;
-    try {
-      sessionStorage.setItem("horizon:maj", "1");
-    } catch {
-      // Stockage bloqué : l'écran de lancement s'affichera, sans gravité.
-    }
-    location.reload();
-  });
+if (import.meta.env.PROD) {
+  demarrerMaj({ url: "./sw.js", cle: "horizon:maj" });
+  // Horizon reste ouvert toute la journée : une recherche toutes les six heures.
+  setInterval(() => void verifierMaj(), 6 * 3600_000);
 }
+abonnerMaj(() => ($("#maj").hidden = etatMaj() !== "prete"));
+$("#maj-recharger").addEventListener("click", () => void appliquerMaj());
 
 // ---------- Démarrage ----------
 

@@ -818,7 +818,7 @@
               <button type="button" data-rubrique="activites"><svg class="i"><use href="#i-pas" /></svg>Activités de pause</button>
               <button type="button" data-rubrique="discretion"><svg class="i"><use href="#i-bouclier" /></svg>Discrétion</button>
               <button type="button" data-rubrique="horaires"><svg class="i"><use href="#i-calendrier" /></svg>Horaires</button>
-              <button type="button" data-rubrique="donnees"><svg class="i"><use href="#i-bilan" /></svg>Données</button>
+              <button type="button" data-rubrique="donnees"><svg class="i"><use href="#i-bilan" /></svg>Données et version</button>
               <button type="button" data-rubrique="sources"><svg class="i"><use href="#i-livre" /></svg>Pourquoi ces valeurs</button>
             </nav>
 
@@ -1165,7 +1165,7 @@
 
             <div class="reglages-panneau" data-rubrique-panneau="donnees" hidden>
               <header>
-                <h2>Données</h2>
+                <h2>Données et version</h2>
                 <p class="discret">Tout est enregistré dans ce navigateur, sur cet appareil. Aucune donnée n’est envoyée, aucune mesure d’audience.</p>
               </header>
               <div class="actions-ligne">
@@ -1184,6 +1184,11 @@
                 <button class="bouton bouton-discret" type="button" id="schemas-effacer">Tout effacer</button>
               </div>
               <p class="discret">Les schémas des postures se retouchent dans Exercices, onglet « Schéma ». Le fichier exporté sert à reporter les retouches dans l’appli et à refaire leurs illustrations.</p>
+              <h3 class="surtitre">Version</h3>
+              <div class="actions-ligne">
+                <button class="bouton bouton-secondaire" type="button" id="maj-rechercher">Rechercher une mise à jour</button>
+              </div>
+              <p class="discret" id="maj-etat" role="status"></p>
             </div>
 
             <div class="reglages-panneau" data-rubrique-panneau="sources" hidden>

@@ -343,6 +343,13 @@ a.carte-exercice:hover {
   font-weight: 600;
 }
 
+/* Téléphone : au-dessus des onglets fixés en bas. */
+@media (max-width: 899.98px) {
+  .maj {
+    bottom: calc(57px + 12px + env(safe-area-inset-bottom));
+  }
+}
+
 .pied a {
   color: inherit;
 }

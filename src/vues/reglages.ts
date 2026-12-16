@@ -7,6 +7,7 @@ import { effacerRetouches, fusionnerRetouches, nombreRetouches, relireRetouches,
 import { modifierReglages, reglages, relireReglages, surReglages } from "../etat-app";
 import { actualiser, demanderNotifications, diagnostic, ecouter, etatNotifications, infos, notificationTest } from "../moteur";
 import { prochaineReprise } from "../donnees";
+import { abonnerMaj, appliquerMaj, etatMaj, majOccupee, rechercherMaj, TEXTES_MAJ } from "../maj";
 import { surIOS } from "../son";
 import { $, $$, duree, ecrire, heure } from "../outils";
 import { annoncer } from "./annonces";
@@ -183,8 +184,25 @@ function changer(modifier: (r: Reglages) => void) {
   actualiser();
 }
 
+/** Version (spec 006) : le bouton cherche une mise à jour, puis l'applique quand elle est prête. */
+function initialiserMaj() {
+  const bouton = $<HTMLButtonElement>("#maj-rechercher");
+  const afficher = () => {
+    const etat = etatMaj();
+    bouton.textContent = etat === "prete" ? "Mettre à jour" : "Rechercher une mise à jour";
+    bouton.classList.toggle("bouton-primaire", etat === "prete");
+    bouton.classList.toggle("bouton-secondaire", etat !== "prete");
+    bouton.setAttribute("aria-disabled", String(majOccupee(etat)));
+    ecrire($("#maj-etat"), TEXTES_MAJ[etat]);
+  };
+  abonnerMaj(afficher);
+  afficher();
+  bouton.addEventListener("click", () => void (etatMaj() === "prete" ? appliquerMaj() : rechercherMaj()));
+}
+
 export function initialiserReglages() {
   remplir();
+  initialiserMaj();
   surReglages(remplir);
   ecouter((e) => {
     if (e.type === "maj" && !$('.vue[data-vue="reglages"]').hidden) majPermissions();
