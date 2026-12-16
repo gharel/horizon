@@ -157,12 +157,16 @@ const CORRIGEES: Record<string, Corps> = {
   epaules: { face: true, h: ASSIS_FACE, tr: 180, haut: 24, bp: N, bl: N, mp: [[474, 556], 10, -1], ml: [[550, 556], -10, 1], ordre: DEVANT, jp: JAF, jl: JAF, objets: [CHAISE_FACE] },
   nuque: { ...POSES.nuque, co: 190, te: 212, mp: [[474, 566], 10, -1], ml: [[550, 566], -10, 1], ordre: DEVANT },
   menton: assise("menton", { co: 192, te: 180 }),
-  brasCroise: { ...POSES.brasCroise, bl: [[33, 55], [-134, 58], [-155, 28]], ordre: DEVANT.filter((x) => x !== "bras_l").concat("bras_l") },
+  // Le bras gauche, coude en bas, remonte devant le bras droit et le tient au-dessus du coude.
+  brasCroise: { ...POSES.brasCroise, bp: [[93, 88], [93, 76], 93], bl: [[8, 84], [-168, 64], [-128, 36]], ordre: DEVANT.filter((x) => x !== "bras_l").concat("bras_l") },
   inclinaisonLaterale: { ...POSES.inclinaisonLaterale, droit: true, ml: [[600, 572], 10, 1] },
   torsion: { ...POSES.torsion, bp: [[-40, 70], [10, 60], [60, 25]], bl: N, ml: [[500, 560], -60, 1], ordre: ["bras_p", "buste", "jambe_l", "jambe_p", "bras_l"], tourne: -1 },
   dosRond: { ...POSES.dosRond, mp: [[614, 544], 60, -1], ml: [[614, 544], 60, -1] },
-  dosCreux: { ...POSES.dosCreux, mp: [[430, 560], 30, -1], ml: [[430, 560], 30, -1] },
+  // Bras tendus vers l’arrière, mains derrière le siège.
+  dosCreux: { ...POSES.dosCreux, bp: [-38, -36, -42], bl: [-32, -30, -36] },
   flexionAvant: { ...POSES.flexionAvant, co: 80, te: 48, mp: [[650, 664], 30, -1], ml: [[650, 664], 30, -1] },
+  // Les deux bras tendus se voient : mains jointes devant, l’une vers le haut, l’autre vers le bas.
+  poignets: { ...POSES.poignets, bp: [80, 81, 168], bl: [96, 97, 12] },
   genouPoitrine: { ...POSES.genouPoitrine, mp: [[582, 492], 40, -1], ml: [[582, 492], 40, -1] },
   triceps: { ...POSES.triceps, bp: [170, 328, 338], bl: N, ml: [[508, 342], -80, -1] },
   extensionJambe: assise("extensionJambe"),
@@ -174,7 +178,7 @@ const CORRIGEES: Record<string, Corps> = {
   fente: { ...POSES.fente, jl: [-35, -97, 10] },
   mollet: { ...POSES.mollet, h: [470, 458], mp: [[618, 462], 90, -1], ml: [[618, 462], 90, -1], jp: [24, -4, 90], jl: [-20, -20, 90], objets: [BUREAU(600)] },
   ischiosBureau: { ...POSES.ischiosBureau, jp: [87, 87, 172], mp: [[612, 428], 80, -1], ml: [[612, 428], 80, -1], objets: [BUREAU(650)] },
-  pointes: { ...POSES.pointes, h: [500, 404], mp: [[542, 424], 22, -1], objets: [BUREAU(555)] },
+  pointes: { h: [500, 404], tr: 180, bp: [4, 6, 4], bl: [-4, 2, 2], jp: [0, 0, 40], jl: [0, 0, 40] },
   jambeArriere: { ...POSES.jambeArriere, tr: 165, co: 168, te: 172, jp: [-52, -52, -10], mp: [[596, 412], 80, -1], ml: [[596, 412], 80, -1] },
   leverChaise: { ...POSES.leverChaise, h: [470, 552], tr: 142, co: 155, te: 170, jp: [78, -12, 90], jl: [78, -12, 90] },
   pompesBureau: { ...POSES.pompesBureau, mp: [[606, 462], 90, -1], ml: [[606, 462], 90, -1], objets: [BUREAU(596)] },

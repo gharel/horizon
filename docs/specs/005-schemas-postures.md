@@ -53,3 +53,4 @@ Demandé : relire les 32 schémas face aux consignes et aux illustrations, corri
 - De face, la tête se tourne à droite ou à gauche de l’image (champ facultatif `tourne`, bouton de l’onglet Personne) : n° 7 et 22.
 - Illustrations à revoir plus tard : n° 14 (jambe sous l’horizontale), n° 20 (sans élastique, image du n° 19).
 - Simplifié le même jour (« pas besoin de traits sur les mains ou les pieds, de nez, yeux ou oreille détaillés, de traits sur les vêtements ou d’ombrage ») : aplats cernés d’un contour ; visage vide, mains en moufle avec le pouce, ni ombre, ni pli, ni couture. Les poses ne changent pas.
+- Quatre poses reprises après relecture par l’utilisateur : n° 5 (bras gauche replié qui tient le bras droit), n° 9 (bras tendus vers l’arrière), n° 11 (les deux bras visibles, mains jointes), n° 27 (sans bureau, bras le long du corps).
