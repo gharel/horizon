@@ -167,7 +167,8 @@ function main(po: Pt, ma: Pt, s: number, peau: string): Piece[] {
   return [[pouce, peau, C.traitPeau], [paume, peau, C.traitPeau]];
 }
 
-function bras(m: Mannequin, c: "p" | "l", loin: boolean) {
+/** `part` : seulement le haut du bras, ou seulement l’avant-bras et la main (bras qui se croisent de face). */
+function bras(m: Mannequin, c: "p" | "l", loin: boolean, part?: "haut" | "bas") {
   const j = m.articulations;
   const deFace = Boolean(j.epaule_p);
   const e = j[`epaule_${c}`] ?? pt(j, "epaule");
@@ -180,11 +181,14 @@ function bras(m: Mannequin, c: "p" | "l", loin: boolean) {
   const s = deFace ? (c === "p" ? 1 : -1) : m.avant;
   const haut = droit(e, co, s);
   const bas = droit(co, po, s);
-  const pieces: Piece[] = [...(ma ? main(po, ma, s, peau) : []), ...(deFace ? [[rond(e, 15), peau, T] as Piece] : []), [gaine(haut, BRAS, 0.06, 1), peau, T], [rond(co, 11), peau, T], [gaine(bas, AVANT_BRAS), peau, T]];
+  const avantBras: Piece[] = [...(ma ? main(po, ma, s, peau) : []), [gaine(bas, AVANT_BRAS), peau, T]];
+  const hautBras: Piece[] = [...(deFace ? [[rond(e, 15), peau, T] as Piece] : []), [gaine(haut, BRAS, 0.06, 1), peau, T], [rond(co, 11), peau, T]];
   const fondu: [string, string][] = [[gaine(haut, BRAS, 0, 0.3), peau], [rond(e, 15), peau]];
   // De face, le contour de l’épaule s’efface du côté du cou.
   const attache = deFace ? plein(rond(plus(e, unitaire(e, pt(j, "epaule")), 8), 12), peau) : "";
-  return `<g>${reunion(pieces, fondu)}${attache}</g>`;
+  // L’avant-bras seul commence sans trait au coude, déjà cerné avec le haut du bras.
+  if (part === "bas") return `<g>${reunion([...avantBras.slice(0, -1), [gaine(bas, AVANT_BRAS, 0.09, 1), peau, T]], [[gaine(bas, AVANT_BRAS, 0, 0.4), peau], [rond(co, 10), peau]])}</g>`;
+  return `<g>${reunion(part === "haut" ? hautBras : [...avantBras, ...hautBras], fondu)}${attache}</g>`;
 }
 
 // ───────────── Tronc
@@ -347,6 +351,20 @@ export function calque(m: Mannequin, c: Calque): string {
   }
 }
 
+/** La main du bras `c` touche l’autre bras. */
+function brasCroises(m: Mannequin, c: "p" | "l"): boolean {
+  const j = m.articulations;
+  const o = c === "p" ? "l" : "p";
+  const w = pt(j, `poignet_${c}`);
+  const pres = (a: Pt, b: Pt) => {
+    const l2 = (b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2 || 1;
+    const q = entre(a, b, Math.max(0, Math.min(1, ((w[0] - a[0]) * (b[0] - a[0]) + (w[1] - a[1]) * (b[1] - a[1])) / l2)));
+    return Math.hypot(w[0] - q[0], w[1] - q[1]) < 40;
+  };
+  const co = pt(j, `coude_${o}`);
+  return pres(j[`epaule_${o}`] ?? pt(j, "epaule"), co) || pres(co, pt(j, `poignet_${o}`));
+}
+
 const HORIZON = 600;
 
 /** Fond (mur, sol, ombre) puis les calques dans l’ordre. */
@@ -357,7 +375,15 @@ export function scene(m: Mannequin, vb: [number, number, number, number] = [0, 0
   const ombre = m.sol
     ? ""
     : `<ellipse cx="${r1((Math.min(...xs) + Math.max(...xs)) / 2)}" cy="718" rx="${r1((Math.max(...xs) - Math.min(...xs)) / 2 + 20)}" ry="10" fill="#9a9a96" opacity=".3"/>`;
-  return fond + sol + ombre + m.ordre.map((c) => calque(m, c)).join("");
+  // De face, bras croisés devant le buste : le haut du bras de dessus passe sous l’autre bras, sa main par-dessus.
+  const devant = m.ordre.slice(m.ordre.indexOf("buste")).filter((c) => c === "bras_p" || c === "bras_l");
+  const [dessous, dessus] = m.vue === "face" && devant.length === 2 && brasCroises(m, devant[1] === "bras_p" ? "p" : "l") ? devant : [];
+  const dessin = m.ordre.map((c) => {
+    if (dessus && c === dessous) return bras(m, dessus === "bras_p" ? "p" : "l", false, "haut") + calque(m, c);
+    if (dessus && c === dessus) return bras(m, dessus === "bras_p" ? "p" : "l", false, "bas");
+    return calque(m, c);
+  });
+  return fond + sol + ombre + dessin.join("");
 }
 
 /** SVG complet, cadré sur la personne et ses équipements. */

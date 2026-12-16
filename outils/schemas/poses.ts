@@ -29,6 +29,7 @@ interface Corps {
   droit?: boolean;
   /** De face, épaules montées de tant. */
   haut?: number;
+  /** Ordre des calques ; sans équipement, ceux-ci restent derrière la personne. */
   ordre?: Calque[];
   /** Main posée : poignet visé, angle de la main, côté du coude ; remplace bp ou bl. */
   mp?: Pose;
@@ -81,7 +82,7 @@ function corps(c: Corps): Mannequin {
   const objets = c.objets ?? [];
   const derriere = objets.flatMap((o, i) => (o[0] === "elastique" ? [] : [`o:${i}` as Calque]));
   const devant = objets.flatMap((o, i) => (o[0] === "elastique" ? [`o:${i}` as Calque] : []));
-  return { vue: c.face ? "face" : "profil", avant: 1, ...(c.regard ? { regard: c.regard } : {}), ...(c.tourne ? { tourne: c.tourne } : {}), articulations: a, objets, ordre: [...derriere, ...(c.ordre ?? (c.face ? FACE : PARTIES)), ...devant] };
+  return { vue: c.face ? "face" : "profil", avant: 1, ...(c.regard ? { regard: c.regard } : {}), ...(c.tourne ? { tourne: c.tourne } : {}), articulations: a, objets, ordre: c.ordre?.some((x) => x.startsWith("o:")) ? c.ordre : [...derriere, ...(c.ordre ?? (c.face ? FACE : PARTIES)), ...devant] };
 }
 
 // Repères communs.
@@ -158,12 +159,12 @@ const CORRIGEES: Record<string, Corps> = {
   nuque: { ...POSES.nuque, co: 190, te: 212, mp: [[474, 566], 10, -1], ml: [[550, 566], -10, 1], ordre: DEVANT },
   menton: assise("menton", { co: 192, te: 180 }),
   // Le bras gauche, coude en bas, remonte devant le bras droit et le tient au-dessus du coude.
-  brasCroise: { ...POSES.brasCroise, bp: [[93, 88], [93, 76], 93], bl: [[8, 84], [-168, 64], [-128, 36]], ordre: DEVANT.filter((x) => x !== "bras_l").concat("bras_l") },
+  brasCroise: { ...POSES.brasCroise, bp: [[93, 88], [93, 76], 93], bl: [[8, 84], [-165, 61], [-172, 40]], ordre: DEVANT.filter((x) => x !== "bras_l").concat("bras_l") },
   inclinaisonLaterale: { ...POSES.inclinaisonLaterale, droit: true, ml: [[600, 572], 10, 1] },
   torsion: { ...POSES.torsion, bp: [[-40, 70], [10, 60], [60, 25]], bl: N, ml: [[500, 560], -60, 1], ordre: ["bras_p", "buste", "jambe_l", "jambe_p", "bras_l"], tourne: -1 },
   dosRond: { ...POSES.dosRond, mp: [[614, 544], 60, -1], ml: [[614, 544], 60, -1] },
-  // Bras tendus vers l’arrière, mains derrière le siège.
-  dosCreux: { ...POSES.dosCreux, bp: [-38, -36, -42], bl: [-32, -30, -36] },
+  // Bras tendus vers l’arrière, mains derrière le siège ; le dossier passe entre les deux bras.
+  dosCreux: { ...POSES.dosCreux, bp: [-38, -36, -42], bl: [-32, -30, -36], ordre: ["bras_l", "o:0", "jambe_l", "buste", "jambe_p", "bras_p"] },
   flexionAvant: { ...POSES.flexionAvant, co: 80, te: 48, mp: [[650, 664], 30, -1], ml: [[650, 664], 30, -1] },
   // Les deux bras tendus se voient : mains jointes devant, l’une vers le haut, l’autre vers le bas.
   poignets: { ...POSES.poignets, bp: [80, 81, 168], bl: [96, 97, 12] },

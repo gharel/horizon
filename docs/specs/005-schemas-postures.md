@@ -54,3 +54,4 @@ Demandé : relire les 32 schémas face aux consignes et aux illustrations, corri
 - Illustrations à revoir plus tard : n° 14 (jambe sous l’horizontale), n° 20 (sans élastique, image du n° 19).
 - Simplifié le même jour (« pas besoin de traits sur les mains ou les pieds, de nez, yeux ou oreille détaillés, de traits sur les vêtements ou d’ombrage ») : aplats cernés d’un contour ; visage vide, mains en moufle avec le pouce, ni ombre, ni pli, ni couture. Les poses ne changent pas.
 - Quatre poses reprises après relecture par l’utilisateur : n° 5 (bras gauche replié qui tient le bras droit), n° 9 (bras tendus vers l’arrière), n° 11 (les deux bras visibles, mains jointes), n° 27 (sans bureau, bras le long du corps).
+- Deuxième reprise : n° 5, la main passe sur le bras droit (de face, le haut du bras de dessus se dessine sous l’autre bras, l’avant-bras et la main par-dessus) ; n° 9, le bras éloigné passe derrière la chaise.
