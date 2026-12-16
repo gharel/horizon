@@ -96,6 +96,7 @@ Le déploiement est automatique : chaque push sur `main` passe les tests, constr
 
 ## Git et publication
 
+- Versions : à chaque publication notable, augmenter la version de `package.json`, ajouter une entrée à `CHANGELOG.md` et poser l’étiquette `vX.Y.Z` (depuis la 0.2.0).
 - Dépôt **public** `gharel/horizon` (licence MIT), branche `main` ; GitHub Pages publié par Actions, actions épinglées par SHA.
 - Ne pas committer `node_modules/`, `dist/`, `.env`, identifiants ni réglages d’IDE.
 - Fins de ligne LF (`.gitattributes`), même avec `core.autocrlf=true`.
