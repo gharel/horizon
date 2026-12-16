@@ -52,3 +52,4 @@ Demandé : relire les 32 schémas face aux consignes et aux illustrations, corri
 - Rendu (`src/coeur/schema-rendu.ts`) : membres et tronc galbés, cernés d’un trait, ombrés ; visage, oreille, chevelure en mèches, mains avec pouce et doigts, pieds avec orteils, brassière à bretelles, legging à ceinture et ourlet ; le dos s’arrondit ou se creuse avec la nuque ; chaise à quatre pieds et bureau des médaillons.
 - De face, la tête se tourne à droite ou à gauche de l’image (champ facultatif `tourne`, bouton de l’onglet Personne) : n° 7 et 22.
 - Illustrations à revoir plus tard : n° 14 (jambe sous l’horizontale), n° 20 (sans élastique, image du n° 19).
+- Simplifié le même jour (« pas besoin de traits sur les mains ou les pieds, de nez, yeux ou oreille détaillés, de traits sur les vêtements ou d’ombrage ») : aplats cernés d’un contour ; visage vide, mains en moufle avec le pouce, ni ombre, ni pli, ni couture. Les poses ne changent pas.
