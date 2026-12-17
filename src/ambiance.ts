@@ -110,6 +110,8 @@ function demarrerArret() {
   const ctx = contexteAudio();
   const n = niveauAmbiance();
   if (!ctx || !n || !choix.minutes) return;
+  // Un seul minuteur à la fois : l'ancien est oublié avant d'en poser un autre.
+  if (arret) clearTimeout(arret.minuterie);
   const d = choix.minutes * 60;
   // Le volume remonte en une demi-seconde (après un endormissement recommencé, il était déjà baissé).
   const t = ctx.currentTime + 0.5;
@@ -120,9 +122,10 @@ function demarrerArret() {
     // Quarante paliers en rampes linéaires (une courbe ne s'annulerait pas proprement en cours de route).
     const c = courbeEndormissement(41);
     for (let i = 1; i < c.length; i++) n.gain.linearRampToValueAtTime(c[i], t + (d * i) / (c.length - 1));
-    INSTRUMENTS.forEach((i) => i.ralentir(true));
+    // Sans avis : ralentir prévient l'ambiance, qui relancerait un arrêt pendant qu'on le pose.
+    enBloc(() => INSTRUMENTS.forEach((i) => i.ralentir(true)));
   } else {
-    n.gain.setValueAtTime(1, t + d - 10);
+    n.gain.setValueAtTime(1, t + Math.max(0, d - 10));
     n.gain.linearRampToValueAtTime(0, t + d);
   }
   arret = { fin: Date.now() + d * 1000, endormir: choix.endormir, minuterie: window.setTimeout(() => toutArreterAmbiance(0.1), d * 1000) };
@@ -133,7 +136,7 @@ function annulerArret() {
   clearTimeout(arret.minuterie);
   const etait = arret;
   arret = null;
-  if (etait.endormir) INSTRUMENTS.forEach((i) => i.ralentir(false));
+  if (etait.endormir) enBloc(() => INSTRUMENTS.forEach((i) => i.ralentir(false)));
   const ctx = contexteAudio();
   const n = niveauAmbiance();
   if (ctx && n) {
@@ -141,6 +144,14 @@ function annulerArret() {
     n.gain.setValueAtTime(n.gain.value, ctx.currentTime);
     n.gain.linearRampToValueAtTime(1, ctx.currentTime + 0.5);
   }
+}
+
+function retablirNiveau() {
+  const ctx = contexteAudio();
+  const n = niveauAmbiance();
+  if (!ctx || !n) return;
+  n.gain.cancelScheduledValues(ctx.currentTime);
+  n.gain.setValueAtTime(1, ctx.currentTime);
 }
 
 // ---------- Mélanges ----------
@@ -254,6 +265,8 @@ function notifier() {
   const maintenant = joue();
   if (maintenant && !enPause && !arret && choix.minutes > 0) demarrerArret();
   if (!maintenant && arret) annulerArret();
+  // Plus rien ne joue : le volume repart entier pour la prochaine écoute.
+  if (!maintenant && !arret) retablirNiveau();
   // Tout s'est arrêté (pas une pause) : la prochaine écoute repart sans arrêt automatique.
   if (jouait && !maintenant && !enPause) choix = { ...choix, minutes: 0 };
   if (maintenant && enPause) enPause = null;

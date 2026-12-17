@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.2.2 : 18 décembre 2026
+
+- **Arrêt automatique** : « Recommencer » repousse vraiment l’arrêt, même en endormissement (un ancien minuteur coupait à la première échéance).
+- **Après un arrêt automatique**, un son relancé s’entend de nouveau à plein volume.
+
 ## 0.2.0 : 16 décembre 2026
 
 Première version numérotée ; l’historique antérieur est dans git.

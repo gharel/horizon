@@ -1,6 +1,6 @@
 {
   "name": "horizon",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "private": true,
   "description": "Pauses au travail sur écran : regard au loin, pause active, vraie pause, yoga de bureau et respiration.",
   "license": "MIT",
