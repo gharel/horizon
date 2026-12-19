@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.2.3 : 20 décembre 2026
+
+- **Retour à la liste des exercices** depuis une posture (lien Retour, onglet ou bouton Précédent) : la liste retrouve sa position d’avant l’ouverture de la fiche, avec ses filtres.
+
 ## 0.2.2 : 18 décembre 2026
 
 - **Arrêt automatique** : « Recommencer » repousse vraiment l’arrêt, même en endormissement (un ancien minuteur coupait à la première échéance).

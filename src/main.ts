@@ -98,6 +98,20 @@ $$(".segments").forEach((g) =>
 const DETENTE = ["respirer", "mediter", "sons", "instruments"];
 const CLE_DETENTE = "horizon:detente";
 
+// Défilement de la liste des exercices, retenu pour le retour depuis une fiche. On l'écoute en continu :
+// dès que l'ancre n'est plus celle de la liste, on ignore les évènements, car le navigateur ramène
+// lui-même le défilement quand la page raccourcit (la liste est masquée).
+let defilementListe = 0;
+let vuePrecedente = "";
+const surListe = () => decodeURIComponent(location.hash.slice(1)).split("/")[0] === "exercices";
+addEventListener(
+  "scroll",
+  () => {
+    if (surListe()) defilementListe = window.scrollY;
+  },
+  { passive: true },
+);
+
 function afficherVue(deplacerFocus: boolean): void {
   const [id, ...reste] = decodeURIComponent(location.hash.slice(1)).split("/");
   if (id === "equipement") {
@@ -131,8 +145,12 @@ function afficherVue(deplacerFocus: boolean): void {
   if (vue === "bilan") afficherBilan();
   if (vue === "aujourdhui") majAujourdhui();
   if (vue !== "seance") document.title = `${VUES[vue]} · Horizon`;
+  // Retour à la liste depuis une fiche, par n'importe quel lien : défilement d'avant le clic (les filtres,
+  // eux, restent en place) ; toute autre arrivée, dont l'ouverture d'une fiche, commence en haut.
+  const retourListe = vue === "exercices" && vuePrecedente === "seance/pose";
+  vuePrecedente = vue === "seance" && reste[0] === "pose" ? "seance/pose" : vue;
   if (deplacerFocus) {
-    window.scrollTo(0, 0);
+    window.scrollTo(0, retourListe ? defilementListe : 0);
     $<HTMLElement>(`.vue[data-vue="${vue}"] h1`).focus({ preventScroll: true });
   }
 }
